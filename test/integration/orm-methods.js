@@ -251,6 +251,16 @@ describe("ORM methods", function () {
         });
     });
 
+    it("should normalize DM lowercase default values", function () {
+        var { Transformers } = require('../../src/orm-property');
+        var result = Transformers.dm.rawToProperty({
+            DATA_TYPE: 'INTEGER',
+            data_default: '5'
+        }, {});
+
+        assert.equal(result.property.defaultValue, '5');
+    });
+
     it("should drop all models through the callback API", function (ctx, done) {
         db.drop(function (err) {
             assert.notOk(err);

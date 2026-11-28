@@ -50,6 +50,7 @@ const columnSizes = {
 function normalizeColInfo(colInfo: ColumnInfoDM): ColumnInfoDM {
     const toStringOrEmpty = (value: unknown) => value ? value.toString() : '';
     const raw = colInfo as ColumnInfoDM & Record<string, unknown>;
+    const defaultValue = colInfo.DATA_DEFAULT ?? colInfo.data_default;
 
     return {
         COLUMN_NAME: toStringOrEmpty(colInfo.COLUMN_NAME ?? colInfo.column_name),
@@ -62,9 +63,9 @@ function normalizeColInfo(colInfo: ColumnInfoDM): ColumnInfoDM {
         NULLABLE: toStringOrEmpty(
             colInfo.NULLABLE ?? colInfo.nullable
         ) as ColumnInfoDM['NULLABLE'],
-        DATA_DEFAULT: colInfo.DATA_DEFAULT !== undefined && colInfo.DATA_DEFAULT !== null
-            ? colInfo.DATA_DEFAULT.toString()
-            : colInfo.DATA_DEFAULT,
+        DATA_DEFAULT: defaultValue !== undefined && defaultValue !== null
+            ? defaultValue.toString()
+            : defaultValue,
         CHAR_LENGTH: toStringOrEmpty(colInfo.CHAR_LENGTH ?? colInfo.char_length),
         IDENTITY_COLUMN: toStringOrEmpty(
             colInfo.IDENTITY_COLUMN ??
