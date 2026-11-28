@@ -56,7 +56,8 @@
 		"ora": "^5.4.1"
 	},
 	"devDependencies": {
-		"cross-env": "^5.2.0"
+		"cross-env": "^5.2.0",
+		"should": "^13.2.3"
 	},
 	"engines": {
 		"fibjs": ">= 0.33.0"
