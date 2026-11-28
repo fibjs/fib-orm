@@ -189,7 +189,7 @@ function colInfoToProperty(colInfo: ColumnInfoMSSQL) {
 }
 
 export const rawToProperty: IPropTransformer<ColumnInfoMSSQL>['rawToProperty'] = function (
-    colInfo, ctx
+    colInfo, _ctx
 ) {
     return {
         raw: colInfo,
@@ -242,6 +242,8 @@ export const toStorageType: IPropTransformer<ColumnInfoMSSQL>['toStorageType'] =
         case 'datetime':
             property.type = 'date';
             property.time = true;
+            result.typeValue = 'DATETIME2';
+            break;
         case 'date':
             result.typeValue = property.time ? 'DATETIME2' : 'DATE';
             break;

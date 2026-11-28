@@ -162,8 +162,10 @@ export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToPropert
             if (dCol.udt_name!.match(/_enum_/)) {
                 property.type = "enum";
                 property.values = ctx?.userOptions?.enumValues || [];
-                break;
+            } else {
+                property.type = "point";
             }
+            break;
         case "POINT":
             property.type = "point";
             break;
@@ -221,6 +223,8 @@ export const toStorageType: IPropTransformer<ColumnInfoPostgreSQL>['toStorageTyp
         case "datetime":
             property.type = "date";
             property.time = true;
+            result.typeValue = "TIMESTAMP WITHOUT TIME ZONE";
+            break;
         case "date":
             if (!property.time) {
                 result.typeValue = "DATE";

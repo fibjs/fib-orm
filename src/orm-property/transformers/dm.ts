@@ -29,11 +29,6 @@ export interface ColumnInfoDM {
     comment?: string
 }
 
-type DB_INTEGER = number;
-
-type DB_TEXT = string;
-
-type DB_VARCHAR<T extends number = 255> = string;
 
 const columnSizes = {
     integer: {
@@ -186,7 +181,7 @@ function colInfoToProperty(colInfo: ColumnInfoDM) {
 }
 
 export const rawToProperty: IPropTransformer<ColumnInfoDM>['rawToProperty'] = function (
-    colInfo, ctx
+    colInfo, _ctx
 ) {
     return {
         raw: colInfo,
@@ -237,6 +232,8 @@ export const toStorageType: IPropTransformer<ColumnInfoDM>['toStorageType'] = fu
         case 'datetime':
             property.type = 'date';
             property.time = true;
+            result.typeValue = 'DATETIME';
+            break;
         case 'date':
             result.typeValue = property.time ? 'DATETIME' : 'DATE';
             break;

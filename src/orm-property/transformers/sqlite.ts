@@ -34,7 +34,7 @@ export interface PropertySQLite extends IProperty {
 type ITransformers = IPropTransformer<ColumnInfoSQLite>;
 
 export const rawToProperty: ITransformers['rawToProperty'] = function (
-    dCol, ctx
+    dCol, _ctx
 ) {
     const prop = {} as PropertySQLite;
 
@@ -94,10 +94,12 @@ export const rawToProperty: ITransformers['rawToProperty'] = function (
             if (_) {
                 switch (_before && field) {
                     case 'BEFORE':
-                        prop.before = field
+                        prop.before = field;
+                        prop.after = field;
+                        break;
                     case 'AFTER':
-                        prop.after = field
-                        break
+                        prop.after = field;
+                        break;
                 }
                 prop.type = type;
                 break;
@@ -151,6 +153,8 @@ export const toStorageType: ITransformers['toStorageType'] = function (
 		case "datetime":
 			property.type = "date";
 			property.time = true;
+			result.typeValue = "DATETIME";
+			break;
 		case "date":
 			result.typeValue = "DATETIME";
 			break;

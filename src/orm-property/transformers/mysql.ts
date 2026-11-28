@@ -92,18 +92,18 @@ type DB_UNSIGNED_INT = DB_INTEGER;
 type DB_BIGINT = number | bigint;
 type DB_UNSIGNED_BIGINT = DB_BIGINT;
 type DB_TEXT = string;
-type DB_VARCHAR<T extends number = 255> = string;
+type DB_VARCHAR = string;
 
 // result from: SELECT * FROM information_schema.columns WHERE table_name = ? AND table_schema = ?;
 // this type from: show columns from information_schema.columns;
 export interface SchemaColumnInfoMySQL {
-    TABLE_CATALOG: DB_VARCHAR<64>
-    TABLE_SCHEMA: DB_VARCHAR<64>
-    TABLE_NAME: DB_VARCHAR<64>
-    COLUMN_NAME: DB_VARCHAR<64>
+    TABLE_CATALOG: DB_VARCHAR
+    TABLE_SCHEMA: DB_VARCHAR
+    TABLE_NAME: DB_VARCHAR
+    COLUMN_NAME: DB_VARCHAR
     ORDINAL_POSITION: DB_UNSIGNED_INT
     COLUMN_DEFAULT: DB_TEXT
-    IS_NULLABLE: DB_VARCHAR<3> | 'NO' | 'YES'
+    IS_NULLABLE: DB_VARCHAR | 'NO' | 'YES'
     DATA_TYPE: DB_TEXT
     CHARACTER_MAXIMUM_LENGTH: DB_BIGINT
     CHARACTER_OCTET_LENGTH: DB_BIGINT
@@ -114,8 +114,8 @@ export interface SchemaColumnInfoMySQL {
     COLLATION_NAME: DB_TEXT
     COLUMN_TYPE: DB_TEXT
     COLUMN_KEY: '' | 'PRI' | 'UNI' | 'MUL'
-    EXTRA: DB_VARCHAR<256>
-    PRIVILEGES: DB_VARCHAR<154>
+    EXTRA: DB_VARCHAR
+    PRIVILEGES: DB_VARCHAR
     COLUMN_COMMENT: DB_TEXT
     GENERATION_EXPRESSION: DB_TEXT
     SRS_ID: DB_UNSIGNED_INT
@@ -204,11 +204,15 @@ function colInfoToProperty(colInfo: ColumnInfoMySQL) {
             break;
         case "DATETIME":
             property.time = true;
+            property.type = "date";
+            break;
         case "DATE":
             property.type = "date";
             break;
         case "LONGBLOB":
             property.big = true;
+            property.type = "binary";
+            break;
         case "BLOB":
             property.type = "binary";
             break;
@@ -249,12 +253,8 @@ function colInfoToProperty(colInfo: ColumnInfoMySQL) {
     return property
 }
 
-function schemaColInfoToProperty(colInfo: SchemaColumnInfoMySQL) {
-    throw new Error('Not implemented');
-}
-
 export const rawToProperty: IPropTransformer<ColumnInfoMySQL>['rawToProperty'] = function (
-	colInfo, ctx
+	colInfo, _ctx
 ) {
     return {
         raw: colInfo,
@@ -311,6 +311,8 @@ export const toStorageType: IPropTransformer<ColumnInfoMySQL>['toStorageType'] =
 		case "datetime":
 			property.type = "date";
 			property.time = true;
+			result.typeValue = "DATETIME";
+			break;
 		case "date":
 			if (!property.time) {
 				result.typeValue = "DATE";
