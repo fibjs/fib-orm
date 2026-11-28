@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import { get_table_alias } from "./Helpers";
 import * as Helpers from './Helpers';
 import * as Where from './Where';

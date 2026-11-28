@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import * as UpdateSet from './Set';
 import * as Where from './Where';
 

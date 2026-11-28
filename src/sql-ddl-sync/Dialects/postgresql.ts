@@ -7,7 +7,7 @@ import {type ExtractColumnInfo, transformer} from "../../orm-property/index";
 import * as SQL from '../SQL';
 import type { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
 import type { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
-import { getSqlQueryDialect, arraify, filterPropertyDefaultValue } from '../Utils';
+import { getSqlQueryDialect, arraify } from '../Utils';
 import type { FxOrmSqlDDLSync__DbIndex } from '../Typo/DbIndex';
 
 const Transformer = transformer('postgresql')
@@ -64,7 +64,7 @@ inner join information_schema.columns c on (
 );
 				`.trim(), [collection]
 			)
-		).reduce((accu, cur, idx) => {
+		).reduce((accu, cur) => {
 			accu[cur.column_name] = cur;
 			return accu;
 		}, {} as Record<string, Result>)
@@ -256,7 +256,7 @@ export const hasCollectionColumns: IDialect['hasCollectionColumns'] = function (
 	FxORMCore.Utils.throwErrOrCallabckErrResult(exposedErrResults, { no_throw: true, callback: cb });
 };
 
-export const addCollectionColumnSync: IDialect['addCollectionColumnSync'] = function (dbdriver, name, column, afterColumn) {
+export const addCollectionColumnSync: IDialect['addCollectionColumnSync'] = function (dbdriver, name, column, _afterColumn) {
 	return dbdriver.execute(
 		getSqlQueryDialect('psql').escape(
 			`ALTER TABLE ?? ADD ${column};`,
@@ -416,7 +416,7 @@ export const addIndex: IDialect['addIndex'] = function (
 	FxORMCore.Utils.throwErrOrCallabckErrResult(exposedErrResults, { no_throw: true, callback: cb });
 };
 
-export const removeIndexSync: IDialect['removeIndexSync'] = function (dbdriver, collection, name) {
+export const removeIndexSync: IDialect['removeIndexSync'] = function (dbdriver, _collection, name) {
 	return dbdriver.execute("DROP INDEX " + getSqlQueryDialect('psql').escapeId(name));
 };
 

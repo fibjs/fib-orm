@@ -10,37 +10,37 @@ import type { FxOrmInstance } from '../../orm/Typo/instance';
 
 function defineORMTypes (targetORM: FxOrmNS.ORM) {
     targetORM.defineType('tuacl:uaci', {
-        datastoreType (prop) {
+        datastoreType () {
             return 'text'
         },
-        valueToProperty (value, prop) {
+        valueToProperty (value) {
             return value + ''
         },
-        propertyToValue (value, prop) {
+        propertyToValue (value) {
             return value + ''
         }
     })
 
     targetORM.defineType('tuacl:boolean', {
-        datastoreType (prop) {
+        datastoreType () {
             return 'INT'
         },
-        valueToProperty (value, prop) {
+        valueToProperty (value) {
             if (typeof value === 'boolean')
                 return value;
                 
             return value + '' !== '0' ? true : false
         },
-        propertyToValue (value, prop) {
+        propertyToValue (value) {
             return !!value ? 1 : 0
         }
     })
 
     targetORM.defineType('tuacl:grant_target', {
-        datastoreType (prop) {
+        datastoreType () {
             return 'text'
         },
-        valueToProperty (value, prop) {
+        valueToProperty (value) {
             if (util.isBuffer(value))
                 value = value + ''
             else if (util.isObject(value))
@@ -60,7 +60,7 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
 
             return { type, id }
         },
-        propertyToValue (value, prop) {
+        propertyToValue (value) {
             if (!value || typeof value !== 'object')
                 throw `[typedef@tuacl:grant_target] value must be object`
 
@@ -75,10 +75,10 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
     })
 
     targetORM.defineType('tuacl:field_array', {
-        datastoreType (prop) {
+        datastoreType () {
             return 'text'
         },
-        valueToProperty (value, prop) {
+        valueToProperty (value) {
             if (Array.isArray(value)) {
                 return value;
             }
@@ -89,16 +89,16 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
                 return []
             }
         },
-        propertyToValue (value, prop) {
+        propertyToValue (value) {
             return value.join(',')
         }
     })
 
     targetORM.defineType('tuacl:boolean_or_allowed_fields', {
-        datastoreType (prop) {
+        datastoreType () {
             return 'text'
         },
-        valueToProperty (value, prop) {
+        valueToProperty (value) {
             if (util.isArray(value) || util.isBoolean(value))
                 return value;
                 
@@ -110,7 +110,7 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
 
             return val
         },
-        propertyToValue (value, prop) {
+        propertyToValue (value) {
             let val = null
             val = JSON.stringify(value)
 
@@ -372,8 +372,8 @@ const level1_filter = (
 
 const level2_filter = (
     _msg: FxORMPluginUACLInternal.ACLMessage,
-    model_name: string,
-    id: string,
+    _model_name: string,
+    _id: string,
     association_name: string,
     aid: string
 ) => {
@@ -416,16 +416,13 @@ export const getConfigStorageServiceRouting = ({
         const { verb, uids, roles } = _msg.payload as FxORMPluginUACLInternal.ACLMessagePayloadGrant
         let { uacis = [], oacl } = _msg.payload as FxORMPluginUACLInternal.ACLMessagePayloadGrant
 
-        let batchQuery = false
         let uaci = `/${model_name}/${id}`
         if (association_name && aid)
             uaci += `/${association_name}/${aid}`
 
         oacl = {...oacl}
 
-        if (!model_name)
-            batchQuery = true
-        else
+        if (model_name)
             uacis = UTILS.arraify(uaci)
 
         switch (verb) {
@@ -566,7 +563,7 @@ export const getConfigStorageServiceRouting = ({
         }
     }
     
-    return ({ tree }) => {
+    return () => {
         return {
             '/:model_name/:id/:association_name/:aid': [
                 payload_filter,

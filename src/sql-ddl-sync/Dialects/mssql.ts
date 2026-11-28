@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import * as FxORMCore from '../../orm-core/index';
 import {type IProperty, transformer} from "../../orm-property/index";
 
@@ -101,7 +99,7 @@ export const addPrimaryKey: IDialect['addPrimaryKey'] = function (
 };
 
 export const dropPrimaryKeySync: IDialect['dropPrimaryKeySync'] = function (
-    dbdriver, tableName, columnName
+    dbdriver, tableName, _columnName
 ) {
     const rows = dbdriver.execute(
         q().escape(

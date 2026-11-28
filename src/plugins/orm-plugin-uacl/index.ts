@@ -7,7 +7,7 @@ import * as ORM from '../../orm/index'
 import { ACLTree } from './acl-tree';
 
 import { configUACLOrm, getConfigStorageServiceRouting } from './config-acl-tree';
-import { decodeGrantTareget, encodeGrantTareget } from './_utils';
+import { encodeGrantTareget } from './_utils';
 import type { FxOrmNS } from '../../orm/Typo/ORM';
 import type { FxOrmModel } from '../../orm/Typo/model';
 
@@ -144,7 +144,7 @@ const Plugin: FxOrmPluginUACL = function (orm, plugin_opts) {
     const $uacl = UACLConstructorGenerator(UACLOrm)
 
     return {
-        beforeDefine (name: string, props: any, m_opts: FxOrmModel.ModelDefineOptions) {
+        beforeDefine (name: string, _props: any, m_opts: FxOrmModel.ModelDefineOptions) {
             attachMethodsToModel(m_opts)
 
             if (!m_opts.uacl)

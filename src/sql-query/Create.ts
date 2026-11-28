@@ -1,7 +1,6 @@
 import { ChainBuilderBase } from "./Helpers";
 import type { FxSqlQueryDialect } from "./Typo/Dialect";
 import type { FxSqlQueryColumns } from "./Typo/Field";
-import type { FxSqlQuery } from "./Typo/Query";
 import type { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
 
 /**

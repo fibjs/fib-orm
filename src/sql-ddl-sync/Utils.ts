@@ -9,7 +9,7 @@ import type { FxOrmSqlDDLSync } from "./Typo/_common";
 
 import type { FxOrmSqlDDLSync__Collection } from "./Typo/Collection";
 
-export function logJson (group: string, detail: any) {
+export function logJson (_group: string, detail: any) {
     let json = null;
     try {
         json = JSON.stringify(detail, null, '\t');
@@ -36,7 +36,7 @@ export function addSqlQueryDialect (type: string, Dialect: any) {
     extraSqlQueryDialects[type] = Dialect;
 }
 
-export function getAllSqlQueryDialects (type: string) {
+export function getAllSqlQueryDialects (_type: string) {
     return {
         ...sqlQueryDialects,
         ...extraSqlQueryDialects,

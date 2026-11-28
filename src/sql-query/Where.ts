@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import * as Helpers from './Helpers';
 import ComparatorsHash from './Comparators';
 
@@ -415,21 +413,21 @@ function transformSqlComparatorLiteralObject (
 
 function isConjunctionWhereConditionInput (
 	k: string,
-	where_conditem_value: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'][string]
-): where_conditem_value is FxSqlQuerySubQuery.ConjunctionInputValue {
+	_where_conditem_value: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'][string]
+): _where_conditem_value is FxSqlQuerySubQuery.ConjunctionInputValue {
 	return WHERE_CONJUNCTIONS.indexOf(k) >= 0;
 }
 
 function isUnderscoreSqlInput (
 	k: string,
-	where_conditem_value: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'][string]
-): where_conditem_value is FxSqlQuerySubQuery.UnderscoreSqlInput {
+	_where_conditem_value: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'][string]
+): _where_conditem_value is FxSqlQuerySubQuery.UnderscoreSqlInput {
 	return k === '__sql';
 }
 
 function isInStyleOperator (
 	op: string,
-	where_conditem_value: FxSqlQuerySql.DetailedQueryWhereCondition<any>
-): where_conditem_value is FxSqlQuerySql.DetailedQueryWhereCondition__InStyle {
+	_where_conditem_value: FxSqlQuerySql.DetailedQueryWhereCondition<any>
+): _where_conditem_value is FxSqlQuerySql.DetailedQueryWhereCondition__InStyle {
 	return !!~['in', 'not_in'].indexOf(op);
 }

@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import * as FxORMCore from '../../orm-core/index';
 import {type IProperty, type ExtractColumnInfo, transformer} from "../../orm-property/index";
 
@@ -54,7 +52,7 @@ export const addPrimaryKey: IDialect['addPrimaryKey'] = function (
 };
 
 export const dropPrimaryKeySync: IDialect['dropPrimaryKeySync'] = function (
-	dbdriver, tableName, columnName
+	dbdriver, tableName, _columnName
 ) {
 	return dbdriver.execute(
 		getSqlQueryDialect('mysql').escape(
@@ -251,7 +249,7 @@ export const addCollectionColumn: IDialect['addCollectionColumn'] = function (
 };
 
 export const renameCollectionColumnSync: IDialect['renameCollectionColumnSync'] = function (
-	dbdriver, name, oldColName, newColName
+	_dbdriver, _name, _oldColName, _newColName
 ) {
 	throw new Error("MySQL doesn't support simple column rename");
 };

@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import * as FxORMCore from '../../orm-core/index';
 import {type ExtractColumnInfo, transformer} from "../../orm-property/index";
 import type { PropertySQLite } from '../../orm-property/transformers/sqlite';
@@ -8,7 +6,7 @@ import * as SQL from '../SQL';
 import type { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
 import type { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
 
-import { getSqlQueryDialect, arraify, filterPropertyDefaultValue } from '../Utils';
+import { getSqlQueryDialect, arraify } from '../Utils';
 
 const Transformer = transformer('sqlite')
 
@@ -179,7 +177,7 @@ export const createCollectionSync: IDialect['createCollectionSync'] = function (
 };
 
 export const createCollection: IDialect['createCollection'] = function (
-	dbdriver, name, columns, keys, opts, cb
+	dbdriver, name, columns, keys, _opts, cb
 ) {
 	const exposedErrResults = FxORMCore.Utils.exposeErrAndResultFromSyncMethod(
 		() => createCollectionSync(dbdriver, name, columns, keys)
@@ -224,7 +222,7 @@ export const hasCollectionColumns: IDialect['hasCollectionColumns'] = function (
 };
 
 export const addCollectionColumnSync: IDialect['addCollectionColumnSync'] = function (
-	dbdriver, name, column, after_column
+	dbdriver, name, column, _after_column
 ) {
 	// const rows = dbdriver.execute<any[]>(
 	// 	getSqlQueryDialect('sqlite').escape(
@@ -303,7 +301,7 @@ export const modifyCollectionColumn: IDialect['modifyCollectionColumn'] = functi
 };
 
 export const dropCollectionColumnSync: IDialect['dropCollectionColumnSync'] = function (
-	dbdriver, name, column
+	_dbdriver, _name, _column
 ) {
 	throw new Error('sqlite does not support dropping columns')
 };
@@ -376,7 +374,7 @@ export const addIndex: IDialect['addIndex'] = function (
 };
 
 export const removeIndexSync: IDialect['removeIndexSync'] = function (
-	dbdriver, collection, name
+	dbdriver, _collection, name
 ) {
 
 	return dbdriver.execute(
