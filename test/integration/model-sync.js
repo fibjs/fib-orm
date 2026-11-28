@@ -85,11 +85,11 @@ describe("Model.sync", function () {
     if (common.dbType() !== 'sqlite') {
         it("support property comment", function () {
             var 
-                /** @type {import('../../typings/Typo/Model').FxOrmModel.Model} */
+                /** @type {import('../../').FxOrmModel.Model} */
                 A,
-                /** @type {import('../../typings/Typo/Model').FxOrmModel.Model} */
+                /** @type {import('../../').FxOrmModel.Model} */
                 B,
-                /** @type {import('../../typings/Typo/Model').FxOrmModel.Model} */
+                /** @type {import('../../').FxOrmModel.Model} */
                 C;
     
             A = db.define('a', {
@@ -154,7 +154,7 @@ describe("Model.sync", function () {
         
         it("support table comment", function () {
             var 
-                /** @type {import('../../typings/Typo/Model').FxOrmModel.Model} */
+                /** @type {import('../../').FxOrmModel.Model} */
                 A;
     
             A = db.define('a', {

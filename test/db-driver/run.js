@@ -8,6 +8,3 @@ require('./integration/postgresql')
 require('./integration/kingbase')
 require('./integration/mssql')
 require('./integration/redis')
-
-// if (process.env.URI)
-//     require('./run-db')
