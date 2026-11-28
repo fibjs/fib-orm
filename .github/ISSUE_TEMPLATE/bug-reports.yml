@@ -54,7 +54,7 @@ body:
         - Linux release type (Debian, Ubuntu, alpine...)
         - Windows Version(7, 8, 10...)
         - hardware info
-        - fibjs version (0.33.x, 0.34.x...)
+        - fibjs version (0.38.x, 0.37.x...)
     validations:
       required: false
   - type: textarea

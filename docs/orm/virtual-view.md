@@ -111,7 +111,7 @@ const StudentInfoStatics = db.define("class_students_statics", {
 
 ### 使用 knex 抹平数据库差异
 
-你也可以使用 [db.driver.knex](../orm-packages/knex.md) 来抹平不同数据库的差异, 如:
+你也可以使用 `db.driver.knex` 来抹平不同数据库的差异, 如:
 
 ```js
 const knex = db.driver.knex;

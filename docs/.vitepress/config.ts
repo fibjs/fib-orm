@@ -68,14 +68,6 @@ function getOrmSidebar() {
             { text: '虚拟视图', link: '/orm/virtual-view' },
             { text: 'ORM 插件', link: '/orm/plugins' },
         ] },
-        { text: 'Packages', link: '/orm-packages/', children: [
-            { text: 'orm-core', link: '/orm-packages/orm-core' },
-            { text: 'orm-property', link: '/orm-packages/orm-property' },
-            { text: 'db-driver', link: '/orm-packages/db-driver' },
-            { text: 'knex', link: '/orm-packages/knex' },
-            { text: 'sql-query', link: '/orm-packages/sql-query' },
-            { text: 'sql-ddl-sync', link: '/orm-packages/sql-ddl-sync' },
-        ] },
     ]
 }
 

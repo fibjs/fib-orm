@@ -60,7 +60,7 @@
 		"should": "^13.2.3"
 	},
 	"engines": {
-		"fibjs": ">= 0.33.0"
+		"fibjs": ">= 0.38.0"
 	},
 	"private": false,
 	"files": [

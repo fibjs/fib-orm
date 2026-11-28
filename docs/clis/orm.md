@@ -5,7 +5,7 @@
 
 ## 前置要求
 
-- fibjs >= 0.33.0
+- fibjs >= 0.38.0
 
 [FxJS ORM]:https://github.com/fxjs-modules/orm
 
