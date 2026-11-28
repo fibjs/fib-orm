@@ -78,8 +78,32 @@ export function buildOrderToQuery (
 	order: FxOrmDMLDriver.DMLDriver_FindOptions['order'],
 ) {
 	if (order) {
-		for (let i = 0; i < order.length; i++) {
-			q.order(order[i][0], order[i][1]);
+		// A chain can combine the initial `order` option with later order()
+		// calls.  SQL Server rejects the same column twice in ORDER BY, so keep
+		// only the last direction requested for each column.
+		const seen = new Set<string>();
+		const deduped: typeof order = [];
+		const orderKey = (item: typeof order[number]) => {
+			if (!Array.isArray(item[1]))
+				return String(item[0]);
+
+			let sql = String(item[0]);
+			let argIndex = 0;
+			sql = sql.replace(/\?\?/g, () => String((item[1] as any[])[argIndex++]));
+			const match = sql.match(/^\s*[\["`]?([A-Za-z_][\w$]*)/);
+			return match ? match[1] : sql;
+		};
+
+		for (let i = order.length - 1; i >= 0; i--) {
+			const key = orderKey(order[i]);
+			if (seen.has(key))
+				continue;
+			seen.add(key);
+			deduped.unshift(order[i]);
+		}
+
+		for (let i = 0; i < deduped.length; i++) {
+			q.order(deduped[i][0], deduped[i][1]);
 		}
 	}
 }

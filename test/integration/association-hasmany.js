@@ -917,12 +917,14 @@ describe("hasMany", function () {
                 sql = "PRAGMA table_info(?)";
             } else if (dbType == 'dm') {
                 sql = "SELECT COLUMN_NAME, DATA_TYPE FROM ALL_TAB_COLUMNS WHERE TABLE_NAME = UPPER(?) AND OWNER = USER ORDER BY COLUMN_ID";
+            } else if (dbType == 'mssql') {
+                sql = "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = ? ORDER BY data_type";
             } else {
                 sql = "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = ? AND table_schema = ? ORDER BY data_type";
             }
 
             var params = ['account_emails', db.driver.config.database];
-            if (dbType == 'sqlite' || dbType == 'dm') {
+            if (dbType == 'sqlite' || dbType == 'dm' || dbType == 'mssql') {
                 params = ['account_emails'];
             }
 
@@ -941,6 +943,13 @@ describe("hasMany", function () {
                     assert.equal(cols[0].data_type, 'int');
                     assert.equal(cols[1].column_name, 'emails_text');
                     assert.equal(cols[1].data_type, 'varchar');
+                    break
+                case 'mssql':
+                    cols = cols.map((col) => lowerCaseColumn(col));
+                    assert.equal(cols[0].column_name, 'account_id');
+                    assert.equal(cols[0].data_type, 'int');
+                    assert.equal(cols[1].column_name, 'emails_text');
+                    assert.ok(['nvarchar', 'varchar', 'text'].includes(String(cols[1].data_type).toLowerCase()));
                     break
                 case 'dm': {
                     cols = cols.map((col) => lowerCaseColumn(col));
@@ -974,6 +983,14 @@ describe("hasMany", function () {
                 assert.equal(data[0].Key_name, 'PRIMARY');
                 assert.equal(data[1].Column_name, 'emails_text');
                 assert.equal(data[1].Key_name, 'PRIMARY');
+            } else if (dbType == 'mssql') {
+                var data = db.driver.execQuerySync(
+                    "SELECT c.column_name FROM information_schema.table_constraints tc JOIN information_schema.key_column_usage c ON c.constraint_name = tc.constraint_name AND c.table_schema = tc.table_schema WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_name = ? ORDER BY c.ordinal_position",
+                    ['account_emails']
+                );
+                assert.equal(data.length, 2);
+                assert.equal(data[0].column_name, 'account_id');
+                assert.equal(data[1].column_name, 'emails_text');
             } else if (dbType == 'sqlite') {
                 var data = db.driver.execQuerySync("pragma table_info(??)", ['account_emails']);
                 assert.equal(data.length, 2);

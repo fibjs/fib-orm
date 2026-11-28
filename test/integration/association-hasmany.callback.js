@@ -788,6 +788,12 @@ describe("hasMany - callback", function () {
             assert.equal(cols[0].data_type,   'int');
             assert.equal(cols[1].column_name, 'emails_text');
             assert.equal(cols[1].data_type,    'varchar');
+          } else if (dbType == 'mssql') {
+            cols = cols.map(col => lowerCaseColumn(col));
+            assert.equal(cols[0].column_name, 'account_id');
+            assert.equal(cols[0].data_type,   'int');
+            assert.equal(cols[1].column_name, 'emails_text');
+            assert.ok(['nvarchar', 'varchar', 'text'].includes(String(cols[1].data_type).toLowerCase()));
           } else if (dbType == 'postgres' || dbType == 'kingbase') {
             assert.equal(cols[0].column_name, 'account_id');
             assert.equal(cols[0].data_type,   'integer');
@@ -852,6 +858,24 @@ describe("hasMany - callback", function () {
             assert.ok(names.includes('emails_text'));
 
             done()
+          });
+        } else if (dbType == 'mssql') {
+          sql = "" +
+            "SELECT c.column_name " +
+            "FROM information_schema.table_constraints tc " +
+            "JOIN information_schema.key_column_usage c " +
+            "  ON c.constraint_name = tc.constraint_name AND c.table_schema = tc.table_schema " +
+            "WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_name = ? " +
+            "ORDER BY c.ordinal_position";
+
+          db.driver.execQuery(sql, ['account_emails'], function (err, data) {
+            assert.notExist(err);
+
+            assert.equal(data.length, 2);
+            assert.equal(data[0].column_name, 'account_id');
+            assert.equal(data[1].column_name, 'emails_text');
+
+            done();
           });
         } else if (dbType == 'mysql') {
           db.driver.execQuery("SHOW KEYS FROM ?? WHERE Key_name = ?", ['account_emails', 'PRIMARY'], function (err, data) {

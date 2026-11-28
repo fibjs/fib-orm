@@ -224,7 +224,12 @@ Driver.prototype.insert = function (
                         identityRes = this.execSimpleQuery('SELECT SCOPE_IDENTITY() AS id');
                     } catch (e) {}
                     if (identityRes && identityRes[0] && identityRes[0].id !== undefined && identityRes[0].id !== null) {
-                        ids[keyProp.name] = identityRes[0].id;
+                        // SCOPE_IDENTITY() is numeric(38,0): fibjs returns
+                        // DECIMAL/NUMERIC as an exact string, while an ORM
+                        // identity key is a JS number.
+                        const rawId = identityRes[0].id;
+                        const numericId = typeof rawId === 'string' ? Number(rawId) : rawId;
+                        ids[keyProp.name] = Number.isSafeInteger(numericId) ? numericId : rawId;
                     } else {
                         ids[keyProp.name] = data[keyProp.mapsTo!];
                     }
