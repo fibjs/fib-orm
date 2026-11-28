@@ -32,12 +32,19 @@ db.closeSync();
 ### Run and check
 
 fibjs executes the TypeScript sources directly, so there is no compiler or
-`lib/` build step. The package entry points (`main`, `types` and `exports`)
-already reference `src/orm/index.ts`.
+`lib/` build step. The runtime entry `index.js` is a CommonJS bridge over
+`src/orm/index.ts`, which keeps `require('fib-orm')` working; `index.d.ts` adds
+the default-export typing for `import orm from 'fib-orm'`.
 
 ```bash
 # Type/syntax check (uses tsconfig.json, no emit)
 npm run check
+
+# CommonJS bridge: package entry, CJS/ESM interop, dynamic import()
+npm run test:bridge
+
+# ...and its declaration file
+npm run check:bridge
 
 # Use the library
 fibjs -e "const ORM = require('fib-orm'); const db = ORM.connectSync('sqlite:test.db')"

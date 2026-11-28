@@ -1,11 +1,11 @@
 {
 	"name": "fib-orm",
-	"version": "2.1.0",
+	"version": "3.0.0",
 	"description": "ORM for fibjs - unified package",
-	"main": "src/orm/index.ts",
-	"types": "src/orm/index.ts",
+	"main": "index.js",
+	"types": "index.d.ts",
 	"exports": {
-		".": "./src/orm/index.ts",
+		".": "./index.js",
 		"./cli": "./src/cli/index.ts"
 	},
 	"bin": {
@@ -33,7 +33,7 @@
 	],
 	"scripts": {
 		"test": "fibjs test",
-		"ci": "npm run ci-sqlite",
+		"ci": "npm run check:bridge && npm run ci-sqlite",
 		"ci-mysql": "cross-env ORM_PROTOCOL=mysql npm test",
 		"ci-sqlite": "cross-env ORM_PROTOCOL=sqlite npm test",
 		"ci-postgres": "cross-env ORM_PROTOCOL=psql npm test",
@@ -41,7 +41,9 @@
 		"ci-mssql": "cross-env ORM_PROTOCOL=mssql npm test",
 		"ci-dm": "cross-env ORM_PROTOCOL=dm npm test",
 		"check": "fibjs --check",
+		"check:bridge": "fibjs --check --project test/bridge/tsconfig.json",
 		"test:smoke": "fibjs test/integration/db-smoke.js",
+		"test:bridge": "fibjs test/integration/commonjs-bridge.js",
 		"check:strict": "fibjs --check --project tsconfig.strict.json"
 	},
 	"dependencies": {
@@ -64,6 +66,8 @@
 	},
 	"private": false,
 	"files": [
+		"index.js",
+		"index.d.ts",
 		"src"
 	],
 	"publishConfig": {

@@ -3,6 +3,7 @@
 function t() {
     run('./integration/orm-test-prepare.js')
     run('./integration/orm-exports.js');
+    run('./integration/commonjs-bridge.js');
 
     run('./integration/association-extend.js');
     run('./integration/association-extend.callback.js');
