@@ -10,7 +10,7 @@ describe("Model.save()", function () {
     var setup = function (nameDefinition, opts) {
         opts = opts || {};
 
-        return function (done) {
+        return function (ctx, done) {
             Person = db.define("person", {
                 name: nameDefinition || String
             }, opts || {});
@@ -69,7 +69,7 @@ describe("Model.save()", function () {
     describe("without callback", function () {
         before(setup());
 
-        it("should still save item and return id", function (done) {
+        it("should still save item and return id", function (ctx, done) {
             var John = new Person({
                 name: "John"
             });
@@ -177,7 +177,7 @@ describe("Model.save()", function () {
             autoSave: true
         }));
 
-        it("should save the instance as soon as a property is changed", function (done) {
+        it("should save the instance as soon as a property is changed", function (ctx, done) {
             var John = new Person({
                 name: "Jhon"
             });
@@ -402,9 +402,10 @@ describe("Model.save()", function () {
     });
 
     describe("with a point property", function () {
-        if (common.dbType() == 'sqlite' || common.dbType() == 'mongodb') return;
+        if (common.dbType() == 'sqlite') return;
 
-        it("should save the instance as a geospatial point", function (done) {
+
+        it("should save the instance as a geospatial point", function (ctx, done) {
             setup({ type: "point" }, null)(function () {
                 var John = new Person({
                     name: { x: 51.5177, y: -0.0968 }
@@ -428,7 +429,7 @@ describe("Model.save()", function () {
     describe("mockable", function () {
         before(setup());
 
-        it("save should be writable", function (done) {
+        it("save should be writable", function (ctx, done) {
             var John = new Person({
                 name: "John"
             });
@@ -443,7 +444,7 @@ describe("Model.save()", function () {
             });
         });
 
-        it("saved should be writable", function (done) {
+        it("saved should be writable", function (ctx, done) {
             var John = new Person({
                 name: "John"
             });

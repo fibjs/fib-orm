@@ -7,7 +7,7 @@ describe("Model.removeSync()", function() {
   var Person = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name   : String
       });

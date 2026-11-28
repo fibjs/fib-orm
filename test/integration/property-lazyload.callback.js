@@ -10,7 +10,7 @@ describe('LazyLoad properties - callback', function () {
   var OtherPersonPhoto = new Buffer(1024) // other fake photo
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define('person', {
         name: String,
         photo: { type: 'binary', lazyload: true }
@@ -27,7 +27,7 @@ describe('LazyLoad properties - callback', function () {
     }
   }
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection
 
@@ -42,7 +42,7 @@ describe('LazyLoad properties - callback', function () {
   describe('when defined', function () {
     before(setup())
 
-    it('should not be available when fetching an instance', function (done) {
+    it('should not be available when fetching an instance', function (ctx, done) {
       Person.find().first(function (err, John) {
         assert.equal(err, null)
 
@@ -55,7 +55,7 @@ describe('LazyLoad properties - callback', function () {
       })
     })
 
-    it('should have apropriate accessors', function (done) {
+    it('should have apropriate accessors', function (ctx, done) {
       Person.find().first(function (err, John) {
         assert.equal(err, null)
 
@@ -69,7 +69,7 @@ describe('LazyLoad properties - callback', function () {
       })
     })
 
-    it('getAccessor should return property', function (done) {
+    it('getAccessor should return property', function (ctx, done) {
       Person.find().first(function (err, John) {
         assert.equal(err, null)
 
@@ -84,7 +84,7 @@ describe('LazyLoad properties - callback', function () {
       })
     })
 
-    it('setAccessor should change property', function (done) {
+    it('setAccessor should change property', function (ctx, done) {
       Person.find().first(function (err, John) {
         assert.equal(err, null)
         assert.isObject(John)
@@ -106,7 +106,7 @@ describe('LazyLoad properties - callback', function () {
       })
     })
 
-    it('removeAccessor should change property', function (done) {
+    it('removeAccessor should change property', function (ctx, done) {
       Person.find().first(function (err, John) {
         assert.equal(err, null)
         assert.isObject(John)

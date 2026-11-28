@@ -8,7 +8,7 @@ describe("Model.find() - callback", function() {
   var Person = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name    : String,
         surname : String,
@@ -47,7 +47,7 @@ describe("Model.find() - callback", function() {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
 
@@ -62,7 +62,7 @@ describe("Model.find() - callback", function() {
   describe("without arguments", function () {
     before(setup());
 
-    it("should return all items", function (done) {
+    it("should return all items", function (ctx, done) {
       Person.find(function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -76,7 +76,7 @@ describe("Model.find() - callback", function() {
   describe("with a number as argument", function () {
     before(setup());
 
-    it("should use it as limit", function (done) {
+    it("should use it as limit", function (ctx, done) {
       Person.find(2, function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -90,7 +90,7 @@ describe("Model.find() - callback", function() {
   describe("with a string argument", function () {
     before(setup());
 
-    it("should use it as property ascending order", function (done) {
+    it("should use it as property ascending order", function (ctx, done) {
       Person.find("age", function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -102,7 +102,7 @@ describe("Model.find() - callback", function() {
       });
     });
 
-    it("should use it as property descending order if starting with '-'", function (done) {
+    it("should use it as property descending order if starting with '-'", function (ctx, done) {
       Person.find("-age", function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -118,7 +118,7 @@ describe("Model.find() - callback", function() {
   describe("with an Array as argument", function () {
     before(setup());
 
-    it("should use it as property ascending order", function (done) {
+    it("should use it as property ascending order", function (ctx, done) {
       Person.find([ "age" ], function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -130,7 +130,7 @@ describe("Model.find() - callback", function() {
       });
     });
 
-    it("should use it as property descending order if starting with '-'", function (done) {
+    it("should use it as property descending order if starting with '-'", function (ctx, done) {
       Person.find([ "-age" ], function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -142,7 +142,7 @@ describe("Model.find() - callback", function() {
       });
     });
 
-    it("should use it as property descending order if element is 'Z'", function (done) {
+    it("should use it as property descending order if element is 'Z'", function (ctx, done) {
       Person.find([ "age", "Z" ], function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -154,7 +154,7 @@ describe("Model.find() - callback", function() {
       });
     });
 
-    it("should accept multiple ordering", function (done) {
+    it("should accept multiple ordering", function (ctx, done) {
       Person.find([ "age", "name", "Z" ], function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -166,7 +166,7 @@ describe("Model.find() - callback", function() {
       });
     });
 
-    it("should accept multiple ordering using '-' instead of 'Z'", function (done) {
+    it("should accept multiple ordering using '-' instead of 'Z'", function (ctx, done) {
       Person.find([ "age", "-name" ], function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -182,7 +182,7 @@ describe("Model.find() - callback", function() {
   describe("with an Object as argument", function () {
     before(setup());
 
-    it("should use it as conditions", function (done) {
+    it("should use it as conditions", function (ctx, done) {
       Person.find({ age: 16 }, function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -193,7 +193,7 @@ describe("Model.find() - callback", function() {
       });
     });
 
-    it("should accept comparison objects", function (done) {
+    it("should accept comparison objects", function (ctx, done) {
       Person.find({ age: ORM.gt(18) }, function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -208,7 +208,7 @@ describe("Model.find() - callback", function() {
     describe("with another Object as argument", function () {
       before(setup());
 
-      it("should use it as options", function (done) {
+      it("should use it as options", function (ctx, done) {
         Person.find({ age: 18 }, 1, { cache: false }, function (err, people) {
           assert.notExist(err);
           assert.isObject(people);
@@ -222,7 +222,7 @@ describe("Model.find() - callback", function() {
       describe("if a limit is passed", function () {
         before(setup());
 
-        it("should use it", function (done) {
+        it("should use it", function (ctx, done) {
           Person.find({ age: 18 }, { limit: 1 }, function (err, people) {
             assert.notExist(err);
             assert.isObject(people);
@@ -237,7 +237,7 @@ describe("Model.find() - callback", function() {
       describe("if an offset is passed", function () {
         before(setup());
 
-        it("should use it", function (done) {
+        it("should use it", function (ctx, done) {
           Person.find({}, { offset: 1 }, "age", function (err, people) {
             assert.notExist(err);
             assert.isObject(people);
@@ -252,7 +252,7 @@ describe("Model.find() - callback", function() {
       describe("if an order is passed", function () {
         before(setup());
 
-        it("should use it", function (done) {
+        it("should use it", function (ctx, done) {
           Person.find({ surname: "Doe" }, { order: "age" }, function (err, people) {
             assert.notExist(err);
             assert.isObject(people);
@@ -263,7 +263,7 @@ describe("Model.find() - callback", function() {
           });
         });
 
-        it("should use it and ignore previously defined order", function (done) {
+        it("should use it and ignore previously defined order", function (ctx, done) {
           Person.find({ surname: "Doe" }, "-age", { order: "age" }, function (err, people) {
             assert.notExist(err);
             assert.isObject(people);
@@ -280,7 +280,7 @@ describe("Model.find() - callback", function() {
   describe("if defined static methods", function () {
     before(setup());
 
-    it("should be rechainable", function (done) {
+    it("should be rechainable", function (ctx, done) {
       Person.over18 = function () {
         return this.find({ age: ORM.gt(18) });
       };
@@ -303,7 +303,7 @@ describe("Model.find() - callback", function() {
   describe("with identityCache disabled", function () {
     before(setup);
 
-    it("should not return singletons", function (done) {
+    it("should not return singletons", function (ctx, done) {
       Person.find({ name: "Jasmine" }, { identityCache: false }, function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -329,7 +329,7 @@ describe("Model.find() - callback", function() {
   describe("when using Model.all()", function () {
     before(setup);
 
-    it("should work exactly the same", function (done) {
+    it("should work exactly the same", function (ctx, done) {
       Person.all({ surname: "Doe" }, "-age", 1, function (err, people) {
         assert.notExist(err);
         assert.isObject(people);
@@ -345,7 +345,7 @@ describe("Model.find() - callback", function() {
   describe("when using Model.where()", function () {
     before(setup);
 
-    it("should work exactly the same", function (done) {
+    it("should work exactly the same", function (ctx, done) {
       Person.where({ surname: "Doe" }, "-age", 1, function (err, people) {
         assert.notExist(err);
         assert.isObject(people);

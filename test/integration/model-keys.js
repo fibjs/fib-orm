@@ -98,5 +98,19 @@ describe("Model keys option", function () {
             var exists = DoorAccessHistory.existsSync(2013, 7, 12);
             assert.isFalse(exists);
         });
+
+        it("should build shells from an array of all keys", function () {
+            var HistoryItem = new DoorAccessHistory([2013, 7, 11]);
+
+            assert.equal(HistoryItem.year, 2013);
+            assert.equal(HistoryItem.month, 7);
+            assert.equal(HistoryItem.day, 11);
+        });
+
+        it("should throw when the number of keys does not match", function () {
+            assert.throws(function () {
+                new DoorAccessHistory([2013, 7]);
+            }, /Model requires 3 keys, only 2 were provided/);
+        });
     });
 });

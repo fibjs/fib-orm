@@ -1,5 +1,5 @@
-const FxOrmCore = require('../../lib/sql-ddl-sync/orm-core')
-const { addSqlQueryDialect, getAllSqlQueryDialects } = require('../../lib/sql-ddl-sync/Utils');
+const FxOrmCore = require('../../src/orm-core/index')
+const { addSqlQueryDialect, getAllSqlQueryDialects } = require('../../src/sql-ddl-sync/Utils');
 
 exports.testdb = 'sql-ddl-sync-test';
 exports.dialect = null;
@@ -27,7 +27,7 @@ exports.fakeDriver = {
 };
 
 exports.createDatabase = function (database = exports.testdb) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 				exports.dbdriver.execute(
@@ -55,7 +55,7 @@ exports.createDatabase = function (database = exports.testdb) {
 };
 
 exports.dropDatabase = function (database = exports.testdb) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 				exports.dbdriver.execute(
@@ -81,7 +81,7 @@ exports.dropDatabase = function (database = exports.testdb) {
 };
 
 exports.dropColumn = function (column) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 			case "psql":
@@ -97,7 +97,7 @@ exports.dropColumn = function (column) {
 };
 
 exports.addColumn = function (column) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 				var exposedErrResult = FxOrmCore.catchBlocking(
@@ -132,7 +132,7 @@ exports.addColumn = function (column) {
 };
 
 exports.changeColumn = function (column) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 				exports.dbdriver.execute(
@@ -161,7 +161,7 @@ exports.changeColumn = function (column) {
 };
 
 exports.addIndex = function (name, column, unique) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 				exports.dbdriver.execute(
@@ -190,7 +190,7 @@ exports.addIndex = function (name, column, unique) {
 };
 
 exports.dropIndex = function (name) {
-	return function (done) {
+	return function (ctx, done) {
 		switch (exports.dbdriver.type) {
 			case "mysql":
 				var exposedErrResult = FxOrmCore.catchBlocking(
@@ -225,7 +225,7 @@ exports.dropIndex = function (name) {
 };
 
 exports.dropTable = function (names = exports.table) {
-	return function (done) {
+	return function (ctx, done) {
 		if (!Array.isArray(names))
 			names = [names]
 

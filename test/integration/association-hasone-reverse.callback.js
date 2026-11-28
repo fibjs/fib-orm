@@ -9,7 +9,7 @@ describe("hasOne - callback", function () {
   var Pet = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define('person', {
         name: String
       });
@@ -34,7 +34,7 @@ describe("hasOne - callback", function () {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
       done();
@@ -52,7 +52,7 @@ describe("hasOne - callback", function () {
       }
     }));
 
-    it("should create methods in both models", function (done) {
+    it("should create methods in both models", function (ctx, done) {
       var person = Person(1);
       var pet = Pet(1);
 
@@ -69,7 +69,7 @@ describe("hasOne - callback", function () {
     });
 
     describe(".getAccessor()", function () {
-      it("should work", function (done) {
+      it("should work", function (ctx, done) {
         Person.find({ name: "John Doe" }).first(function (err, John) {
           Pet.find({ name: "Deco" }).first(function (err, Deco) {
             Deco.hasOwners(function (err, has_owner) {
@@ -94,7 +94,7 @@ describe("hasOne - callback", function () {
       
 
       describe("Chain", function () {
-        before(function (done) {
+        before(function (ctx, done) {
           var petParams = [
             { name: "Hippo" },
             { name: "Finch", owners: [{ name: "Harold" }, { name: "Hagar" }] },
@@ -115,7 +115,7 @@ describe("hasOne - callback", function () {
           });
         });
 
-        it("should be returned if no callback is passed", function (done) {
+        it("should be returned if no callback is passed", function (ctx, done) {
           Pet.one(function (err, pet) {
             assert.notExist(err);
             assert.exist(pet);
@@ -129,7 +129,7 @@ describe("hasOne - callback", function () {
           });
         });
 
-        it(".remove() should not call hooks", function (done) {
+        it(".remove() should not call hooks", function (ctx, done) {
           Pet.one({ name: "Finch" }, function (err, pet) {
             assert.notExist(err);
             assert.exist(pet);
@@ -151,7 +151,7 @@ describe("hasOne - callback", function () {
       });
     });
 
-    it("should be able to set an array of people as the owner", function (done) {
+    it("should be able to set an array of people as the owner", function (ctx, done) {
       Person.find({ name: ["John Doe", "Jane Doe"] }, function (err, owners) {
         assert.notExist(err);
 
@@ -171,7 +171,7 @@ describe("hasOne - callback", function () {
                 assert.equal(owners.length, 2);
 
                 // Don't know which order they'll be in.
-                var idProp = common.dbType() == 'mongodb' ? '_id' : 'id'
+                var idProp = 'id'
 
                 if (owners[0][idProp] == ownersCopy[0][idProp]) {
                   assert.deepEqual(owners[0], ownersCopy[0]);
@@ -189,12 +189,10 @@ describe("hasOne - callback", function () {
       });
     });
     
-    // broken in mongo
-    if (common.dbType() != "mongodb") {
       describe("findBy()", function () {
         before(setup());
 
-        before(function (done) {
+        before(function (ctx, done) {
           Person.one({ name: "Jane Doe" }, function (err, jane) {
             Pet.one({ name: "Deco" }, function (err, deco) {
               deco.setOwners(jane, function (err) {
@@ -205,14 +203,14 @@ describe("hasOne - callback", function () {
           });
         });
 
-        it("should throw if no conditions passed", function (done) {
+        it("should throw if no conditions passed", function (ctx, done) {
             assert.throws(() => {
                 Pet.findByOwners(function () {});
             });
             return done();
         });
 
-        it("should lookup reverse Model based on associated model properties", function (done) {
+        it("should lookup reverse Model based on associated model properties", function (ctx, done) {
           Pet.findByOwners({
             name: "Jane Doe"
           }, function (err, pets) {
@@ -229,7 +227,7 @@ describe("hasOne - callback", function () {
           });
         });
 
-        it("should return a ChainFind if no callback passed", function (done) {
+        it("should return a ChainFind if no callback passed", function (ctx, done) {
           var ChainFind = Pet.findByOwners({
             name: "John Doe"
           });
@@ -238,11 +236,10 @@ describe("hasOne - callback", function () {
           return done();
         });
       });
-    }
   });
 
   describe("reverse find", function () {
-    it("should be able to find given an association id", function (done) {
+    it("should be able to find given an association id", function (ctx, done) {
       common.retry(setup(), function (done) {
         Person.find({ name: "John Doe" }).first(function (err, John) {
           assert.notExist(err);
@@ -271,7 +268,7 @@ describe("hasOne - callback", function () {
       }, 3, done);
     });
 
-    it("should be able to find given an association instance", function (done) {
+    it("should be able to find given an association instance", function (ctx, done) {
       common.retry(setup(), function (done) {
         Person.find({ name: "John Doe" }).first(function (err, John) {
           assert.notExist(err);
@@ -300,7 +297,7 @@ describe("hasOne - callback", function () {
       }, 3, done);
     });
 
-    it("should be able to find given a number of association instances with a single primary key", function (done) {
+    it("should be able to find given a number of association instances with a single primary key", function (ctx, done) {
       common.retry(setup(), function (done) {
         Person.find({ name: "John Doe" }).first(function (err, John) {
           assert.notExist(err);

@@ -123,6 +123,25 @@ describe("Model instance", function () {
                 name: "new name"
             });
         });
+
+        it("should propagate driver update errors", function () {
+            var mainItem = main_item.find().firstSync();
+            var update = db.driver.update;
+
+            mainItem.name = "changed";
+
+            try {
+                db.driver.update = function () {
+                    throw new Error("update failed");
+                };
+
+                assert.throws(function () {
+                    mainItem.saveSync({ name: "new name" });
+                }, /update failed/);
+            } finally {
+                db.driver.update = update;
+            }
+        });
     });
 
     describe("#isInstance", function () {

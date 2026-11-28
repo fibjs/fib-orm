@@ -3,8 +3,6 @@ const assert = require('assert');
 var helper = require('../support/spec_helper');
 var common = require('../common');
 
-if (common.dbType() == "mongodb") return ;   // Can't do mapsTo testing on mongoDB ()
-
 describe("hasMany with mapsTo", function () {
     var db = null;
     var Person = null;
@@ -19,7 +17,7 @@ describe("hasMany with mapsTo", function () {
         var setup = function (opts) {
             opts = opts || {};
 
-            return function (done) {
+            return function (ctx, done) {
                 db.settings.set('instance.identityCache', false);
 
                 Person = db.define('person', {
@@ -135,7 +133,6 @@ describe("hasMany with mapsTo", function () {
                 assert.equal(pets[0].petName, "Mutt");
             });
 
-            if (common.dbType() == "mongodb") return;
 
             it("should return a chain if no callback defined", function () {
                 var people = Person.findSync({ firstName: "John" });
@@ -251,7 +248,6 @@ describe("hasMany with mapsTo", function () {
         describe("addAccessor", function () {
             before(setup());
 
-            if (common.dbType() != "mongodb") {
                 it("might add duplicates", function () {
                     var pets = Pet.findSync({ petName: "Mutt" });
 
@@ -266,7 +262,6 @@ describe("hasMany with mapsTo", function () {
                     assert.equal(pets[0].petName, "Mutt");
                     assert.equal(pets[1].petName, "Mutt");
                 });
-            }
 
             it("should keep associations and add new ones", function () {
                 var Deco = Pet.find({ petName: "Deco" }).firstSync();
@@ -314,7 +309,6 @@ describe("hasMany with mapsTo", function () {
                 var justinsPets = Justin.getPetsSync();
 
                 assert.ok(Array.isArray(justinsPets));
-                // Mongo doesn't like adding duplicates here, so we add new ones.
                 assert.equal(justinsPets.length, petCount + 2);
             });
 

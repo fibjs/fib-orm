@@ -8,7 +8,7 @@ describe("hasMany hooks - callback", function() {
   var Pet    = null;
 
   var setup = function (props, opts) {
-    return function (done) {
+    return function (ctx, done) {
       db.settings.set('instance.identityCache', false);
 
       Person = db.define('person', {
@@ -23,7 +23,7 @@ describe("hasMany hooks - callback", function() {
     };
   };
 
-  before(function(done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
       done();
@@ -44,7 +44,7 @@ describe("hasMany hooks - callback", function() {
       }
     }));
 
-    it("should pass extra data to hook if extra defined", function (done) {
+    it("should pass extra data to hook if extra defined", function (ctx, done) {
       Person.create({
         name    : "John"
       }, function (err, John) {
@@ -73,7 +73,7 @@ describe("hasMany hooks - callback", function() {
       }
     }));
 
-    it("should not pass extra data to hook if extra defined", function (done) {
+    it("should not pass extra data to hook if extra defined", function (ctx, done) {
       Person.create({
         name    : "John"
       }, function (err, John) {
@@ -101,7 +101,7 @@ describe("hasMany hooks - callback", function() {
       }
     }));
 
-    it("should block if error returned", function (done) {
+    it("should block if error returned", function (ctx, done) {
       Person.create({
         name    : "John"
       }, function (err, John) {

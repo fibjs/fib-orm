@@ -22,7 +22,7 @@ if (!uri.protocol) {
 common.dbdriver = DBDriver.create(process.env.URI);
 
 describe('sql-dll-sync - db', () => {
-	before((done) => {
+	before((ctx, done) => {
 		common.dropDatabase()(
 			() => {
 				common.createDatabase()(done)

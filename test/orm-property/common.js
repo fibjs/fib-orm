@@ -1,8 +1,8 @@
-const { defineCustomType } = require("../");
+const { defineCustomType } = require("../../src/orm-property");
 
 exports.table   = "orm_property_test_table";
 
-exports.QueryDialects = require("../../lib/orm-property/sql-query/Dialects");
+exports.QueryDialects = require("../../src/sql-query/Dialects");
 
 exports.customTypes = {
 	json: defineCustomType({

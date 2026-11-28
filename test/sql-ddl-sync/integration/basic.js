@@ -1,7 +1,7 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var index   = require("../../lib");
-var DBDriver  = require("../../../lib/db-driver").Driver;
+var index   = require("../../../src/sql-ddl-sync");
+var DBDriver  = require("../../../src/db-driver").Driver;
 
 describe("sql-ddl-sync", function () {
   describe("exports", function () {

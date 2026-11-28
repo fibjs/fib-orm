@@ -10,7 +10,7 @@ describe("Model.save() - callback", function() {
   var setup = function (nameDefinition, opts) {
     opts = opts || {};
 
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name   : nameDefinition || String
       }, opts || {});
@@ -26,7 +26,7 @@ describe("Model.save() - callback", function() {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
 
@@ -41,7 +41,7 @@ describe("Model.save() - callback", function() {
   describe("if properties have default values", function () {
     before(setup({ type: "text", defaultValue: "John" }));
 
-    it("should use it if not defined", function (done) {
+    it("should use it if not defined", function (ctx, done) {
       var John = new Person();
 
       John.save(function (err) {
@@ -56,7 +56,7 @@ describe("Model.save() - callback", function() {
   describe("with callback", function () {
     before(setup());
 
-    it("should save item and return id", function (done) {
+    it("should save item and return id", function (ctx, done) {
       var John = new Person({
         name: "John"
       });
@@ -79,7 +79,7 @@ describe("Model.save() - callback", function() {
   describe("without callback", function () {
     before(setup());
 
-    it("should still save item and return id", function (done) {
+    it("should still save item and return id", function (ctx, done) {
       var John = new Person({
         name: "John"
       });
@@ -103,7 +103,7 @@ describe("Model.save() - callback", function() {
   describe("with properties object", function () {
     before(setup());
 
-    it("should update properties, save item and return id", function (done) {
+    it("should update properties, save item and return id", function (ctx, done) {
       var John = new Person({
         name: "Jane"
       });
@@ -127,7 +127,7 @@ describe("Model.save() - callback", function() {
   describe("with unknown argument type", function () {
     before(setup());
 
-    it("should should throw", function (done) {
+    it("should should throw", function (ctx, done) {
       var John = new Person({
         name: "Jane"
       });
@@ -142,7 +142,7 @@ describe("Model.save() - callback", function() {
   describe("if passed an association instance", function () {
     before(setup());
 
-    it("should save association first and then save item and return id", function (done) {
+    it("should save association first and then save item and return id", function (ctx, done) {
       var Jane = new Person({
         name  : "Jane"
       });
@@ -166,7 +166,7 @@ describe("Model.save() - callback", function() {
   describe("if passed an association object", function () {
     before(setup());
 
-    it("should save association first and then save item and return id", function (done) {
+    it("should save association first and then save item and return id", function (ctx, done) {
       var John = new Person({
         name  : "John",
         parent: {
@@ -190,7 +190,7 @@ describe("Model.save() - callback", function() {
   describe("if autoSave is on", function () {
     before(setup(null, { autoSave: true }));
 
-    it("should save the instance as soon as a property is changed", function (done) {
+    it("should save the instance as soon as a property is changed", function (ctx, done) {
       var John = new Person({
         name : "Jhon"
       });
@@ -209,16 +209,15 @@ describe("Model.save() - callback", function() {
   describe("with saveAssociations", function () {
     var afterSaveCalled = false;
 
-    if (common.dbType() == 'mongodb') return;
 
     describe("default on in settings", function () {
-      beforeEach(function (done) {
+      beforeEach(function (ctx, done) {
         function afterSave () {
           afterSaveCalled = true;
         }
         var hooks = { afterSave: afterSave };
 
-        setup(null, { hooks: hooks, cache: false, hasOneOpts: { autoFetch: true } })(function (err) {
+        setup(null, { hooks: hooks, cache: false, hasOneOpts: { autoFetch: true } })(null, function (err) {
           assert.notExist(err);
 
           Person.create({ name: 'Olga' }, function (err, olga) {
@@ -239,7 +238,7 @@ describe("Model.save() - callback", function() {
         assert.equal(Person.settings.get('instance.saveAssociationsByDefault'), true);
       });
 
-      it("off should not save associations but save itself", function (done) {
+      it("off should not save associations but save itself", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
           assert.exist(hagar.parent);
@@ -258,7 +257,7 @@ describe("Model.save() - callback", function() {
         });
       });
 
-      it("off should not save associations or itself if there are no changes", function (done) {
+      it("off should not save associations or itself if there are no changes", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
 
@@ -275,7 +274,7 @@ describe("Model.save() - callback", function() {
         });
       });
 
-      it("unspecified should save associations and itself", function (done) {
+      it("unspecified should save associations and itself", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
           assert.exist(hagar.parent);
@@ -299,7 +298,7 @@ describe("Model.save() - callback", function() {
         });
       });
 
-      it("on should save associations and itself", function (done) {
+      it("on should save associations and itself", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
           assert.exist(hagar.parent);
@@ -325,7 +324,7 @@ describe("Model.save() - callback", function() {
     });
 
     describe("turned off in settings", function () {
-      beforeEach(function (done) {
+      beforeEach(function (ctx, done) {
         function afterSave () {
           afterSaveCalled = true;
         }
@@ -334,7 +333,7 @@ describe("Model.save() - callback", function() {
         setup(null, {
           hooks: hooks, cache: false, hasOneOpts: { autoFetch: true },
           saveAssociationsByDefault: false
-        })(function (err) {
+        })(null, function (err) {
           assert.notExist(err);
 
           Person.create({ name: 'Olga' }, function (err, olga) {
@@ -355,7 +354,7 @@ describe("Model.save() - callback", function() {
         assert.equal(Person.settings.get('instance.saveAssociationsByDefault'), false);
       });
 
-      it("unspecified should not save associations but save itself", function (done) {
+      it("unspecified should not save associations but save itself", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
           assert.exist(hagar.parent);
@@ -379,7 +378,7 @@ describe("Model.save() - callback", function() {
         });
       });
 
-      it("off should not save associations but save itself", function (done) {
+      it("off should not save associations but save itself", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
           assert.exist(hagar.parent);
@@ -398,7 +397,7 @@ describe("Model.save() - callback", function() {
         });
       });
 
-      it("on should save associations and itself", function (done) {
+      it("on should save associations and itself", function (ctx, done) {
         Person.one({ name: 'Hagar' }, function (err, hagar) {
           assert.notExist(err);
           assert.exist(hagar.parent);
@@ -425,9 +424,10 @@ describe("Model.save() - callback", function() {
   });
 
   describe("with a point property", function () {
-    if (common.dbType() == 'sqlite' || common.dbType() == 'mongodb') return;
+        if (common.dbType() == 'sqlite') return;
 
-    it("should save the instance as a geospatial point", function (done) {
+
+    it("should save the instance as a geospatial point", function (ctx, done) {
       setup({ type: "point" }, null)(function () {
         var John = new Person({
           name: { x: 51.5177, y: -0.0968 }
@@ -447,7 +447,7 @@ describe("Model.save() - callback", function() {
   describe("mockable", function() {
     before(setup());
 
-    it("save should be writable", function(done) {
+    it("save should be writable", function (ctx, done) {
       var John = new Person({
         name: "John"
       });
@@ -462,7 +462,7 @@ describe("Model.save() - callback", function() {
       });
     });
 
-    it("saved should be writable", function(done) {
+    it("saved should be writable", function (ctx, done) {
       var John = new Person({
         name: "John"
       });

@@ -1,6 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-const Property   = require("../../lib");
+const Property   = require("../../../src/orm-property");
 
 describe("orm-property", function () {
   describe("exports", function () {

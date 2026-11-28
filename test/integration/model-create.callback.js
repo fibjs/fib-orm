@@ -8,7 +8,7 @@ describe("Model.create()", function() {
   var Person = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name   : String
       });
@@ -21,7 +21,7 @@ describe("Model.create()", function() {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
 
@@ -36,7 +36,7 @@ describe("Model.create()", function() {
   describe("if passing an object", function () {
     before(setup());
 
-    it("should accept it as the only item to create", function (done) {
+    it("should accept it as the only item to create", function (ctx, done) {
       Person.create({
         name : "John Doe"
       }, function (err, John) {
@@ -51,7 +51,7 @@ describe("Model.create()", function() {
   describe("if passing an array", function () {
     before(setup());
 
-    it("should accept it as a list of items to create", function (done) {
+    it("should accept it as a list of items to create", function (ctx, done) {
       Person.create([{
         name : "John Doe"
       }, {
@@ -72,7 +72,7 @@ describe("Model.create()", function() {
   describe("if element has an association", function () {
     before(setup());
 
-    it("should also create it or save it", function (done) {
+    it("should also create it or save it", function (ctx, done) {
       Person.create({
         name : "John Doe",
         pets : [ new Pet({ name: "Deco" }) ]
@@ -91,7 +91,7 @@ describe("Model.create()", function() {
       });
     });
 
-    it("should also create it or save it even if it's an object and not an instance", function (done) {
+    it("should also create it or save it even if it's an object and not an instance", function (ctx, done) {
       Person.create({
         name : "John Doe",
         pets : [ { name: "Deco" } ]
@@ -114,7 +114,7 @@ describe("Model.create()", function() {
   describe("when not passing a property", function () {
     before(setup());
 
-    it("should use defaultValue if defined", function (done) {
+    it("should use defaultValue if defined", function (ctx, done) {
       Pet.create({}, function (err, Mutt) {
         assert.equal(err, null);
 

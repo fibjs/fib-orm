@@ -91,6 +91,36 @@ describe("hasOne", function () {
         db.closeSync();
     });
 
+    describe("constructor association data", function () {
+        before(setup());
+
+        it("should normalize raw hasOne data into an instance", function () {
+            var leaf = new Leaf({
+                size: 15,
+                tree: { type: "oak" },
+                stalk: { length: 21 }
+            });
+
+            assert.isTrue(leaf.tree.isInstance);
+            assert.equal(leaf.tree.type, "oak");
+            assert.isTrue(leaf.stalk.isInstance);
+            assert.equal(leaf.stalk.length, 21);
+        });
+
+        it("should save raw hasOne data when associations are enabled", function () {
+            var leaf = new Leaf({
+                size: 16,
+                tree: { type: "oak" },
+                stalk: { length: 22 }
+            });
+
+            leaf.saveSync({ saveAssociations: true });
+
+            assert.ok(leaf.tree.id);
+            assert.ok(leaf.stalk.id);
+        });
+    });
+
     describe("accessors", function () {
         before(setup());
 

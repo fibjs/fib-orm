@@ -8,7 +8,7 @@ var dbType = common.dbType()
 
 describe('ORM', function () {
   describe('when loaded', function () {
-    it('should expose .use() and .connect()', function (done) {
+    it('should expose .use() and .connect()', function (ctx, done) {
       assert.isFunction(ORM.use)
       assert.isFunction(ORM.connect)
       assert.isFunction(ORM.connectSync)
@@ -16,7 +16,7 @@ describe('ORM', function () {
       return done()
     })
 
-    it('should expose default settings container', function (done) {
+    it('should expose default settings container', function (ctx, done) {
       assert.isObject(ORM.settings)
       assert.isFunction(ORM.settings.get)
       assert.isFunction(ORM.settings.set)
@@ -25,21 +25,21 @@ describe('ORM', function () {
       return done()
     })
 
-    it('should expose generic Settings constructor', function (done) {
+    it('should expose generic Settings constructor', function (ctx, done) {
       assert.isObject(ORM.Settings)
       assert.isFunction(ORM.Settings.Container)
 
       return done()
     })
 
-    it('should expose singleton manager', function (done) {
+    it('should expose singleton manager', function (ctx, done) {
       assert.isObject(ORM.singleton)
       assert.isFunction(ORM.singleton.clear)
 
       return done()
     })
 
-    it('should expose predefined validators', function (done) {
+    it('should expose predefined validators', function (ctx, done) {
       assert.isObject(ORM.validators)
       assert.isFunction(ORM.validators.rangeNumber)
       assert.isFunction(ORM.validators.rangeLength)
@@ -123,7 +123,7 @@ describe('ORM', function () {
     it('should do not mutate opts', function () {
       var opts = {
         protocol: 'mysql:',
-        query: { pool: true, debug: true },
+        query: { debug: true },
         username: 'notauser',
         password: 'wrong password',
       }
@@ -156,91 +156,10 @@ describe('ORM', function () {
       assert.isFunction(db.dropSync)
     })
 
-    xdescribe('POOL via connectSync', function () {
-      var connStr = null
-
-      beforeEach(function () {
-        connStr = common.getConnectionString()
-      })
-
-      afterEach(function () {
-        connStr = null
-      })
-
-      if (dbType !== 'mongodb') {
-        it("should understand pool `'false'` from query string", function () {
-          var connString = connStr + 'debug=false&pool=false'
-          return ORM.connectSync(connString)
-            .then(function (db) {
-              should.strictEqual(db.driver.opts.pool, false)
-              should.strictEqual(db.driver.opts.debug, false)
-            })
-        })
-
-        it("should understand pool `'0'` from query string", function () {
-          var connString = connStr + 'debug=0&pool=0'
-          return ORM.connectSync(connString)
-            .then(function (db) {
-              should.strictEqual(db.driver.opts.pool, false)
-              should.strictEqual(db.driver.opts.debug, false)
-            })
-        })
-
-        it("should understand pool `'true'` from query string", function () {
-          var connString = connStr + 'debug=true&pool=true'
-          return ORM.connectSync(connString)
-            .then(function (db) {
-              should.strictEqual(db.driver.opts.pool, true)
-              should.strictEqual(db.driver.opts.debug, true)
-            })
-        })
-
-        it("should understand pool `'true'` from query string", function () {
-          var connString = connStr + 'debug=1&pool=1'
-          return ORM.connectSync(connString)
-            .then(function (db) {
-              should.strictEqual(db.driver.opts.pool, true)
-              should.strictEqual(db.driver.opts.debug, true)
-            })
-        })
-
-        it("should understand pool `'true'` from query string", function () {
-          var connCopy = _.cloneDeep(common.getConfig())
-          var connOpts = _.extend(connCopy, {
-            protocol: common.dbType(),
-            query: {
-              pool: true, debug: true
-            }
-          })
-
-          return ORM.connectSync(connOpts)
-            .then(function (db) {
-              should.strictEqual(db.driver.opts.pool, true)
-              should.strictEqual(db.driver.opts.debug, true)
-            })
-        })
-
-        it('should understand pool `false` from query options', function () {
-          var connCopy = _.cloneDeep(common.getConfig())
-          var connOpts = _.extend(connCopy, {
-            protocol: common.dbType(),
-            query: {
-              pool: false, debug: false
-            }
-          })
-
-          return ORM.connectSync(connOpts)
-            .then(function (db) {
-              should.strictEqual(db.driver.opts.pool, false)
-              should.strictEqual(db.driver.opts.debug, false)
-            })
-        })
-      }
-    })
   })
 
   describe('ORM.connect()', function () {
-    it('should expose .use(), .define(), .sync() and .load()', function (done) {
+    it('should expose .use(), .define(), .sync() and .load()', function (ctx, done) {
       var db = ORM.connect()
 
       assert.isFunction(db.use)
@@ -251,7 +170,7 @@ describe('ORM', function () {
       return done()
     })
 
-    it('should emit an error if no url is passed', function (done) {
+    it('should emit an error if no url is passed', function (ctx, done) {
       var db = ORM.connect()
 
       db.on('connect', function (err) {
@@ -261,7 +180,7 @@ describe('ORM', function () {
       })
     })
 
-    xit('should allow protocol alias', function (done) {
+    xit('should allow protocol alias', function (ctx, done) {
       this.timeout(60000)
       var db = ORM.connect('pg://127.0.0.6')
 
@@ -273,7 +192,7 @@ describe('ORM', function () {
       })
     })
 
-    it('should emit an error if empty url is passed', function (done) {
+    it('should emit an error if empty url is passed', function (ctx, done) {
       var db = ORM.connect('')
 
       db.on('connect', function (err) {
@@ -283,7 +202,7 @@ describe('ORM', function () {
       })
     })
 
-    it('should emit an error if empty url (with only spaces) is passed', function (done) {
+    it('should emit an error if empty url (with only spaces) is passed', function (ctx, done) {
       var db = ORM.connect('   ')
 
       db.on('connect', function (err) {
@@ -293,7 +212,7 @@ describe('ORM', function () {
       })
     })
 
-    it('should emit an error if no protocol is passed', function (done) {
+    it('should emit an error if no protocol is passed', function (ctx, done) {
       var db = ORM.connect('user@db')
 
       db.on('connect', function (err) {
@@ -303,7 +222,7 @@ describe('ORM', function () {
       })
     })
 
-    it('should emit an error if unknown protocol is passed', function (done) {
+    it('should emit an error if unknown protocol is passed', function (ctx, done) {
       var db = ORM.connect('unknown://db')
 
       db.on('connect', function (err) {
@@ -317,7 +236,7 @@ describe('ORM', function () {
       })
     })
 
-    it('should emit an error if cannot connect', function (done) {
+    it('should emit an error if cannot connect', function (ctx, done) {
       var db = ORM.connect('mysql://fakeuser:nopassword@127.0.0.1/unknowndb')
 
       db.on('connect', function (err) {
@@ -330,9 +249,9 @@ describe('ORM', function () {
       })
     })
 
-    xit('should emit valid error if exception being thrown during connection try', function (done) {
+    xit('should emit valid error if exception being thrown during connection try', function (ctx, done) {
       var testConfig = {
-          protocol: 'mongodb',
+          protocol: 'mysql',
           href: 'unknownhost',
           database: 'unknowndb',
           user: '',
@@ -350,12 +269,12 @@ describe('ORM', function () {
       })
     })
 
-    it('should not modify connection opts', function (done) {
+    it('should not modify connection opts', function (ctx, done) {
       var opts = {
         protocol: 'mysql:',
         username: 'notauser',
         password: 'wrong password',
-        query: { pool: true, debug: true }
+        query: { debug: true }
       }
 
       var expected = JSON.stringify(opts)
@@ -369,7 +288,7 @@ describe('ORM', function () {
       })
     })
 
-    it('should emit no error if ok', function (done) {
+    it('should emit no error if ok', function (ctx, done) {
       var db = ORM.connect(common.getConnectionString())
 
       db.on('connect', function (err) {
@@ -396,7 +315,7 @@ describe('ORM', function () {
     describe('if no connection error', function () {
       var db = null
 
-      before(function (done) {
+      before(function (ctx, done) {
         helper.connect(function (connection) {
           db = connection
 
@@ -408,7 +327,7 @@ describe('ORM', function () {
         return db.close()
       })
 
-      it('should be able to ping the server', function (done) {
+      it('should be able to ping the server', function (ctx, done) {
         db.ping(function () {
           return done()
         })
@@ -420,7 +339,7 @@ describe('ORM', function () {
     })
 
     describe('if callback is passed', function () {
-      it('should return an error if empty url is passed', function (done) {
+      it('should return an error if empty url is passed', function (ctx, done) {
         ORM.connect('', function (err) {
           assert.equal(err.message, 'CONNECTION_URL_EMPTY')
 
@@ -428,7 +347,7 @@ describe('ORM', function () {
         })
       })
 
-      it('should return an error if no protocol is passed', function (done) {
+      it('should return an error if no protocol is passed', function (ctx, done) {
         ORM.connect('user@db', function (err) {
           assert.equal(err.message, 'CONNECTION_URL_NO_PROTOCOL')
 
@@ -436,7 +355,7 @@ describe('ORM', function () {
         })
       })
 
-      it('should return an error if unknown protocol is passed', function (done) {
+      it('should return an error if unknown protocol is passed', function (ctx, done) {
         ORM.connect('unknown://db', function (err) {
           assert.equal(err.literalCode, 'NO_SUPPORT')
           assert.equal(
@@ -451,7 +370,7 @@ describe('ORM', function () {
   })
 
   describe('ORM.use()', function () {
-    xit('should be able to use an established connection', function (done) {
+    xit('should be able to use an established connection', function (ctx, done) {
       var db = new sqlite.Database(':memory:')
 
       ORM.use(db, 'sqlite', function (err) {
@@ -461,7 +380,7 @@ describe('ORM', function () {
       })
     })
 
-    xit('should be accept protocol alias', function (done) {
+    xit('should be accept protocol alias', function (ctx, done) {
       var db = new pg.Client()
 
       ORM.use(db, 'pg', function (err) {
@@ -471,7 +390,7 @@ describe('ORM', function () {
       })
     })
 
-    xit('should return an error in callback if protocol not supported', function (done) {
+    xit('should return an error in callback if protocol not supported', function (ctx, done) {
       var db = new pg.Client()
 
       ORM.use(db, 'unknowndriver', function (err) {

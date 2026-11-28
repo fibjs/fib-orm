@@ -8,7 +8,7 @@ describe("hasOne - callback", function() {
   var Pet    = null;
 
   var setup = function (autoFetch) {
-    return function (done) {
+    return function (ctx, done) {
       db.settings.set('instance.identityCache', false);
       db.settings.set('instance.returnAllErrors', true);
 
@@ -53,7 +53,7 @@ describe("hasOne - callback", function() {
     };
   };
 
-  before(function(done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
       done();
@@ -63,7 +63,7 @@ describe("hasOne - callback", function() {
   describe("auto fetch", function () {
     before(setup(true));
 
-    it("should work for non-zero ownerID ", function (done) {
+    it("should work for non-zero ownerID ", function (ctx, done) {
       Pet.find({petName: "Muttley"}, function(err, pets) {
         assert.notExist(err);
 
@@ -79,7 +79,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("should work for zero ownerID ", function (done) {
+    it("should work for zero ownerID ", function (ctx, done) {
       Pet.find({petName: "Snagglepuss"}, function(err, pets) {
         assert.notExist(err);
 
@@ -97,7 +97,7 @@ describe("hasOne - callback", function() {
   describe("no auto fetch", function () {
     before(setup(false));
 
-    it("should work for non-zero ownerID ", function (done) {
+    it("should work for non-zero ownerID ", function (ctx, done) {
       Pet.find({petName: "Muttley"}, function(err, pets) {
         assert.notExist(err);
 

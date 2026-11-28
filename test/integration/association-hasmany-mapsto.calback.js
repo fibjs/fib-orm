@@ -3,14 +3,12 @@ const assert = require('assert');
 var helper = require('../support/spec_helper');
 var common = require('../common');
 
-if (common.dbType() == "mongodb") return ;   // Can't do mapsTo testing on mongoDB ()
-
 describe("hasMany with mapsTo - callback", function () {
     var db = null;
     var Person = null;
     var Pet = null;
 
-    before(function (done) {
+    before(function (ctx, done) {
         helper.connect(function (connection) {
             db = connection;
             done();
@@ -22,7 +20,7 @@ describe("hasMany with mapsTo - callback", function () {
         var setup = function (opts) {
             opts = opts || {};
 
-            return function (done) {
+            return function (ctx, done) {
                 db.settings.set('instance.identityCache', false);
 
                 Person = db.define('person', {
@@ -84,7 +82,7 @@ describe("hasMany with mapsTo - callback", function () {
         describe("getAccessor", function () {
             before(setup());
 
-            it("should not auto-fetch associations", function (done) {
+            it("should not auto-fetch associations", function (ctx, done) {
                 Person.find({ firstName: "John" }).first(function (err, John) {
                     assert.equal(err, null);
 
@@ -93,7 +91,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should allow to specify order as string", function (done) {
+            it("should allow to specify order as string", function (ctx, done) {
                 Person.find({ firstName: "John" }, function (err, people) {
                     assert.equal(err, null);
 
@@ -111,7 +109,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should return proper instance model", function (done) {
+            it("should return proper instance model", function (ctx, done) {
                 Person.find({ firstName: "John" }, function (err, people) {
                     people[0].getPets("-petName", function (err, pets) {
                         assert.equal(pets[0].model(), Pet);
@@ -120,7 +118,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should allow to specify order as Array", function (done) {
+            it("should allow to specify order as Array", function (ctx, done) {
                 Person.find({ firstName: "John" }, function (err, people) {
                     assert.equal(err, null);
 
@@ -137,7 +135,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should allow to specify a limit", function (done) {
+            it("should allow to specify a limit", function (ctx, done) {
                 Person.find({ firstName: "John" }).first(function (err, John) {
                     assert.equal(err, null);
 
@@ -152,7 +150,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should allow to specify conditions", function (done) {
+            it("should allow to specify conditions", function (ctx, done) {
                 Person.find({ firstName: "John" }).first(function (err, John) {
                     assert.equal(err, null);
 
@@ -168,9 +166,8 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            if (common.dbType() == "mongodb") return;
 
-            it("should return a chain if no callback defined", function (done) {
+            it("should return a chain if no callback defined", function (ctx, done) {
                 Person.find({ firstName: "John" }, function (err, people) {
                     assert.equal(err, null);
 
@@ -186,7 +183,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should allow chaining count()", function (done) {
+            it("should allow chaining count()", function (ctx, done) {
                 Person.find({}, function (err, people) {
                     assert.equal(err, null);
 
@@ -216,7 +213,7 @@ describe("hasMany with mapsTo - callback", function () {
         describe("hasAccessor", function () {
             before(setup());
 
-            it("should return true if instance has associated item", function (done) {
+            it("should return true if instance has associated item", function (ctx, done) {
                 Pet.find({ petName: "Mutt" }, function (err, pets) {
                     assert.equal(err, null);
 
@@ -233,7 +230,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should return true if not passing any instance and has associated items", function (done) {
+            it("should return true if not passing any instance and has associated items", function (ctx, done) {
                 Person.find({ firstName: "Jane" }).first(function (err, Jane) {
                     assert.equal(err, null);
 
@@ -246,7 +243,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should return true if all passed instances are associated", function (done) {
+            it("should return true if all passed instances are associated", function (ctx, done) {
                 Pet.find(function (err, pets) {
                     Person.find({ firstName: "John" }).first(function (err, John) {
                         assert.equal(err, null);
@@ -261,7 +258,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should return false if any passed instances are not associated", function (done) {
+            it("should return false if any passed instances are not associated", function (ctx, done) {
                 Pet.find(function (err, pets) {
                     Person.find({ firstName: "Jane" }).first(function (err, Jane) {
                         assert.equal(err, null);
@@ -280,7 +277,7 @@ describe("hasMany with mapsTo - callback", function () {
         describe("delAccessor", function () {
             before(setup());
 
-            it("should accept arguments in different orders", function (done) {
+            it("should accept arguments in different orders", function (ctx, done) {
                 Pet.find({ petName: "Mutt" }, function (err, pets) {
                     Person.find({ firstName: "John" }, function (err, people) {
                         assert.equal(err, null);
@@ -306,7 +303,7 @@ describe("hasMany with mapsTo - callback", function () {
         describe("delAccessor", function () {
             before(setup());
 
-            it("should remove specific associations if passed", function (done) {
+            it("should remove specific associations if passed", function (ctx, done) {
                 Pet.find({ petName: "Mutt" }, function (err, pets) {
                     Person.find({ firstName: "John" }, function (err, people) {
                         assert.equal(err, null);
@@ -328,7 +325,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should remove all associations if none passed", function (done) {
+            it("should remove all associations if none passed", function (ctx, done) {
                 Person.find({ firstName: "John" }).first(function (err, John) {
                     assert.equal(err, null);
 
@@ -351,8 +348,7 @@ describe("hasMany with mapsTo - callback", function () {
         describe("addAccessor", function () {
             before(setup());
 
-            if (common.dbType() != "mongodb") {
-                it("might add duplicates", function (done) {
+                it("might add duplicates", function (ctx, done) {
                     Pet.find({ petName: "Mutt" }, function (err, pets) {
                         Person.find({ firstName: "Jane" }, function (err, people) {
                             assert.equal(err, null);
@@ -374,9 +370,8 @@ describe("hasMany with mapsTo - callback", function () {
                         });
                     });
                 });
-            }
 
-            it("should keep associations and add new ones", function (done) {
+            it("should keep associations and add new ones", function (ctx, done) {
                 Pet.find({ petName: "Deco" }).first(function (err, Deco) {
                     Person.find({ firstName: "Jane" }).first(function (err, Jane) {
                         assert.equal(err, null);
@@ -405,7 +400,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should accept several arguments as associations", function (done) {
+            it("should accept several arguments as associations", function (ctx, done) {
                 Pet.find(function (err, pets) {
                     Person.find({ firstName: "Justin" }).first(function (err, Justin) {
                         assert.equal(err, null);
@@ -426,7 +421,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should accept array as list of associations", function (done) {
+            it("should accept array as list of associations", function (ctx, done) {
                 Pet.create([{ petName: 'Ruff' }, { petName: 'Spotty' }], function (err, pets) {
                     Person.find({ firstName: "Justin" }).first(function (err, Justin) {
                         assert.equal(err, null);
@@ -443,7 +438,6 @@ describe("hasMany with mapsTo - callback", function () {
                                     assert.equal(err, null);
 
                                     assert.ok(Array.isArray(justinsPets));
-                                    // Mongo doesn't like adding duplicates here, so we add new ones.
                                     assert.equal(justinsPets.length, petCount + 2);
 
                                     return done();
@@ -454,7 +448,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should throw if no items passed", function (done) {
+            it("should throw if no items passed", function (ctx, done) {
                 Person.one(function (err, person) {
                     assert.equal(err, null);
                     
@@ -470,7 +464,7 @@ describe("hasMany with mapsTo - callback", function () {
         describe("setAccessor", function () {
             before(setup());
 
-            it("should accept several arguments as associations", function (done) {
+            it("should accept several arguments as associations", function (ctx, done) {
                 Pet.find(function (err, pets) {
                     Person.find({ firstName: "Justin" }).first(function (err, Justin) {
                         assert.equal(err, null);
@@ -491,7 +485,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should accept an array of associations", function (done) {
+            it("should accept an array of associations", function (ctx, done) {
                 Pet.find(function (err, pets) {
                     Person.find({ firstName: "Justin" }).first(function (err, Justin) {
                         assert.equal(err, null);
@@ -512,7 +506,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should remove all associations if an empty array is passed", function (done) {
+            it("should remove all associations if an empty array is passed", function (ctx, done) {
                 Person.find({ firstName: "Justin" }).first(function (err, Justin) {
                     assert.equal(err, null);
                     Justin.getPets(function (err, pets) {
@@ -533,7 +527,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("clears current associations", function (done) {
+            it("clears current associations", function (ctx, done) {
                 Pet.find({ petName: "Deco" }, function (err, pets) {
                     var Deco = pets[0];
 
@@ -571,7 +565,7 @@ describe("hasMany with mapsTo - callback", function () {
                 autoFetchPets: true
             }));
 
-            it("should fetch associations", function (done) {
+            it("should fetch associations", function (ctx, done) {
                 Person.find({ firstName: "John" }).first(function (err, John) {
                     assert.equal(err, null);
 
@@ -583,7 +577,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should save existing", function (done) {
+            it("should save existing", function (ctx, done) {
                 Person.create({ firstName: 'Bishan' }, function (err) {
                     assert.notExist(err);
 
@@ -601,7 +595,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should not auto save associations which were autofetched", function (done) {
+            it("should not auto save associations which were autofetched", function (ctx, done) {
                 Pet.all(function (err, pets) {
                     assert.notExist(err);
                     assert.equal(pets.length, 2);
@@ -641,7 +635,7 @@ describe("hasMany with mapsTo - callback", function () {
                 });
             });
 
-            it("should save associations set by the user", function (done) {
+            it("should save associations set by the user", function (ctx, done) {
                 Person.one({ firstName: 'John' }, function (err, john) {
                     assert.notExist(err);
                     assert.equal(john.pets.length, 2);

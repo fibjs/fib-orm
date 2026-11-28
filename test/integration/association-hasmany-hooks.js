@@ -9,7 +9,7 @@ describe("hasMany hooks", function () {
     var Pet = null;
 
     var setup = function (props, opts) {
-        return function (done) {
+        return function (ctx, done) {
             db.settings.set('instance.identityCache', false);
 
             Person = db.define('person', {

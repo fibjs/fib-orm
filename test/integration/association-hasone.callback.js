@@ -17,7 +17,7 @@ describe("hasOne - callback", function() {
 
   var setup = function (opts) {
     opts = opts || {};
-    return function (done) {
+    return function (ctx, done) {
       db.settings.set('instance.identityCache', false);
       db.settings.set('instance.returnAllErrors', true);
       Tree  = db.define("tree",   { type:   { type: 'text'    } });
@@ -59,7 +59,7 @@ describe("hasOne - callback", function() {
     };
   };
 
-  before(function(done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
       done();
@@ -69,7 +69,7 @@ describe("hasOne - callback", function() {
   describe("accessors", function () {
     before(setup());
 
-    it("get should get the association", function (done) {
+    it("get should get the association", function (ctx, done) {
       Leaf.one({ size: 14 }, function (err, leaf) {
         assert.notExist(err);
         assert.exist(leaf);
@@ -81,7 +81,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("should return proper instance model", function (done) {
+    it("should return proper instance model", function (ctx, done) {
       Leaf.one({ size: 14 }, function (err, leaf) {
         leaf.getTree(function (err, tree) {
           assert.equal(tree.model(), Tree);
@@ -90,7 +90,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("get should get the association with a shell model", function (done) {
+    it("get should get the association with a shell model", function (ctx, done) {
       Leaf(leafId).getTree(function (err, tree) {
         assert.notExist(err);
         assert.exist(tree);
@@ -99,7 +99,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("has should indicate if there is an association present", function (done) {
+    it("has should indicate if there is an association present", function (ctx, done) {
       Leaf.one({ size: 14 }, function (err, leaf) {
         assert.notExist(err);
         assert.exist(leaf);
@@ -117,7 +117,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("set should associate another instance", function (done) {
+    it("set should associate another instance", function (ctx, done) {
       Stalk.one({ length: 20 }, function (err, stalk) {
         assert.notExist(err);
         assert.exist(stalk);
@@ -137,7 +137,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("remove should unassociation another instance", function (done) {
+    it("remove should unassociation another instance", function (ctx, done) {
       Stalk.one({ length: 20 }, function (err, stalk) {
         assert.notExist(err);
         assert.exist(stalk);
@@ -163,7 +163,7 @@ describe("hasOne - callback", function() {
       before(setup({autoFetch: af}));
 
       describe("autofetching", function() {
-        it((af ? "should" : "shouldn't") + " be done", function (done) {
+        it((af ? "should" : "shouldn't") + " be done", function (ctx, done) {
           Leaf.one({}, function (err, leaf) {
             assert.notExist(err);
             assert.equal(typeof leaf.tree, af ? 'object' : 'undefined');
@@ -176,7 +176,7 @@ describe("hasOne - callback", function() {
       describe("associating by parent id", function () {
         var tree = null;
 
-        before(function(done) {
+        before(function (ctx, done) {
           Tree.create({type: "cyprus"},  function (err, item) {
             assert.notExist(err);
             tree = item;
@@ -185,7 +185,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should work when calling Instance.save", function (done) {
+        it("should work when calling Instance.save", function (ctx, done) {
           leaf = new Leaf({size: 4, treeId: tree[Tree.id]});
           leaf.save(function(err, leaf) {
             assert.notExist(err);
@@ -200,7 +200,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should work when calling Instance.save after initially setting parentId to null", function(done) {
+        it("should work when calling Instance.save after initially setting parentId to null", function (ctx, done) {
           leaf = new Leaf({size: 4, treeId: null});
           leaf.treeId = tree[Tree.id];
           leaf.save(function(err, leaf) {
@@ -216,7 +216,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should work when specifying parentId in the save call", function (done) {
+        it("should work when specifying parentId in the save call", function (ctx, done) {
           leaf = new Leaf({size: 4});
           leaf.save({ treeId: tree[Tree.id] }, function(err, leaf) {
             assert.notExist(err);
@@ -233,7 +233,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should work when calling Model.create", function (done) {
+        it("should work when calling Model.create", function (ctx, done) {
           Leaf.create({size: 4, treeId: tree[Tree.id]}, function (err, leaf) {
             assert.notExist(err);
 
@@ -248,7 +248,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("shouldn't cause an infinite loop when getting and saving with no changes", function (done) {
+        it("shouldn't cause an infinite loop when getting and saving with no changes", function (ctx, done) {
           Leaf.get(leafId, function (err, leaf) {
             assert.notExist(err);
 
@@ -259,7 +259,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("shouldn't cause an infinite loop when getting and saving with changes", function (done) {
+        it("shouldn't cause an infinite loop when getting and saving with changes", function (ctx, done) {
           Leaf.get(leafId, function (err, leaf) {
             assert.notExist(err);
 
@@ -276,7 +276,7 @@ describe("hasOne - callback", function() {
   describe("validations", function () {
     before(setup({validations: { stalkId: ORM.validators.rangeNumber(undefined, 50) }}));
 
-    it("should allow validating parentId", function (done) {
+    it("should allow validating parentId", function (ctx, done) {
       Leaf.one({ size: 14 }, function (err, leaf) {
         assert.notExist(err);
         assert.exist(leaf);
@@ -293,7 +293,7 @@ describe("hasOne - callback", function() {
   });
 
   describe("if not passing another Model", function () {
-    it("should use same model", function (done) {
+    it("should use same model", function (ctx, done) {
       db.settings.set('instance.identityCache', false);
       db.settings.set('instance.returnAllErrors', true);
 
@@ -318,7 +318,7 @@ describe("hasOne - callback", function() {
   });
 
   describe("association name letter case", function () {
-    it("should be kept", function (done) {
+    it("should be kept", function (ctx, done) {
       db.settings.set('instance.identityCache', false);
       db.settings.set('instance.returnAllErrors', true);
 
@@ -350,7 +350,7 @@ describe("hasOne - callback", function() {
   describe("findBy()", function () {
     before(setup());
 
-    it("should throw if no conditions passed", function (done) {
+    it("should throw if no conditions passed", function (ctx, done) {
         assert.throws(() => {
             Leaf.findByTree(function () {});
         });
@@ -358,7 +358,7 @@ describe("hasOne - callback", function() {
         return done();
     });
 
-    it("should lookup in Model based on associated model properties", function (done) {
+    it("should lookup in Model based on associated model properties", function (ctx, done) {
       Leaf.findByTree({
         type: "pine"
       }, function (err, leafs) {
@@ -370,7 +370,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("should return a ChainFind if no callback passed", function (done) {
+    it("should return a ChainFind if no callback passed", function (ctx, done) {
       var ChainFind = Leaf.findByTree({
         type: "pine"
       });
@@ -380,14 +380,13 @@ describe("hasOne - callback", function() {
     });
   });
 
-  if (dbType != "mongodb") {
     describe("mapsTo", function () {
       describe("with `mapsTo` set via `hasOne`", function () {
         var leaf = null;
 
         before(setup());
 
-        before(function (done) {
+        before(function (ctx, done) {
           Leaf.create({ size: 444, stalkId: stalkId, holeId: holeId }, function (err, lf) {
             assert.notExist(err);
             leaf = lf;
@@ -395,7 +394,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should have correct fields in the DB", function (done) {
+        it("should have correct fields in the DB", function (ctx, done) {
           var sql = db.driver.query.select()
             .from('leaf')
             .select('size', 'stalk_id')
@@ -412,7 +411,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should get parent", function (done) {
+        it("should get parent", function (ctx, done) {
           leaf.getStalk(function (err, stalk) {
             assert.notExist(err);
 
@@ -429,7 +428,7 @@ describe("hasOne - callback", function() {
 
         before(setup());
 
-        before(function (done) {
+        before(function (ctx, done) {
           Leaf.create({ size: 444, stalkId: stalkId, holeId: holeId }, function (err, lf) {
             assert.notExist(err);
             leaf = lf;
@@ -437,7 +436,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should have correct fields in the DB", function (done) {
+        it("should have correct fields in the DB", function (ctx, done) {
           var sql = db.driver.query.select()
             .from('leaf')
             .select('size', 'hole_id')
@@ -454,7 +453,7 @@ describe("hasOne - callback", function() {
           });
         });
 
-        it("should get parent", function (done) {
+        it("should get parent", function (ctx, done) {
           leaf.getHole(function (err, hole) {
             assert.notExist(err);
 
@@ -466,6 +465,5 @@ describe("hasOne - callback", function() {
         });
       });
     });
-  };
 
 });

@@ -1,7 +1,7 @@
 const { describe, it } = require('test');
 require("should");
 const common = require("../common");
-const Transformer = require("../../lib").transformer('mysql');
+const Transformer = require("../../../src/orm-property").transformer('mysql');
 
 const ctx = {
 	customTypes: common.customTypes,

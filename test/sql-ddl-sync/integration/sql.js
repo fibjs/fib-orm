@@ -1,9 +1,10 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var SQL     = require("../../../lib/sql-ddl-sync/SQL");
+require('../common');
+var SQL     = require("../../../src/sql-ddl-sync/SQL");
 
 describe("SQL.CREATE_TABLE", function () {
-	it("should return a CREATE TABLE", function (done) {
+	it("should return a CREATE TABLE", function (ctx, done) {
 		assert.equal(SQL.CREATE_TABLE({
 			name    : "fake_table",
 			columns : [ "first_fake_column", "second_fake_column" ],
@@ -16,7 +17,7 @@ describe("SQL.CREATE_TABLE", function () {
 });
 
 describe("SQL.CREATE_TABLE", function () {
-	it("should return a CREATE TABLE", function (done) {
+	it("should return a CREATE TABLE", function (ctx, done) {
 		assert.equal(SQL.CREATE_TABLE({
 			name    : "fake_table",
 			columns : [ "first_fake_column", "second_fake_column" ]
@@ -27,7 +28,7 @@ describe("SQL.CREATE_TABLE", function () {
 });
 
 describe("SQL.DROP_TABLE", function () {
-	it("should return a DROP TABLE", function (done) {
+	it("should return a DROP TABLE", function (ctx, done) {
 		assert.equal(SQL.DROP_TABLE({
 			name    : "fake_table"
 		}, 'fake'), "DROP TABLE $$fake_table$$");
@@ -38,7 +39,7 @@ describe("SQL.DROP_TABLE", function () {
 
 
 describe("SQL.ALTER_TABLE_ADD_COLUMN", function () {
-	it("should be correct", function (done) {
+	it("should be correct", function (ctx, done) {
 		assert.equal(SQL.ALTER_TABLE_ADD_COLUMN({
 			name    : "fake_table",
 			column  : "my_fake_column"
@@ -47,7 +48,7 @@ describe("SQL.ALTER_TABLE_ADD_COLUMN", function () {
 		return done();
 	});
 
-	it("should be correct when first is true", function (done) {
+	it("should be correct when first is true", function (ctx, done) {
 		assert.equal(SQL.ALTER_TABLE_ADD_COLUMN({
 			name    : "fake_table",
 			column  : "my_fake_column",
@@ -57,7 +58,7 @@ describe("SQL.ALTER_TABLE_ADD_COLUMN", function () {
 		return done();
 	});
 
-	it("should be correct when after is specified", function (done) {
+	it("should be correct when after is specified", function (ctx, done) {
 		assert.equal(SQL.ALTER_TABLE_ADD_COLUMN({
 			name    : "fake_table",
 			column  : "my_fake_column",
@@ -69,7 +70,7 @@ describe("SQL.ALTER_TABLE_ADD_COLUMN", function () {
 });
 
 describe("SQL.ALTER_TABLE_RENAME_COLUMN", function () {
-	it("should be correct", function (done) {
+	it("should be correct", function (ctx, done) {
 		assert.equal(SQL.ALTER_TABLE_RENAME_COLUMN({
 			name       : "fake_table",
 			oldColName : "usersfullname",
@@ -81,7 +82,7 @@ describe("SQL.ALTER_TABLE_RENAME_COLUMN", function () {
 });
 
 describe("SQL.ALTER_TABLE_MODIFY_COLUMN", function () {
-	it("should return an ALTER TABLE", function (done) {
+	it("should return an ALTER TABLE", function (ctx, done) {
 		assert.equal(SQL.ALTER_TABLE_MODIFY_COLUMN({
 			name    : "fake_table",
 			column  : "my_fake_column"
@@ -92,7 +93,7 @@ describe("SQL.ALTER_TABLE_MODIFY_COLUMN", function () {
 });
 
 describe("SQL.ALTER_TABLE_DROP_COLUMN", function () {
-	it("should return an ALTER TABLE", function (done) {
+	it("should return an ALTER TABLE", function (ctx, done) {
 		assert.equal(SQL.ALTER_TABLE_DROP_COLUMN({
 			name    : "fake_table",
 			column  : "my_fake_column"
@@ -103,7 +104,7 @@ describe("SQL.ALTER_TABLE_DROP_COLUMN", function () {
 });
 
 describe("SQL.CREATE_INDEX", function () {
-	it("should return an CREATE INDEX", function (done) {
+	it("should return an CREATE INDEX", function (ctx, done) {
 		assert.equal(SQL.CREATE_INDEX({
 			name       : "fake_index",
 			collection : "fake_table",
@@ -113,7 +114,7 @@ describe("SQL.CREATE_INDEX", function () {
 		return done();
 	});
 
-	it("should return an CREATE UNIQUE INDEX if unique passed", function (done) {
+	it("should return an CREATE UNIQUE INDEX if unique passed", function (ctx, done) {
 		assert.equal(SQL.CREATE_INDEX({
 			name       : "fake_index",
 			collection : "fake_table",
@@ -126,7 +127,7 @@ describe("SQL.CREATE_INDEX", function () {
 });
 
 describe("SQL.DROP_INDEX", function () {
-	it("should return an DROP INDEX", function (done) {
+	it("should return an DROP INDEX", function (ctx, done) {
 		assert.equal(SQL.DROP_INDEX({
 			name       : "fake_index",
 			collection : "fake_table"

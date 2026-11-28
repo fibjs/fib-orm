@@ -1,7 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
 var common     = require('../common');
-var assert     = require('assert');
 
 var Point = function () {
 	var point = "POINT(" + Array.prototype.slice.apply(arguments).join(" ") + ")";

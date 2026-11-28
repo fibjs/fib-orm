@@ -10,7 +10,7 @@ describe("hasMany - callback", function () {
   var Person = null;
   var Pet    = null;
 
-  before(function(done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
       done();
@@ -22,7 +22,7 @@ describe("hasMany - callback", function () {
     var setup = function (opts) {
       opts = opts || {};
 
-      return function (done) {
+      return function (ctx, done) {
         db.settings.set('instance.identityCache', false);
 
         Person = db.define('person', {
@@ -92,7 +92,7 @@ describe("hasMany - callback", function () {
     describe("getAccessor", function () {
       before(setup());
 
-      it("should allow to specify order as string", function (done) {
+      it("should allow to specify order as string", function (ctx, done) {
         Person.find({ name: "John" }, function (err, people) {
           assert.equal(err, null);
 
@@ -110,7 +110,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-       it ("should return proper instance model", function(done){
+       it ("should return proper instance model", function (ctx, done){
          Person.find({ name: "John" }, function (err, people) {
           people[0].getPets("-name", function (err, pets) {
             assert.equal(pets[0].model(), Pet);
@@ -119,7 +119,7 @@ describe("hasMany - callback", function () {
         });
        });
 
-      it("should allow to specify order as Array", function (done) {
+      it("should allow to specify order as Array", function (ctx, done) {
         Person.find({ name: "John" }, function (err, people) {
           assert.equal(err, null);
 
@@ -136,7 +136,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should allow to specify a limit", function (done) {
+      it("should allow to specify a limit", function (ctx, done) {
         Person.find({ name: "John" }).first(function (err, John) {
           assert.equal(err, null);
 
@@ -151,7 +151,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should allow to specify conditions", function (done) {
+      it("should allow to specify conditions", function (ctx, done) {
         Person.find({ name: "John" }).first(function (err, John) {
           assert.equal(err, null);
 
@@ -167,9 +167,8 @@ describe("hasMany - callback", function () {
         });
       });
 
-      if (common.dbType() == "mongodb") return;
 
-      it("should return a chain if no callback defined", function (done) {
+      it("should return a chain if no callback defined", function (ctx, done) {
         Person.find({ name: "John" }, function (err, people) {
           assert.equal(err, null);
 
@@ -185,7 +184,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should allow chaining count()", function (done) {
+      it("should allow chaining count()", function (ctx, done) {
         Person.find({}, function (err, people) {
           assert.equal(err, null);
 
@@ -215,7 +214,7 @@ describe("hasMany - callback", function () {
     describe("hasAccessor", function () {
       before(setup());
 
-      it("should return true if instance has associated item", function (done) {
+      it("should return true if instance has associated item", function (ctx, done) {
         Pet.find({ name: "Mutt" }, function (err, pets) {
           assert.equal(err, null);
 
@@ -232,7 +231,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should return true if not passing any instance and has associated items", function (done) {
+      it("should return true if not passing any instance and has associated items", function (ctx, done) {
         Person.find({ name: "Jane" }).first(function (err, Jane) {
           assert.equal(err, null);
 
@@ -245,7 +244,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should return true if all passed instances are associated", function (done) {
+      it("should return true if all passed instances are associated", function (ctx, done) {
         Pet.find({ or: [{ name: 'Deco'}, { name: 'Mutt'}]}, function (err, pets) {
           Person.find({ name: "John" }).first(function (err, John) {
             assert.equal(err, null);
@@ -260,7 +259,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should return false if any passed instances are not associated", function (done) {
+      it("should return false if any passed instances are not associated", function (ctx, done) {
         Pet.find(function (err, pets) {
           Person.find({ name: "Jane" }).first(function (err, Jane) {
             assert.equal(err, null);
@@ -275,8 +274,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      if (common.dbType() != "mongodb") {
-        it("should return true if join table has duplicate entries", function (done) {
+        it("should return true if join table has duplicate entries", function (ctx, done) {
           Pet.find({ name: ["Mutt", "Deco"] }, function (err, pets) {
             assert.notExist(err);
             assert.equal(pets.length, 2);
@@ -306,7 +304,7 @@ describe("hasMany - callback", function () {
             });
           });
         });
-        it("should return true if join table has duplicate entries (promise-based)", function (done) {
+        it("should return true if join table has duplicate entries (promise-based)", function (ctx, done) {
           Pet.find({ name: ["Mutt", "Deco"] }, function (err, pets) {
             assert.notExist(err);
             assert.equal(pets.length, 2);
@@ -329,13 +327,12 @@ describe("hasMany - callback", function () {
             });
           });
         });
-      }
     });
 
     describe("delAccessor", function () {
       before(setup());
 
-      it("should accept arguments in different orders", function (done) {
+      it("should accept arguments in different orders", function (ctx, done) {
         Pet.find({ name: "Mutt" }, function (err, pets) {
           Person.find({ name: "John" }, function (err, people) {
             assert.equal(err, null);
@@ -357,7 +354,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should remove specific associations if passed", function (done) {
+      it("should remove specific associations if passed", function (ctx, done) {
         Pet.find({ name: "Mutt" }, function (err, pets) {
           Person.find({ name: "John" }, function (err, people) {
             assert.equal(err, null);
@@ -379,7 +376,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should remove all associations if none passed", function (done) {
+      it("should remove all associations if none passed", function (ctx, done) {
         Person.find({ name: "John" }).first(function (err, John) {
           assert.equal(err, null);
 
@@ -402,8 +399,7 @@ describe("hasMany - callback", function () {
     describe("addAccessor", function () {
       before(setup());
 
-      if (common.dbType() != "mongodb") {
-        it("might add duplicates", function (done) {
+        it("might add duplicates", function (ctx, done) {
           Pet.find({ name: "Mutt" }, function (err, pets) {
             Person.find({ name: "Jane" }, function (err, people) {
               assert.equal(err, null);
@@ -425,9 +421,8 @@ describe("hasMany - callback", function () {
             });
           });
         });
-      }
 
-      it("should keep associations and add new ones", function (done) {
+      it("should keep associations and add new ones", function (ctx, done) {
         Pet.find({ name: "Deco" }).first(function (err, Deco) {
           Person.find({ name: "Jane" }).first(function (err, Jane) {
             assert.equal(err, null);
@@ -456,7 +451,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should accept several arguments as associations", function (done) {
+      it("should accept several arguments as associations", function (ctx, done) {
         Pet.find(function (err, pets) {
           Person.find({ name: "Justin" }).first(function (err, Justin) {
             assert.equal(err, null);
@@ -477,7 +472,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should accept array as list of associations", function (done) {
+      it("should accept array as list of associations", function (ctx, done) {
         Pet.create([{ name: 'Ruff' }, { name: 'Spotty' }],function (err, pets) {
           Person.find({ name: "Justin" }).first(function (err, Justin) {
             assert.equal(err, null);
@@ -494,7 +489,6 @@ describe("hasMany - callback", function () {
                   assert.equal(err, null);
 
                   assert.ok(Array.isArray(justinsPets));
-                  // Mongo doesn't like adding duplicates here, so we add new ones.
                   assert.equal(justinsPets.length, petCount + 2);
 
                   return done();
@@ -505,7 +499,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should throw if no items passed", function (done) {
+      it("should throw if no items passed", function (ctx, done) {
         Person.one(function (err, person) {
           assert.equal(err, null);
 
@@ -521,7 +515,7 @@ describe("hasMany - callback", function () {
     describe("setAccessor", function () {
       before(setup());
 
-      it("should accept several arguments as associations", function (done) {
+      it("should accept several arguments as associations", function (ctx, done) {
         Pet.find(function (err, pets) {
           Person.find({ name: "Justin" }).first(function (err, Justin) {
             assert.equal(err, null);
@@ -542,7 +536,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should accept an array of associations", function (done) {
+      it("should accept an array of associations", function (ctx, done) {
         Pet.find(function (err, pets) {
           Person.find({ name: "Justin" }).first(function (err, Justin) {
             assert.equal(err, null);
@@ -563,7 +557,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should remove all associations if an empty array is passed", function (done) {
+      it("should remove all associations if an empty array is passed", function (ctx, done) {
         Person.find({ name: "Justin" }).first(function (err, Justin) {
           assert.equal(err, null);
           Justin.getPets(function (err, pets) {
@@ -584,7 +578,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("clears current associations", function (done) {
+      it("clears current associations", function (ctx, done) {
         Pet.find({ name: "Deco" }, function (err, pets) {
           var Deco = pets[0];
 
@@ -622,7 +616,7 @@ describe("hasMany - callback", function () {
         autoFetchPets : true
       }));
 
-      it("should fetch associations", function (done) {
+      it("should fetch associations", function (ctx, done) {
         Person.find({ name: "John" }).first(function (err, John) {
           assert.equal(err, null);
 
@@ -634,7 +628,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should save existing", function (done) {
+      it("should save existing", function (ctx, done) {
         Person.create({ name: 'Bishan' }, function (err) {
           assert.notExist(err);
 
@@ -652,7 +646,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should not auto save associations which were autofetched", function (done) {
+      it("should not auto save associations which were autofetched", function (ctx, done) {
         Pet.all(function (err, pets) {
           assert.notExist(err);
           assert.equal(pets.length, 4);
@@ -692,7 +686,7 @@ describe("hasMany - callback", function () {
         });
       });
 
-      it("should save associations set by the user", function (done) {
+      it("should save associations set by the user", function (ctx, done) {
         Person.one({ name: 'John' }, function (err, john) {
           assert.notExist(err);
           assert.equal(john.pets.length, 2);
@@ -716,7 +710,6 @@ describe("hasMany - callback", function () {
     });
   });
 
-  if (dbType == "mongodb") return;
 
   describe("with non-standard keys", function () {
     var Email;
@@ -740,7 +733,7 @@ describe("hasMany - callback", function () {
       });
     };
 
-    it("should place ids in the right place", function (done) {
+    it("should place ids in the right place", function (ctx, done) {
       setup({}, function (err) {
         assert.notExist(err);
 
@@ -767,7 +760,7 @@ describe("hasMany - callback", function () {
       });
     });
 
-    it("should generate correct tables", function (done) {
+    it("should generate correct tables", function (ctx, done) {
       setup({}, function (err) {
         assert.notExist(err);
 
@@ -795,7 +788,7 @@ describe("hasMany - callback", function () {
             assert.equal(cols[0].data_type,   'int');
             assert.equal(cols[1].column_name, 'emails_text');
             assert.equal(cols[1].data_type,    'varchar');
-          } else if (dbType == 'postgres') {
+          } else if (dbType == 'postgres' || dbType == 'kingbase') {
             assert.equal(cols[0].column_name, 'account_id');
             assert.equal(cols[0].data_type,   'integer');
             assert.equal(cols[1].column_name, 'emails_text');
@@ -818,12 +811,12 @@ describe("hasMany - callback", function () {
       });
     });
 
-    it("should add a composite key to the join table if requested", function (done) {
+    it("should add a composite key to the join table if requested", function (ctx, done) {
       setup({ key: true }, function (err) {
         assert.notExist(err);
         var sql;
 
-        if (dbType == 'postgres' || dbType === 'redshift') {
+        if (dbType == 'postgres' || dbType === 'redshift' || dbType == 'kingbase') {
           sql = "" +
             "SELECT c.column_name, c.data_type " +
             "FROM  information_schema.table_constraints tc " +

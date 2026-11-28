@@ -7,7 +7,7 @@ describe("Model.count() - callback", function() {
   var Person = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name   : String
       });
@@ -27,7 +27,7 @@ describe("Model.count() - callback", function() {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
 
@@ -42,7 +42,7 @@ describe("Model.count() - callback", function() {
   describe("without callback", function () {
     before(setup());
 
-    it("should throw", function (done) {
+    it("should throw", function (ctx, done) {
         assert.throws(() => {
           Person.count();
         });
@@ -54,7 +54,7 @@ describe("Model.count() - callback", function() {
   describe("without conditions", function () {
     before(setup());
 
-    it("should return all items in model", function (done) {
+    it("should return all items in model", function (ctx, done) {
       Person.count(function (err, count) {
         assert.equal(err, null);
 
@@ -68,7 +68,7 @@ describe("Model.count() - callback", function() {
   describe("with conditions", function () {
     before(setup());
 
-    it("should return only matching items", function (done) {
+    it("should return only matching items", function (ctx, done) {
       Person.count({ name: "John Doe" }, function (err, count) {
         assert.equal(err, null);
 

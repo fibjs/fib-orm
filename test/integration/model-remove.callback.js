@@ -7,7 +7,7 @@ describe("Model.remove() - callback", function() {
   var Person = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name   : String
       });
@@ -27,7 +27,7 @@ describe("Model.remove() - callback", function() {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
 
@@ -42,7 +42,7 @@ describe("Model.remove() - callback", function() {
   describe("mockable", function() {
     before(setup());
 
-    it("remove should be writable", function(done) {
+    it("remove should be writable", function (ctx, done) {
       var John = new Person({
         name: "John"
       });

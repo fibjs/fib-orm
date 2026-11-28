@@ -1,8 +1,8 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
 const common = require('../common');
-const sqlDDLSync = require('../../lib/sql-ddl-sync');
-const { Driver: DBDriver } = require("../../lib/db-driver");
+const sqlDDLSync = require('../../src/sql-ddl-sync');
+const { Driver: DBDriver } = require("../../src/db-driver");
 
 console.log('describe available:', typeof describe);
 

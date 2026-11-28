@@ -9,7 +9,7 @@ describe("Model.extendsTo() - callback", function () {
     var PersonAddress = null;
 
     var setup = function () {
-        return function (done) {
+        return function (ctx, done) {
             Person = db.define("person", {
                 name: String
             });
@@ -35,7 +35,7 @@ describe("Model.extendsTo() - callback", function () {
         };
     };
 
-    before(function (done) {
+    before(function (ctx, done) {
         helper.connect(function (connection) {
             db = connection;
 
@@ -50,7 +50,7 @@ describe("Model.extendsTo() - callback", function () {
     describe("when calling hasAccessor", function () {
         before(setup());
 
-        it("should return true if found", function (done) {
+        it("should return true if found", function (ctx, done) {
             Person.find().first(function (err, John) {
                 assert.equal(err, null);
 
@@ -63,7 +63,7 @@ describe("Model.extendsTo() - callback", function () {
             });
         });
 
-        it("should return false if not found", function (done) {
+        it("should return false if not found", function (ctx, done) {
             Person.find().first(function (err, John) {
                 assert.equal(err, null);
 
@@ -78,7 +78,7 @@ describe("Model.extendsTo() - callback", function () {
             });
         });
 
-        it("should return error if instance not with an ID", function (done) {
+        it("should return error if instance not with an ID", function (ctx, done) {
             var Jane = new Person({
                 name: "Jane"
             });
@@ -94,7 +94,7 @@ describe("Model.extendsTo() - callback", function () {
     describe("when calling getAccessor", function () {
         before(setup());
 
-        it("should return extension if found", function (done) {
+        it("should return extension if found", function (ctx, done) {
             Person.find().first(function (err, John) {
                 assert.equal(err, null);
 
@@ -108,7 +108,7 @@ describe("Model.extendsTo() - callback", function () {
             });
         });
 
-        it("should return error if not found", function (done) {
+        it("should return error if not found", function (ctx, done) {
             Person.find().first(function (err, John) {
                 assert.equal(err, null);
 
@@ -123,7 +123,7 @@ describe("Model.extendsTo() - callback", function () {
             });
         });
 
-        it("should return error if instance not with an ID", function (done) {
+        it("should return error if instance not with an ID", function (ctx, done) {
             var Jane = new Person({
                 name: "Jane"
             });
@@ -139,7 +139,7 @@ describe("Model.extendsTo() - callback", function () {
     describe("when calling setAccessor", function () {
         before(setup());
 
-        it("should remove any previous extension", function (done) {
+        it("should remove any previous extension", function (ctx, done) {
             Person.find().first(function (err, John) {
                 assert.equal(err, null);
 
@@ -176,7 +176,7 @@ describe("Model.extendsTo() - callback", function () {
     describe("when calling delAccessor", function () {
         before(setup());
 
-        it("should remove any extension", function (done) {
+        it("should remove any extension", function (ctx, done) {
             Person.find().first(function (err, John) {
                 assert.equal(err, null);
 
@@ -203,7 +203,7 @@ describe("Model.extendsTo() - callback", function () {
             });
         });
 
-        it("should return error if instance not with an ID", function (done) {
+        it("should return error if instance not with an ID", function (ctx, done) {
             var Jane = new Person({
                 name: "Jane"
             });
@@ -219,7 +219,7 @@ describe("Model.extendsTo() - callback", function () {
     describe("findBy()", function () { // TODO: make async after Models method include async support
         before(setup());
 
-        it("should throw if no conditions passed", function (done) {
+        it("should throw if no conditions passed", function (ctx, done) {
             assert.throws(() => {
                 Person.findByAddress(function () { });
             })
@@ -227,7 +227,7 @@ describe("Model.extendsTo() - callback", function () {
             return done();
         });
 
-        it("should lookup in Model based on associated model properties", function (done) {
+        it("should lookup in Model based on associated model properties", function (ctx, done) {
             Person.findByAddress({
                 number: 123
             }, function (err, people) {
@@ -239,7 +239,7 @@ describe("Model.extendsTo() - callback", function () {
             });
         });
 
-        it("should return a ChainFind if no callback passed", function (done) {
+        it("should return a ChainFind if no callback passed", function (ctx, done) {
             var ChainFind = Person.findByAddress({
                 number: 123
             });

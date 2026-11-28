@@ -490,7 +490,7 @@ describe("hasMany extra properties", function () {
                 });
             });
 
-            it("could find A with `findByB()`", function (done) {
+            it("could find A with `findByB()`", function (ctx, done) {
                 var John = Person.findByPets(
                     { name: "Mutt" }, 
                     // find options for host model `Person`
@@ -649,7 +649,7 @@ describe("hasMany extra properties", function () {
                 assert.equal(errMsg, '.findByPets() is missing a conditions object');
             });
 
-            it("no extra properties as conditions - could find A with `findBy('extB')`", function (done) {
+            it("no extra properties as conditions - could find A with `findBy('extB')`", function (ctx, done) {
                 var John = Person.findBy('pets', 
                     { name: "Mutt" }, 
                     // find options for host model `Person`
@@ -1001,5 +1001,33 @@ describe("hasMany extra properties", function () {
             assert.equal(typeof John.pets[0].extra.data, 'object');
             assert.equal(JSON.stringify(data), JSON.stringify(John.pets[0].extra.data));
         })
+    });
+
+    describe("when updating extra properties", function () {
+        before(setup());
+
+        it("should persist them through saveSync()", function () {
+            var john = Person.createSync({ name: "John" });
+            var cat = Pet.createSync({ name: "Cat" });
+            var since = new Date(2020, 0, 1);
+            var newSince = new Date(2021, 1, 3, 4, 5, 6);
+
+            john.addPetsSync([cat], {
+                since: since,
+                data: { adopted: true }
+            });
+
+            var found = Person.find({ id: john.id }, { autoFetch: true }).firstSync();
+            assert.equal(found.pets.length, 1);
+            assert.equal(found.pets[0].extra.since.getTime(), since.getTime());
+
+            found.pets[0].extra.since = newSince;
+            found.pets[0].extra.data = { adopted: false };
+            found.pets[0].saveSync();
+
+            var reloaded = Person.find({ id: john.id }, { autoFetch: true }).firstSync();
+            assert.equal(reloaded.pets[0].extra.since.getTime(), newSince.getTime());
+            assert.equal(JSON.stringify(reloaded.pets[0].extra.data), JSON.stringify({ adopted: false }));
+        });
     });
 });

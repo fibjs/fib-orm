@@ -9,7 +9,7 @@ describe("hasMany extra properties - callback", function () {
 
     var setup = function (opts) {
         opts = opts || {};
-        return function (done) {
+        return function (ctx, done) {
             db.settings.set('instance.identityCache', false);
 
             Person = db.define('person', {
@@ -27,7 +27,7 @@ describe("hasMany extra properties - callback", function () {
         };
     };
 
-    before(function (done) {
+    before(function (ctx, done) {
         helper.connect(function (connection) {
             db = connection;
             done();
@@ -37,7 +37,7 @@ describe("hasMany extra properties - callback", function () {
     describe("if passed to addAccessor", function () {
         before(setup());
 
-        it("should be added to association", function (done) {
+        it("should be added to association", function (ctx, done) {
             Person.create([{
                 name: "John"
             }], function (err, people) {

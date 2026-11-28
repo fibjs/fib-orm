@@ -35,7 +35,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 		before(common.dropTable())
 
 		describe("Syncing", function () {
-			it("should has no `id` before sync", function (done) {
+			it("should has no `id` before sync", function (ctx, done) {
 				Dialect.hasCollection(
 					common.dbdriver,
 					common.table,
@@ -60,7 +60,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 				);
 			});
 
-			it("should create the table", function (done) {
+			it("should create the table", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -70,7 +70,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 				});
 			});
 
-			it("should have no changes on second call", function (done) {
+			it("should have no changes on second call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -80,7 +80,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 				});
 			});
 
-			it("should has `id` after sync", function (done) {				
+			it("should has `id` after sync", function (ctx, done) {
 				Dialect.hasCollectionColumns(
 					common.dbdriver,
 					common.table,
@@ -100,7 +100,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 			describe("Dropping a column", function () {
 				before(common.dropColumn('born'));
 
-				it("should recreate it on first call", function (done) {
+				it("should recreate it on first call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -114,7 +114,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 					});
 				});
 
-				it("should have no changes on second call", function (done) {
+				it("should have no changes on second call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -128,7 +128,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 			describe("Dropping a column that has an index", function () {
 				before(common.dropColumn('born2'));
 
-				it("should recreate column and index on first call", function (done) {
+				it("should recreate column and index on first call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -142,7 +142,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 					});
 				});
 
-				it("should have no changes on second call", function (done) {
+				it("should have no changes on second call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -156,7 +156,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 			describe("Adding a column", function () {
 				before(common.addColumn('unknown_col'));
 
-				it(`${use_force_sync ? 'should' : `shouldn't`} drop column on first call`, function (done) {
+				it(`${use_force_sync ? 'should' : `shouldn't`} drop column on first call`, function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -170,7 +170,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 					});
 				});
 
-				it("should have no changes on second call", function (done) {
+				it("should have no changes on second call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -184,7 +184,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 			describe("Changing a column", function () {
 				before(common.changeColumn('int4'));
 
-				it("should update column on first call", function (done) {
+				it("should update column on first call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -197,7 +197,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 					});
 				});
 
-				it("should have no changes on second call", function (done) {
+				it("should have no changes on second call", function (ctx, done) {
 					sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 						should.not.exist(err);
 						should.exist(info);
@@ -212,7 +212,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 		describe("Adding an index", function () {
 			before(common.addIndex(`xpto`, 'int4'));
 
-			it("should drop index on first call", function (done) {
+			it("should drop index on first call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -225,7 +225,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 				});
 			});
 
-			it("should have no changes on second call", function (done) {
+			it("should have no changes on second call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -240,7 +240,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 			// before(common.addIndex('idx2', 'int4'));
 			after(common.dropIndex('idx2'))
 
-			it("should drop index on first call", function (done) {
+			it("should drop index on first call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -253,7 +253,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 				});
 			});
 
-			it("should have no changes on second call", function (done) {
+			it("should have no changes on second call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -265,13 +265,13 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 		});
 
 		describe("Changing index to unique index", function () {
-			before(function (done) {
+			before(function (ctx, done) {
 				common.dropIndex('float8_index')(function () {
 					common.addIndex('float8_index', 'float8', true)(done);
 				});
 			});
 
-			it("should drop index and recreate it on first call", function (done) {
+			it("should drop index and recreate it on first call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);
@@ -284,7 +284,7 @@ function testOnUseSync (use_force_sync = Math.random(0, 1) > 0.5) {
 				});
 			});
 
-			it("should have no changes on second call", function (done) {
+			it("should have no changes on second call", function (ctx, done) {
 				sync[use_force_sync ? 'forceSync' : 'sync'](function (err, info) {
 					should.not.exist(err);
 					should.exist(info);

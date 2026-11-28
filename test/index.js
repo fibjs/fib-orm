@@ -74,6 +74,12 @@ function t() {
 
     run('./integration/smart-types.js');
 
+    run('./integration/transaction.js');
+
+    run('./integration/orm-methods.js');
+
+    run('./integration/singleton-clear.js');
+
     run('./integration/validation.js');
 
     run('./integration/date-type.js');

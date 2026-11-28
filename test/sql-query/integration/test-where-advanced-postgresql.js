@@ -1,8 +1,7 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
 var common     = require('../common');
-var assert     = require('assert');
-var Helpers = require('../../../lib/sql-query/Helpers');
+var Helpers = require('../../../src/sql-query/Helpers');
 
 describe('where-advanced - postgresql', () => {
 	var rawTimes = [

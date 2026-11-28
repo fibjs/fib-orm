@@ -1,7 +1,6 @@
 const { describe, it, before, after, xit } = require('test');
 const assert = require('assert');
 var common     = require('../common');
-var assert     = require('assert');
 
 describe('limit', () => {
   it('limit - mysql', () => {

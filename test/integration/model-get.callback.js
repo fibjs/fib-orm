@@ -13,7 +13,7 @@ describe('Model.get() - callback', function () {
   var John
 
   var setup = function (identityCache) {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define('person', {
         name: { type: 'text', mapsTo: 'fullname' }
       }, {
@@ -41,7 +41,7 @@ describe('Model.get() - callback', function () {
     }
   }
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection
 
@@ -54,11 +54,10 @@ describe('Model.get() - callback', function () {
   })
 
   describe('mapsTo', function () {
-    if (dbType == 'mongodb') return
 
     before(setup(true))
 
-    it('should create the table with a different column name than property name', function (done) {
+    it('should create the table with a different column name than property name', function (ctx, done) {
       var sql
 
       if (dbType == 'sqlite') {
@@ -91,7 +90,7 @@ describe('Model.get() - callback', function () {
   describe('with identityCache cache', function () {
     before(setup(true))
 
-    it('should return item with id 1', function (done) {
+    it('should return item with id 1', function (ctx, done) {
       Person.get(John[Person.id], function (err, John) {
         assert.equal(err, null)
 
@@ -103,7 +102,7 @@ describe('Model.get() - callback', function () {
       })
     })
 
-    it('should have an UID method', function (done) {
+    it('should have an UID method', function (ctx, done) {
       Person.get(John[Person.id], function (err, John) {
         assert.equal(err, null)
 
@@ -115,7 +114,7 @@ describe('Model.get() - callback', function () {
     })
 
     describe('changing name and getting id 1 again', function () {
-      it('should return the original object with unchanged name', function (done) {
+      it('should return the original object with unchanged name', function (ctx, done) {
         Person.get(John[Person.id], function (err, John1) {
           assert.equal(err, null)
 
@@ -138,7 +137,7 @@ describe('Model.get() - callback', function () {
         Person.settings.set('instance.identityCacheSaveCheck', false)
       })
 
-      it('should return the same object with the changed name', function (done) {
+      it('should return the same object with the changed name', function (ctx, done) {
         Person.get(John[Person.id], function (err, John1) {
           assert.equal(err, null)
 
@@ -161,7 +160,7 @@ describe('Model.get() - callback', function () {
     before(setup(false))
 
     describe('fetching several times', function () {
-      it('should return different objects', function (done) {
+      it('should return different objects', function (ctx, done) {
         Person.get(John[Person.id], function (err, John1) {
           assert.equal(err, null)
           Person.get(John[Person.id], function (err, John2) {
@@ -181,7 +180,7 @@ describe('Model.get() - callback', function () {
     before(setup(0.5))
 
     describe('fetching again after 0.2 secs', function () {
-      it('should return same objects', function (done) {
+      it('should return same objects', function (ctx, done) {
         Person.get(John[Person.id], function (err, John1) {
           assert.equal(err, null)
 
@@ -200,7 +199,7 @@ describe('Model.get() - callback', function () {
     })
 
     describe('fetching again after 0.7 secs', function () {
-      it('should return different objects', function (done) {
+      it('should return different objects', function (ctx, done) {
         Person.get(John[Person.id], function (err, John1) {
           assert.equal(err, null)
 
@@ -221,7 +220,7 @@ describe('Model.get() - callback', function () {
   describe('with empty object as options', function () {
     before(setup())
 
-    it('should return item with id 1 like previously', function (done) {
+    it('should return item with id 1 like previously', function (ctx, done) {
       Person.get(John[Person.id], {}, function (err, John) {
         assert.equal(err, null)
 
@@ -237,7 +236,7 @@ describe('Model.get() - callback', function () {
   describe('without callback', function () {
     before(setup(true))
 
-    it('should throw', function (done) {
+    it('should throw', function (ctx, done) {
       assert.throws(() => {
         Person.get(John[Person.id])
       })
@@ -249,7 +248,7 @@ describe('Model.get() - callback', function () {
   describe('when not found', function () {
     before(setup(true))
 
-    it('should return an error', function (done) {
+    it('should return an error', function (ctx, done) {
       Person.get(999, function (err) {
         assert.isObject(err)
         assert.equal(err.message, 'Not found')
@@ -262,7 +261,7 @@ describe('Model.get() - callback', function () {
   describe('if passed an Array with ids', function () {
     before(setup(true))
 
-    it('should accept and try to fetch', function (done) {
+    it('should accept and try to fetch', function (ctx, done) {
       Person.get([ John[Person.id]], function (err, John) {
         assert.equal(err, null)
 
@@ -278,7 +277,7 @@ describe('Model.get() - callback', function () {
   describe('if passed a wrong number of ids', function () {
     before(setup(true))
 
-    it('should throw', function (done) {
+    it('should throw', function (ctx, done) {
       assert.throws(() => {
         Person.get(1, 2, function () {})
       })
@@ -288,7 +287,7 @@ describe('Model.get() - callback', function () {
   })
 
   describe('if primary key name is changed', function () {
-    before(function (done) {
+    before(function (ctx, done) {
       Person = db.define('person', {
         name: String
       })
@@ -304,7 +303,7 @@ describe('Model.get() - callback', function () {
       })
     })
 
-    it("should search by key name and not 'id'", function (done) {
+    it("should search by key name and not 'id'", function (ctx, done) {
       db.settings.set('properties.primary_key', 'name')
 
       var OtherPerson = db.define('person', {
@@ -322,7 +321,6 @@ describe('Model.get() - callback', function () {
   })
 
   describe('with a point property type', function () {
-    if (common.dbType() == 'mongodb') return
     
     const point = { x: 51.5177, y: -0.0968 };
     function assertPoint(locPoint) {
@@ -337,7 +335,7 @@ describe('Model.get() - callback', function () {
         assert.equal(photoBuf.compare(PersonPhoto), 0);
     }
 
-    it('should deserialize the point to { x: number; y: number }', function (done) {
+    it('should deserialize the point to { x: number; y: number }', function (ctx, done) {
       db.settings.set('properties.primary_key', 'id')
 
       Person = db.define('person', {
@@ -370,7 +368,7 @@ describe('Model.get() - callback', function () {
       })
     })
 
-    it('should deserialize the photo to Buffer', function (done) {
+    it('should deserialize the photo to Buffer', function (ctx, done) {
       db.settings.set('properties.primary_key', 'id')
 
       Person = db.define('person', {

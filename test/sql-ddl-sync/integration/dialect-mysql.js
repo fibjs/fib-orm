@@ -9,7 +9,7 @@ const ctx = {
 }
 
 describe("MySQL.toRawType", function () {
-	it("should detect text", function (done) {
+	it("should detect text", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "text" }, ctx).typeValue.should.equal("VARCHAR(255)");
 		Dialect.toRawType({ mapsTo: 'abc', type: "text", size: 150 }, ctx).typeValue.should.equal("VARCHAR(150)");
 		Dialect.toRawType({ mapsTo: 'abc', type: "text", size: 1000 }, ctx).typeValue.should.equal("VARCHAR(1000)");
@@ -17,7 +17,7 @@ describe("MySQL.toRawType", function () {
 		return done();
 	});
 
-	it("should detect numbers", function (done) {
+	it("should detect numbers", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "integer" }, ctx).typeValue.should.equal("INTEGER");
 		Dialect.toRawType({ mapsTo: 'abc', type: "integer", size: 4 }, ctx).typeValue.should.equal("INTEGER");
 		Dialect.toRawType({ mapsTo: 'abc', type: "integer", size: 2 }, ctx).typeValue.should.equal("SMALLINT");
@@ -27,7 +27,7 @@ describe("MySQL.toRawType", function () {
 		return done();
 	});
 
-	it("should detect rational numbers", function (done) {
+	it("should detect rational numbers", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "number"}, ctx).typeValue.should.equal("FLOAT");
 		Dialect.toRawType({ mapsTo: 'abc', type: "number", size: 4 }, ctx).typeValue.should.equal("FLOAT");
 		Dialect.toRawType({ mapsTo: 'abc', type: "number", size: 8 }, ctx).typeValue.should.equal("DOUBLE");
@@ -35,56 +35,56 @@ describe("MySQL.toRawType", function () {
 		return done();
 	});
 
-	it("should detect booleans", function (done) {
+	it("should detect booleans", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "boolean" }, ctx).typeValue.should.equal("TINYINT(1)");
 
 		return done();
 	});
 
-	it("should detect dates", function (done) {
+	it("should detect dates", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "date" }, ctx).typeValue.should.equal("DATE");
 
 		return done();
 	});
 
-	it("should detect dates with times", function (done) {
+	it("should detect dates with times", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "date", time: true }, ctx).typeValue.should.equal("DATETIME");
 		Dialect.toRawType({ mapsTo: 'abc', type: "datetime" }, ctx).typeValue.should.equal("DATETIME");
 
 		return done();
 	});
 
-	it("should detect binary", function (done) {
+	it("should detect binary", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "binary" }, ctx).typeValue.should.equal("BLOB");
 
 		return done();
 	});
 
-	it("should detect big binary", function (done) {
+	it("should detect big binary", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "binary", big: true }, ctx).typeValue.should.equal("LONGBLOB");
 
 		return done();
 	});
 
-	it("should detect custom types", function (done) {
+	it("should detect custom types", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "json" }, ctx).typeValue.should.equal("JSON");
 
 		return done();
 	});
 
-	it("should detect required items", function (done) {
+	it("should detect required items", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "boolean", required: true }, ctx).typeValue.should.match(/NOT NULL/);
 
 		return done();
 	});
 
-	it("should detect default values", function (done) {
+	it("should detect default values", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "number", defaultValue: 3 }, ctx).typeValue.should.match(/DEFAULT \^\^3\^\^/);
 
 		return done();
 	});
 
-	it("should detect serial", function (done) {
+	it("should detect serial", function (ctx, done) {
 		;[
 			undefined,
 			null,

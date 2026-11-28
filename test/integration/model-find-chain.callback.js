@@ -91,14 +91,14 @@ describe("Model.find() chaining - callback", function () {
         before(setup());
 
         describe("should limit results to N items", () => {
-            it("number type", function (done) {
+            it("number type", function (ctx, done) {
                 Person.find().limit(2).run((err, instances) => {
                     assert.propertyVal(instances, "length", 2);
                     done();
                 });
             });
 
-            it("limit could be string", function (done) {
+            it("limit could be string", function (ctx, done) {
                 Person.find().limit("2").run((err, instances) => {
                     assert.propertyVal(instances, "length", 2);
                     done();
@@ -110,7 +110,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".skip(N)", function () {
         before(setup());
 
-        it("should skip the first N results", function (done) {
+        it("should skip the first N results", function (ctx, done) {
             Person.find().skip(2).order("age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 1);
                 assert.equal(instances[0].age, 20);
@@ -122,7 +122,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".offset(N)", function () {
         before(setup());
 
-        it("should skip the first N results", function (done) {
+        it("should skip the first N results", function (ctx, done) {
             Person.find().offset(2).order("age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 1);
                 assert.equal(instances[0].age, 20);
@@ -134,7 +134,7 @@ describe("Model.find() chaining - callback", function () {
     describe("order", function () {
         before(setup());
 
-        it("('property') should order by that property ascending", function (done) {
+        it("('property') should order by that property ascending", function (ctx, done) {
             Person.find().order("age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.equal(instances[0].age, 18);
@@ -143,7 +143,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("('-property') should order by that property descending", function (done) {
+        it("('-property') should order by that property descending", function (ctx, done) {
             Person.find().order("-age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.equal(instances[0].age, 20);
@@ -152,7 +152,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("('property', 'Z') should order by that property descending", function (done) {
+        it("('property', 'Z') should order by that property descending", function (ctx, done) {
             Person.find().order("age", "Z").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.equal(instances[0].age, 20);
@@ -165,7 +165,7 @@ describe("Model.find() chaining - callback", function () {
     describe("orderRaw", function () {
         before(setup());
 
-        it("should allow ordering by SQL", function (done) {
+        it("should allow ordering by SQL", function (ctx, done) {
             Person.find().orderRaw("age DESC").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.equal(instances[0].age, 20);
@@ -174,7 +174,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("should allow ordering by SQL with escaping", function (done) {
+        it("should allow ordering by SQL with escaping", function (ctx, done) {
             Person.find().orderRaw("?? DESC", ['age']).run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.equal(instances[0].age, 20);
@@ -187,7 +187,7 @@ describe("Model.find() chaining - callback", function () {
     describe("only", function () {
         before(setup());
 
-        it("('property', ...) should return only those properties, others null", function (done) {
+        it("('property', ...) should return only those properties, others null", function (ctx, done) {
             Person.find().only("age", "surname").order("-age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.property(instances[0], "age");
@@ -201,7 +201,7 @@ describe("Model.find() chaining - callback", function () {
     describe("omit", function () {
         before(setup());
 
-        it("('property', ...) should not get these properties", function (done) {
+        it("('property', ...) should not get these properties", function (ctx, done) {
             Person.find().omit("age", "surname").order("-age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.property(instances[0], 'id');
@@ -213,7 +213,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("(['property', ...]) should not get these properties", function (done) {
+        it("(['property', ...]) should not get these properties", function (ctx, done) {
             Person.find().omit(["age", "surname"]).order("-age").run((err, instances) => {
                 assert.propertyVal(instances, "length", 3);
                 assert.propertyVal(instances[0], "age", null);
@@ -227,7 +227,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".count()", function () {
         before(setup());
 
-        it("should return only the total number of results", function (done) {
+        it("should return only the total number of results", function (ctx, done) {
             Person.find().count((err, count) => {
                 assert.equal(count, 3);
                 done();
@@ -238,7 +238,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".first()", function () {
         before(setup());
 
-        it("should return only the first element", function (done) {
+        it("should return only the first element", function (ctx, done) {
             Person.find().order("-age").first((err, JaneDoe) => {
                 assert.equal(JaneDoe.name, "Jane");
                 assert.equal(JaneDoe.surname, "Doe");
@@ -247,7 +247,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("should return null if not found", function (done) {
+        it("should return null if not found", function (ctx, done) {
             var Jack = Person.find({
                 name: "Jack"
             }).first((err, Jack) => {
@@ -260,7 +260,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".last()", function () {
         before(setup());
 
-        it("should return only the last element", function (done) {
+        it("should return only the last element", function (ctx, done) {
             var JaneDoe = Person.find().order("age").last((err, JaneDoe) => {
                 assert.equal(JaneDoe.name, "Jane");
                 assert.equal(JaneDoe.surname, "Doe");
@@ -269,7 +269,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("should return null if not found", function (done) {
+        it("should return null if not found", function (ctx, done) {
             var Jack = Person.find({
                 name: "Jack"
             }).last((err, Jack) => {
@@ -282,7 +282,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".find()", function () {
         before(setup());
 
-        it("should not change find if no arguments", function (done) {
+        it("should not change find if no arguments", function (ctx, done) {
             Person.find().find().count((err, count) => {
                 assert.equal(count, 3);
                 done();
@@ -290,7 +290,7 @@ describe("Model.find() chaining - callback", function () {
             
         });
 
-        it("should restrict conditions if passed", function (done) {
+        it("should restrict conditions if passed", function (ctx, done) {
             Person.find().find({
                 age: 18
             }).count((err, count) => {
@@ -300,7 +300,7 @@ describe("Model.find() chaining - callback", function () {
         });
     });
 
-    it("should restrict conditions if passed and also be chainable", function (done) {
+    it("should restrict conditions if passed and also be chainable", function (ctx, done) {
         Person.find().find({
             age: 18
         }).find({
@@ -312,7 +312,7 @@ describe("Model.find() chaining - callback", function () {
         
     });
 
-    it("should return results if passed a callback as second argument", function (done) {
+    it("should return results if passed a callback as second argument", function (ctx, done) {
         Person.find().find({
             age: 18
         }, (err, instances) => {
@@ -321,7 +321,7 @@ describe("Model.find() chaining - callback", function () {
         });
     });
 
-    it("should allow sql where conditions", function (done) {
+    it("should allow sql where conditions", function (ctx, done) {
         Person.find({
             age: 18
         }).where("LOWER(surname) LIKE 'dea%'").all((err, items) => {
@@ -330,7 +330,7 @@ describe("Model.find() chaining - callback", function () {
         });
     });
 
-    it("should allow sql where conditions with auto escaping", function (done) {
+    it("should allow sql where conditions with auto escaping", function (ctx, done) {
         Person.find({
             age: 18
         }).where("LOWER(surname) LIKE ?", ['dea%']).all((err, items) => {
@@ -339,7 +339,7 @@ describe("Model.find() chaining - callback", function () {
         });
     });
 
-    it("should append sql where conditions", function (done) {
+    it("should append sql where conditions", function (ctx, done) {
         Person.find().where("LOWER(surname) LIKE ?", ['do%']).all((err, items) => {
             assert.equal(items.length, 2);
         });
@@ -377,7 +377,7 @@ describe("Model.find() chaining - callback", function () {
         });
 
         ['find', 'where', 'all'].forEach(function (func) {
-            it("." + func + "()", function (done) {
+            it("." + func + "()", function (ctx, done) {
                 Person[func]({
                     name: "Mel"
                 })[func]({
@@ -392,7 +392,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("a mix", function (done) {
+        it("a mix", function (ctx, done) {
             Person.all({
                 name: "Mel"
             }).where({
@@ -418,7 +418,7 @@ describe("Model.find() chaining - callback", function () {
             }
         }));
 
-        it("should have no problems if no results found", function (done) {
+        it("should have no problems if no results found", function (ctx, done) {
             Person.find({
                 age: 22
             }).remove(() => {
@@ -429,7 +429,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("should remove results without calling hooks", function (done) {
+        it("should remove results without calling hooks", function (ctx, done) {
             Person.find({
                 age: 20
             }).remove((err) => {
@@ -446,7 +446,7 @@ describe("Model.find() chaining - callback", function () {
     describe(".eager()", function () {
         before(setup2());
 
-        it("should fetch all listed associations in a single query", function (done) {
+        it("should fetch all listed associations in a single query", function (ctx, done) {
             Dog.find({
                 name: ["Fido", "Thumper"]
             })
@@ -462,7 +462,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("should be able to handle multiple associations", function (done) {
+        it("should be able to handle multiple associations", function (ctx, done) {
             Dog.find({
                 name: ["Fido", "Thumper"]
             })
@@ -480,7 +480,7 @@ describe("Model.find() chaining - callback", function () {
             });
         });
 
-        it("should work with array parameters too", function (done) {
+        it("should work with array parameters too", function (ctx, done) {
             Dog.find({
                 name: ["Fido", "Thumper"]
             })

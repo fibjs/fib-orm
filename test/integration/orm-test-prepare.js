@@ -1,8 +1,8 @@
 const {describe, it, before} = require('test');
 const assert = require('assert');
 
-const sqlDDLSync = require('../../lib/sql-ddl-sync');
-const { Driver: DBDriver } = require("../../lib/db-driver");
+const sqlDDLSync = require('../../src/sql-ddl-sync');
+const { Driver: DBDriver } = require("../../src/db-driver");
 const common = require('../common')
 const dbType = common.dbType()
 const config   = common.getConfig();
@@ -26,6 +26,7 @@ describe('ORM Prepare', function () {
                 dbdriver.execute(`CREATE DATABASE IF NOT EXISTS \`${config.database}\``);
                 break;
             case 'postgresql':
+            case 'kingbase':
                 dbdriver = makeDriver();
                 dbdriver.execute(`SELECT 'CREATE DATABASE ${config.database}' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${config.database}');`);
                 break;
@@ -34,6 +35,10 @@ describe('ORM Prepare', function () {
                 try {
                     dbdriver.execute(`CREATE SCHEMA ${config.database}`);
                 } catch (e) {}
+                break;
+            case 'mssql':
+                // The CI connection points at the pre-created `test` database;
+                // the suite drops and recreates its own tables there.
                 break;
         }
     })

@@ -9,14 +9,14 @@ const ctx = {
 }
 
 describe("SQLite.toRawType", function () {
-	it("should detect text", function (done) {
+	it("should detect text", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "text" }, ctx).typeValue.should.equal("TEXT");
 		Dialect.toRawType({ mapsTo: 'abc', type: "text", size: 150 }, ctx).typeValue.should.equal("TEXT");
 
 		return done();
 	});
 
-	it("should detect numbers", function (done) {
+	it("should detect numbers", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "integer" }, ctx).typeValue.should.equal("INTEGER");
 		Dialect.toRawType({ mapsTo: 'abc', type: "integer", size: 4 }, ctx).typeValue.should.equal("INTEGER");
 		Dialect.toRawType({ mapsTo: 'abc', type: "integer", size: 2 }, ctx).typeValue.should.equal("INTEGER");
@@ -26,7 +26,7 @@ describe("SQLite.toRawType", function () {
 		return done();
 	});
 
-	it("should detect rational numbers", function (done) {
+	it("should detect rational numbers", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "number"}, ctx).typeValue.should.equal("REAL");
 		Dialect.toRawType({ mapsTo: 'abc', type: "number", size: 4 }, ctx).typeValue.should.equal("REAL");
 		Dialect.toRawType({ mapsTo: 'abc', type: "number", size: 8 }, ctx).typeValue.should.equal("REAL");
@@ -34,13 +34,13 @@ describe("SQLite.toRawType", function () {
 		return done();
 	});
 
-	it("should detect booleans", function (done) {
+	it("should detect booleans", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "boolean" }, ctx).typeValue.should.equal("INTEGER UNSIGNED");
 
 		return done();
 	});
 
-	it("should detect dates", function (done) {
+	it("should detect dates", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "date" }, ctx).typeValue.should.equal("DATETIME");
 		Dialect.toRawType({ mapsTo: 'abc', type: "date", time: true }, ctx).typeValue.should.equal("DATETIME");
 		Dialect.toRawType({ mapsTo: 'abc', type: "datetime" }, ctx).typeValue.should.equal("DATETIME");
@@ -48,32 +48,32 @@ describe("SQLite.toRawType", function () {
 		return done();
 	});
 
-	it("should detect binary", function (done) {
+	it("should detect binary", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "binary" }, ctx).typeValue.should.equal("BLOB");
 		Dialect.toRawType({ mapsTo: 'abc', type: "binary", big: true }, ctx).typeValue.should.equal("BLOB");
 
 		return done();
 	});
 
-	it("should detect custom types", function (done) {
+	it("should detect custom types", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "json" }, ctx).typeValue.should.equal("JSON");
 
 		return done();
 	});
 
-	it("should detect required items", function (done) {
+	it("should detect required items", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "boolean", required: true }, ctx).typeValue.should.match(/NOT NULL/);
 
 		return done();
 	});
 
-	it("should detect default values", function (done) {
+	it("should detect default values", function (ctx, done) {
 		Dialect.toRawType({ mapsTo: 'abc', type: "number", defaultValue: 3 }, ctx).typeValue.should.match(/DEFAULT \^\^3\^\^/);
 
 		return done();
 	});
 
-	it("should detect serial", function (done) {
+	it("should detect serial", function (ctx, done) {
 		var column = Dialect.toRawType({ mapsTo: 'abc', type: "serial" }, ctx).typeValue;
 
 		column.should.match(/INT/);

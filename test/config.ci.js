@@ -16,7 +16,6 @@ exports.mysql = {
   password : "",
   database : "fxjs-orm-test",
   query    : {
-    pool   : Boolean(process.env.FX_ORM_TEST_POOL),
   }
 };
 if (Boolean(process.env.FX_ORM_TEST_DEBUG))
@@ -30,6 +29,27 @@ exports.postgres = {
   password : "",
   database : "fxjs-orm-test"
 };
+exports.kingbase = {
+  protocol : "kingbase:",
+  hostname : "localhost",
+  username : "SYSTEM",
+  port     : 54321,
+  password : "12345678ab",
+  database : "fxjs-orm-test",
+  query    : {
+    // Driver : "/path/to/kdbodbcw.so",
+  }
+};
+exports.mssql = {
+  protocol : "mssql:",
+  hostname : "localhost",
+  username : "sa",
+  port     : 1433,
+  password : "Test_1234",
+  database : "test",
+  query    : {
+  }
+};
 exports.redshift = {
   protocol : "redshift:",
   hostname : "localhost",
@@ -37,16 +57,10 @@ exports.redshift = {
   password : "",
   database : "fxjs-orm-test"
 };
-exports.mongodb = {
-  protocol : "mongodb:",
-  hostname : "localhost",
-  database : "fxjs-orm-test"
-};
 exports.sqlite = {
   protocol : "sqlite:",
   database : 'test',
   query    : {
-    pool   : Boolean(process.env.FX_ORM_TEST_POOL),
   }
 }; // uses in-memory database
 if (Boolean(process.env.FX_ORM_TEST_DEBUG))

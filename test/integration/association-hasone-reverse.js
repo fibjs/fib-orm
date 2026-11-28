@@ -184,7 +184,6 @@ describe("hasOne", function () {
 
         });
 
-        // broken in mongo
         describe("findBy*()", function () {
             before(setup());
 
@@ -221,7 +220,7 @@ describe("hasOne", function () {
     });
 
     describe("reverse find", function () {
-        it("should be able to find given an association id", function (done) {
+        it("should be able to find given an association id", function (ctx, done) {
             common.retry(setup(), function (done) {
                 Person.find({ name: "John Doe" }).first(function (err, John) {
                     assert.notExist(err);
@@ -250,7 +249,7 @@ describe("hasOne", function () {
             }, 3, done);
         });
 
-        it("should be able to find given an association instance", function (done) {
+        it("should be able to find given an association instance", function (ctx, done) {
             common.retry(setup(), function (done) {
                 Person.find({ name: "John Doe" }).first(function (err, John) {
                     assert.notExist(err);
@@ -279,7 +278,7 @@ describe("hasOne", function () {
             }, 3, done);
         });
 
-        it("should be able to find given a number of association instances with a single primary key", function (done) {
+        it("should be able to find given a number of association instances with a single primary key", function (ctx, done) {
             common.retry(setup(), function (done) {
                 Person.find({ name: "John Doe" }).first(function (err, John) {
                     assert.notExist(err);

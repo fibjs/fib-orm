@@ -1,7 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var Query     	= require('../../');
-var assert     	= require('assert');
+var Query     	= require('../../../src/sql-query/Query');
 
 describe('basic', () => {
 	assert.isFunction(Query.Text)

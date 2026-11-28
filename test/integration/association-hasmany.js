@@ -34,7 +34,7 @@ describe("hasMany", function () {
         var setup = function (opts) {
             opts = opts || {};
 
-            return function (done) {
+            return function (ctx, done) {
                 db.settings.set('instance.identityCache', false);
 
                 Person = db.define('person', {
@@ -255,7 +255,7 @@ describe("hasMany", function () {
                 assert.ok(has_pets);
             });
 
-            it("should return true if not passing any instance and has associated items", function (done) {
+            it("should return true if not passing any instance and has associated items", function (ctx, done) {
                 Person.find({ name: "Jane" }).first(function (err, Jane) {
                     assert.equal(err, null);
 
@@ -308,6 +308,54 @@ describe("hasMany", function () {
 
                 var hasPets = John.hasPetsSync(pets);
                 assert.equal(hasPets, true);
+            });
+        });
+
+        describe("chain hasAccessor/whereExists", function () {
+            before(setup());
+
+            it("should merge all ids passed to the chain hasAccessor", function () {
+                var Jane = Person.find({ name: "Jane" }).firstSync();
+                var Bob = Person.find({ name: "Bob" }).firstSync();
+                var Cat = Pet.find({ name: "Cat" }).firstSync();
+
+                Bob.addPetsSync(Cat);
+
+                var pets = [
+                    Pet.find({ name: "Deco" }).firstSync(),
+                    Pet.find({ name: "Mutt" }).firstSync(),
+                    Cat
+                ];
+                var people = Person.find().hasPets(pets).allSync();
+
+                assert.deepEqual(
+                    people.map(person => person.name).sort(),
+                    ["Bob", "Jane", "John"]
+                );
+            });
+
+            it("should accept an object descriptor in whereExists", function () {
+                var Deco = Pet.find({ name: "Deco" }).firstSync();
+                var people = Person.find().whereExists({
+                    table: "person_pets",
+                    link: ["person_id", "id"],
+                    conditions: { pets_id: Deco.id }
+                }).allSync();
+
+                assert.equal(people.length, 1);
+                assert.equal(people[0].name, "John");
+            });
+
+            it("should accept an array of descriptors in whereExists", function () {
+                var Mutt = Pet.find({ name: "Mutt" }).firstSync();
+                var people = Person.find().whereExists([{
+                    table: "person_pets",
+                    link: ["person_id", "id"],
+                    conditions: { pets_id: Mutt.id }
+                }]).allSync();
+
+                assert.ok(people.length >= 1);
+                assert.ok(people.some(person => person.name === "Jane"));
             });
         });
 
@@ -420,7 +468,6 @@ describe("hasMany", function () {
                 justinsPets = Justin.getPetsSync();
 
                 assert.ok(Array.isArray(justinsPets));
-                // Mongo doesn't like adding duplicates here, so we add new ones.
                 assert.equal(justinsPets.length, petCount + 2);
             });
 
@@ -551,7 +598,7 @@ describe("hasMany", function () {
                     autoFetchPets: false
                 }));
 
-                it("could find A with `findByB()`", function (done) {
+                it("could find A with `findByB()`", function (ctx, done) {
                     var John = Person.findByPets({ name: "Mutt" }, { order: 'name' }).lastSync();
                     var Jane = Person.findByPets({ name: "Mutt" }, { order: 'name' }).firstSync();
                     assertion_people_for_findby([John, Jane]);
@@ -588,7 +635,7 @@ describe("hasMany", function () {
                         });
                 });
 
-                it("could find B with `findbyA()`", function (done) {
+                it("could find B with `findbyA()`", function (ctx, done) {
                     var Mutt = Pet.findByOwners({ name: "John" }, {
                         Owners_find_options: { order: 'name' }
                     }).lastSync();
@@ -692,7 +739,7 @@ describe("hasMany", function () {
                     autoFetchPets: false
                 }));
 
-                it("could find A with `findByB()`", function (done) {
+                it("could find A with `findByB()`", function (ctx, done) {
                     var John = Person.findByPets({ name: "Mutt" }, { order: 'name' }).lastSync();
                     var Jane = Person.findByPets({ name: "Mutt" }, { order: 'name' }).firstSync();
                     assertion_people_for_findby([John, Jane]);

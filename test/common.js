@@ -11,7 +11,7 @@ common.ORM = ORM;
 
 /**
  * 
- * @returns {'mysql' | 'sqlite' | 'postgres'}
+ * @returns {'mysql' | 'sqlite' | 'postgres' | 'dm' | 'kingbase' | 'mssql'}
  */
 common.dbType = function () {
   const orig = (process.env.ORM_PROTOCOL || 'sqlite').toLocaleLowerCase();
@@ -21,6 +21,9 @@ common.dbType = function () {
     case 'psql':
     case 'pg':
       return 'postgres';
+    case 'kingbase':
+    case 'kb':
+      return 'kingbase';
     default:
       return orig;
   }
@@ -72,8 +75,8 @@ common.getConnectionString = function (opts) {
   var dbType = common.dbType();
 
   _.defaults(config, {
-    username : { postgres: 'postgres', redshift: 'postgres', mongodb: '' }[dbType] || 'root',
-    database : { mongodb:  'test'     }[dbType] || 'orm_test',
+    username : { postgres: 'postgres', redshift: 'postgres', kingbase: 'SYSTEM', mssql: 'sa' }[dbType] || 'root',
+    database : { mssql: 'test' }[dbType] || 'orm_test',
     password : '',
     hostname : 'localhost',
     pathname : '',
@@ -85,14 +88,15 @@ common.getConnectionString = function (opts) {
     case 'mysql':
     case 'postgres':
     case 'redshift':
-    case 'mongodb':
     case 'dm':
+    case 'kingbase':
+    case 'mssql':
       if (common.isTravis()) {
         if (dbType == 'redshift') dbType = 'postgres';
       }
 
       return url.format({
-        protocol: `${dbType}:`,
+        protocol: config.protocol || `${dbType}:`,
         username: config.username,
         password: config.password,
         hostname: config.hostname,
@@ -141,10 +145,15 @@ common.retry = function (before, run, until, done, args) {
     }
   };
 
+  var callBefore = function (cb) {
+    if (before.length >= 2) return before(null, cb);
+    return before(cb);
+  };
+
   var runNext = function () {
     try {
       if (before.length > 0) {
-        before(function (err) {
+        callBefore(function (err) {
           if (until(err)) return done(err);
           return runCurrent();
         });
@@ -159,7 +168,7 @@ common.retry = function (before, run, until, done, args) {
   };
 
   if (before.length > 0) {
-    before(function (err) {
+    callBefore(function (err) {
       if (err) return done(err);
       runNext();
     });

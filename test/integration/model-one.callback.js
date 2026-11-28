@@ -7,7 +7,7 @@ describe("Model.one() - callback", function() {
   var Person = null;
 
   var setup = function () {
-    return function (done) {
+    return function (ctx, done) {
       Person = db.define("person", {
         name   : String
       });
@@ -27,7 +27,7 @@ describe("Model.one() - callback", function() {
     };
   };
 
-  before(function (done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
 
@@ -42,7 +42,7 @@ describe("Model.one() - callback", function() {
   describe("without arguments", function () {
     before(setup());
 
-    it("should return first item in model", function (done) {
+    it("should return first item in model", function (ctx, done) {
       Person.one(function (err, person) {
         assert.equal(err, null);
 
@@ -56,7 +56,7 @@ describe("Model.one() - callback", function() {
   describe("without callback", function () {
     before(setup());
 
-    it("should throw", function (done) {
+    it("should throw", function (ctx, done) {
         assert.throws(() => {
           Person.one();
         });
@@ -68,7 +68,7 @@ describe("Model.one() - callback", function() {
   describe("with order", function () {
     before(setup());
 
-    it("should return first item in model based on order", function (done) {
+    it("should return first item in model based on order", function (ctx, done) {
       Person.one("-name", function (err, person) {
         assert.equal(err, null);
 
@@ -82,7 +82,7 @@ describe("Model.one() - callback", function() {
   describe("with conditions", function () {
     before(setup());
 
-    it("should return first item in model based on conditions", function (done) {
+    it("should return first item in model based on conditions", function (ctx, done) {
       Person.one({ name: "Jane Doe" }, function (err, person) {
         assert.equal(err, null);
 
@@ -95,7 +95,7 @@ describe("Model.one() - callback", function() {
     describe("if no match", function () {
       before(setup());
 
-      it("should return null", function (done) {
+      it("should return null", function (ctx, done) {
         Person.one({ name: "Jack Doe" }, function (err, person) {
           assert.equal(err, null);
           assert.equal(person, null);

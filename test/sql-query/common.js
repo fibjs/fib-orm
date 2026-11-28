@@ -1,5 +1,6 @@
 var common = exports;
-var Query  = require('../');
+var assert = require('assert');
+var Query  = require('../../src/sql-query/Query');
 
 common.Query = Query;
 common.Text  = Query.Text;
@@ -47,11 +48,12 @@ common.Remove = function (qOpts) {
 
 /**
  * 
- * @param {import('../lib/Typo/Dialect').FxSqlQueryDialect.DialectType} dialect 
- * @returns {import('../lib/Typo/Dialect').FxSqlQueryDialect.Dialect}
+ * @param {import('../../src/sql-query/Typo/Dialect').FxSqlQueryDialect.DialectType} dialect
+ * @returns {import('../../src/sql-query/Typo/Dialect').FxSqlQueryDialect.Dialect}
  */
 common.getDialect = function (dialect) {
-	return require('../lib/Dialects/' + dialect);
+        var loaded = require('../../src/sql-query/Dialects/' + dialect);
+        return loaded && loaded.default ? loaded.default : loaded;
 };
 
 common.getProtocol = function () {

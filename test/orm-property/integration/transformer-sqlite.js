@@ -1,7 +1,7 @@
 const { describe, it } = require('test');
 require("should");
 const common  = require("../common");
-const Transformer = require("../../lib").transformer('sqlite');
+const Transformer = require("../../../src/orm-property").transformer('sqlite');
 
 const ctx = {
 	customTypes: common.customTypes,

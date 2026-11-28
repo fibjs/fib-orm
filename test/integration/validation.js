@@ -72,6 +72,45 @@ describe("Validations", function () {
         db.closeSync();
     });
 
+    describe("validate(callback)", function () {
+        before(setup(true));
+
+        after(function () {
+            db.settings.set('properties.required', false);
+            db.settings.set('instance.returnAllErrors', false);
+        });
+
+        it("should report validation errors through the callback", function () {
+            var person = new Person({ name: "x", height: 10 });
+            var called = false;
+            var callbackError = "not called";
+            var validationErrors = null;
+
+            person.validate(function (err, errors) {
+                called = true;
+                callbackError = err;
+                validationErrors = errors;
+            });
+
+            assert.isTrue(called);
+            assert.isNull(callbackError);
+            assert.isArray(validationErrors);
+            assert.equal(validationErrors.length, 2);
+        });
+
+        it("should return false for a valid instance", function () {
+            var person = new Person({ name: "John Doe", height: 1.8 });
+            var validationErrors = "not called";
+
+            person.validate(function (err, errors) {
+                assert.isNull(err);
+                validationErrors = errors;
+            });
+
+            assert.isFalse(validationErrors);
+        });
+    });
+
     describe("alwaysValidate", function () {
         before(setupAlwaysValidate());
 
@@ -542,6 +581,8 @@ describe("Validations", function () {
             } else if (db.driver.dialect === 'postgresql') {
                 assert.ok(errMsg.indexOf('null value in column "name"') >= 0 || errMsg.indexOf("null value in column \"name\"") >= 0);
             } else if (db.driver.dialect === 'dm') {
+                assert.ok(!!errMsg);
+            } else if (db.driver.dialect === 'mssql') {
                 assert.ok(!!errMsg);
             } else {
                 throw new Error(`Unknown dialect: ${db.driver.dialect}`);

@@ -7,7 +7,7 @@ describe("hasOne - callback", function() {
   var Person = null;
 
   var setup = function (required) {
-    return function (done) {
+    return function (ctx, done) {
       db.settings.set('instance.identityCache', false);
       db.settings.set('instance.returnAllErrors', true);
 
@@ -23,7 +23,7 @@ describe("hasOne - callback", function() {
     };
   };
 
-  before(function(done) {
+  before(function (ctx, done) {
     helper.connect(function (connection) {
       db = connection;
       done();
@@ -33,7 +33,7 @@ describe("hasOne - callback", function() {
   describe("required", function () {
     before(setup(true));
 
-    it("should not accept empty association", function (done) {
+    it("should not accept empty association", function (ctx, done) {
       var John = new Person({
         name     : "John",
         parentId : null
@@ -48,7 +48,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("should accept association", function (done) {
+    it("should accept association", function (ctx, done) {
       var John = new Person({
         name     : "John",
         parentId : 1
@@ -63,7 +63,7 @@ describe("hasOne - callback", function() {
   describe("not required", function () {
     before(setup(false));
 
-    it("should accept empty association", function (done) {
+    it("should accept empty association", function (ctx, done) {
       var John = new Person({
         name : "John"
       });
@@ -73,7 +73,7 @@ describe("hasOne - callback", function() {
       });
     });
 
-    it("should accept null association", function (done) {
+    it("should accept null association", function (ctx, done) {
       var John = new Person({
         name      : "John",
         parent_id : null

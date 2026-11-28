@@ -88,4 +88,22 @@ describe("Model.exists()", function () {
             assert.notOk(exists);
         });
     });
+
+    describe("callback form", function () {
+        before(setup());
+
+        it("should report the result through the callback", function (ctx, done) {
+            Person.exists(good_id, function (err, exists) {
+                assert.isNull(err);
+                assert.isTrue(exists);
+                done();
+            });
+        });
+
+        it("should throw MISSING_CALLBACK without a callback", function () {
+            assert.throws(function () {
+                Person.exists(good_id);
+            }, /Missing Model\.exists\(\) callback/);
+        });
+    });
 });

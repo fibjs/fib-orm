@@ -135,6 +135,12 @@ describe("Model.find() chaining", function () {
             assert.equal(instances[2].age, 20);
         });
 
+        it("should accept a non-array initial order option", function () {
+            var instances = Person.find({}, { order: "age" }).order("-age").runSync();
+
+            assert.propertyVal(instances, "length", 3);
+        });
+
         it("('-property') should order by that property descending", function () {
             var instances = Person.find().order("-age").runSync();
             assert.propertyVal(instances, "length", 3);
@@ -165,6 +171,23 @@ describe("Model.find() chaining", function () {
             assert.propertyVal(instances, "length", 3);
             assert.equal(instances[0].age, 20);
             assert.equal(instances[2].age, 18);
+        });
+
+        it("should accept a non-array initial order option", function () {
+            var instances = Person.find({}, { order: "age" }).orderRaw("?? DESC", ['age']).runSync();
+
+            assert.propertyVal(instances, "length", 3);
+        });
+    });
+
+    describe("raw SQL conditions", function () {
+        before(setup());
+
+        it("should support find(sql, args)", function () {
+            var instances = Person.find().find("age > ?", [18]).allSync();
+
+            assert.equal(instances.length, 1);
+            assert.equal(instances[0].age, 20);
         });
     });
 
@@ -423,7 +446,7 @@ describe("Model.find() chaining", function () {
         });
         
         describe(".count()", function () {
-            it("should return the total filtered items", function (done) {
+            it("should return the total filtered items", function (ctx, done) {
                 Person.find().each().filter(function (person) {
                     return (person.age > 18);
                 }).count(function (count) {
@@ -435,7 +458,7 @@ describe("Model.find() chaining", function () {
         });
 
         describe(".sort()", function () {
-            it("should return the items sorted using the sorted function", function (done) {
+            it("should return the items sorted using the sorted function", function (ctx, done) {
                 Person.find().each().sort(function (first, second) {
                     return first.age < second.age ? 1 : -1;
                 }).get(function (people) {
@@ -451,7 +474,7 @@ describe("Model.find() chaining", function () {
         });
 
         describe(".save()", function () {
-            it("should save items after changes", function (done) {
+            it("should save items after changes", function (ctx, done) {
                 Person.find({
                     surname: "Dean"
                 }).each(function (person) {
@@ -473,7 +496,7 @@ describe("Model.find() chaining", function () {
         });
 
         describe("if passing a callback", function () {
-            it("should use it to .forEach()", function (done) {
+            it("should use it to .forEach()", function (ctx, done) {
                 Person.find({
                     surname: "Dean"
                 }).each(function (person) {

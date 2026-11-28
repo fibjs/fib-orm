@@ -128,4 +128,86 @@ describe("Event", function () {
             assert.isTrue(triggered);
         });
     });
+
+    describe("$on/$off", function () {
+        before(setup());
+
+        it("should reject invalid ievents handlers", function () {
+            var BadEventPerson = db.define("bad_event_person", {
+                name: String
+            }, {
+                ievents: {
+                    save: true
+                }
+            });
+
+            assert.throws(function () {
+                new BadEventPerson({ name: "John Doe" });
+            }, /INVALID_EVENT_HANDLER/);
+        });
+
+        it("should register valid ievents handlers", function () {
+            var triggered = false;
+            var GoodEventPerson = db.define("good_event_person", {
+                name: String
+            }, {
+                ievents: {
+                    save: function () {
+                        triggered = true;
+                    }
+                }
+            });
+
+            helper.dropSync(GoodEventPerson);
+
+            var person = new GoodEventPerson({ name: "John Doe" });
+            person.saveSync();
+
+            assert.isTrue(triggered);
+        });
+        it("should bind the instance and remove the exact listener", function () {
+            var John = new Person({ name: "John Doe" });
+            var calls = 0;
+            var self = null;
+
+            function listener () {
+                calls++;
+                self = this;
+            }
+
+            John.$on("custom", listener);
+            John.$emit("custom");
+            assert.equal(calls, 1);
+            assert.equal(self, John);
+
+            John.$off("custom", listener);
+            John.$emit("custom");
+            assert.equal(calls, 1);
+
+            John.$on("custom", listener);
+            John.$off("custom");
+            John.$emit("custom");
+            assert.equal(calls, 1);
+        });
+
+        it("should support the event map form", function () {
+            var John = new Person({ name: "John Doe" });
+            var a = 0;
+            var b = 0;
+            var listenerA = function () { a++; };
+            var listenerB = function () { b++; };
+
+            John.$on({ customA: listenerA, customB: listenerB });
+            John.$emit("customA");
+            John.$emit("customB");
+            assert.equal(a, 1);
+            assert.equal(b, 1);
+
+            John.$off({ customA: listenerA, customB: listenerB });
+            John.$emit("customA");
+            John.$emit("customB");
+            assert.equal(a, 1);
+            assert.equal(b, 1);
+        });
+    });
 });

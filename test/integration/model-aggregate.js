@@ -131,7 +131,7 @@ describe("Model.aggregate()", function () {
     describe("with select() without arguments", function () {
         before(setup());
 
-        it("should throw", function (done) {
+        it("should throw", function (ctx, done) {
             assert.throws(() =>{
                 Person.aggregate().select()
             })
@@ -168,7 +168,7 @@ describe("Model.aggregate()", function () {
     describe("with get() without callback", function () {
         before(setup());
 
-        it("should throw", function (done) {
+        it("should throw", function (ctx, done) {
             assert.throws(() =>{
                 Person.aggregate().count('id').get();
 

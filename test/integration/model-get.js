@@ -63,7 +63,11 @@ describe("Model.get()", function () {
                     sql = "SELECT column_name FROM information_schema.columns WHERE table_name = ? AND table_schema = ?";
                     break;
                 case 'postgres':
+                case 'kingbase':
                     sql = "SELECT column_name FROM information_schema.columns WHERE table_name = ? AND table_catalog = ?";
+                    break;
+                case 'mssql':
+                    sql = "SELECT column_name FROM information_schema.columns WHERE table_name = ? AND table_schema = SCHEMA_NAME()";
                     break;
                 case 'dm':
                     sql = "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE TABLE_NAME = UPPER(?) AND OWNER = USER";
@@ -182,6 +186,56 @@ describe("Model.get()", function () {
         });
     });
 
+    describe("with per-lookup identityCache TTL longer than model TTL", function () {
+        before(setup(true));
+
+        it("should keep the instance until the requested TTL expires", function () {
+            var John1 = Person.getSync(John[Person.id], { identityCache: 2 });
+
+            // model-level ttl is 1s, lookup requests 2s
+            coroutine.sleep(1500);
+            var John2 = Person.getSync(John[Person.id], { identityCache: 2 });
+            assert.equal(John1, John2);
+
+            coroutine.sleep(1000);
+            var John3 = Person.getSync(John[Person.id], { identityCache: 2 });
+            assert.notEqual(John1, John3);
+        });
+    });
+
+    describe("when driver query fails", function () {
+        before(setup(true));
+
+        it("should wrap the driver error as QUERY_ERROR", function () {
+            var find = db.driver.find;
+
+            ORM.singleton.clear();
+            try {
+                db.driver.find = function () {
+                    throw new Error("find failed");
+                };
+
+                assert.throws(function () {
+                    Person.getSync(John[Person.id]);
+                }, /find failed/);
+            } finally {
+                db.driver.find = find;
+            }
+        });
+    });
+
+    describe("with per-lookup identityCache TTL shorter than model TTL", function () {
+        before(setup(true));
+
+        it("should expire at the requested TTL", function () {
+            var John1 = Person.getSync(John[Person.id], { identityCache: 0.2 });
+
+            coroutine.sleep(300);
+            var John2 = Person.getSync(John[Person.id]);
+            assert.notEqual(John1, John2);
+        });
+    });
+
     describe("with empty object as options", function () {
         before(setup());
 
@@ -248,7 +302,6 @@ describe("Model.get()", function () {
     });
 
     describe("with a point property type", function () {
-        if (common.dbType() == 'mongodb') return;
 
         const point = { x: 51.5177, y: -0.0968 };
         function assertPoint(locPoint) {
@@ -263,7 +316,7 @@ describe("Model.get()", function () {
             assert.equal(photoBuf.compare(PersonPhoto), 0);
         }
 
-        it("should deserialize the point to { x: number; y: number }", function (done) {
+        it("should deserialize the point to { x: number; y: number }", function (ctx, done) {
             db.settings.set('properties.primary_key', 'id');
 
             Person = db.define("person", {
@@ -297,7 +350,7 @@ describe("Model.get()", function () {
             });
         });
 
-        it("should deserialize the photo to Buffer", function (done) {
+        it("should deserialize the photo to Buffer", function (ctx, done) {
             db.settings.set('properties.primary_key', 'id');
 
             Person = db.define("person", {

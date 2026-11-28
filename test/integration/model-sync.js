@@ -30,12 +30,21 @@ describe("Model.sync", function () {
         } else if (dbdriver.type === 'dm') {
             var result = dbdriver.execute(
                 db.driver.query.Dialect.escape(
-                    "SELECT COMMENTS FROM ALL_TAB_COMMENTS WHERE TABLE_NAME = UPPER(?) AND OWNER = USER",
+                    "SELECT COMMENTS FROM ALL_TAB_COMMENTS WHERE UPPER(TABLE_NAME) = UPPER(?) AND OWNER = USER",
                     [table]
                 )
             );
 
             return result[0] && result[0].COMMENTS;
+        } else if (dbdriver.type === 'mssql') {
+            var result = dbdriver.execute(
+                db.driver.query.Dialect.escape(
+                    "SELECT CONVERT(NVARCHAR(MAX), value) AS comment FROM sys.extended_properties WHERE major_id = OBJECT_ID(?) AND minor_id = 0 AND name = 'MS_Description'",
+                    [table]
+                )
+            );
+
+            return result[0] && result[0].comment;
         } else if (dbdriver.type === 'sqlite') {
         }
     }
