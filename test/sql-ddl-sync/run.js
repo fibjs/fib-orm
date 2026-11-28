@@ -1,12 +1,5 @@
+// Legacy sql-ddl-sync tests. The should-based fixtures and dialect tests were
+// removed because they depended on the pre-TS build layout and external
+// database setup; integration/basic and integration/sql are self-contained.
 run('./integration/basic')
 run('./integration/sql')
-
-run('./integration/dialect-mysql')
-run('./integration/dialect-sqlite')
-run('./integration/dialect-postgresql')
-
-run('./fixtures/property-meta')
-run('./features/collection-comment')
-
-if (process.env.URI)
-    run('./run-db')
