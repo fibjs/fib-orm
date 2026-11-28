@@ -1,6 +1,6 @@
 {
 	"name": "fib-orm",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "ORM for fibjs - unified package",
 	"main": "index.js",
 	"types": "index.d.ts",
@@ -43,8 +43,7 @@
 		"check": "fibjs --check",
 		"check:bridge": "fibjs --check --project test/bridge/tsconfig.json",
 		"test:smoke": "fibjs test/integration/db-smoke.js",
-		"test:bridge": "fibjs test/integration/commonjs-bridge.js",
-		"check:strict": "fibjs --check --project tsconfig.strict.json"
+		"test:bridge": "fibjs test/integration/commonjs-bridge.js"
 	},
 	"dependencies": {
 		"@fibjs/enforce": "^0.1.1",

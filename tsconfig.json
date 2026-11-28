@@ -5,15 +5,15 @@
 		"moduleResolution": "bundler",
 		"verbatimModuleSyntax": true,
 		"noEmit": true,
-		"noImplicitAny": true,
 		"allowJs": false,
 		"lib": [
 			"es2022"
 		],
 		"skipLibCheck": true,
-		"strict": false,
-		"strictNullChecks": false,
-		"strictPropertyInitialization": false
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true
 	},
 	"include": [
 		"src/**/*"
