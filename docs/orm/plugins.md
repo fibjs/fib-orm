@@ -5,7 +5,7 @@
 ## 定义一个简单的插件
 
 ```js
-const { definePlugin } = require('@fxjs/orm');
+const { definePlugin } = require('fib-orm');
 
 const plugin = definePlugin((orm, options) => {
     return {

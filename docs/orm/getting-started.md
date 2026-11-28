@@ -15,7 +15,7 @@
 | 阻塞进程 | YES | NO |
 | 错误处理 | 直接 throw 到上下文 | 不会 throw 错误, 由 callback 处理回调的 `err` 参数 |
 
-在 `@fxjs/orm` 中, 绝大部分和数据库发生交互的 API 同时包含了同步(阻塞)和异步(非阻塞)的版本.
+在 `fib-orm` 中, 绝大部分和数据库发生交互的 API 同时包含了同步(阻塞)和异步(非阻塞)的版本.
 
 orm 遵循了 fibjs 设计中的约定: 假设某个存在实质上异步行为的 function API 的核心为 `function Xxx(...args: any[], [, cb: (err, ret) => any])`, 则
 

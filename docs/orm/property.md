@@ -24,4 +24,4 @@ var User = db.define('user', {
 
 这两种声明**完全等价**, 第一种风格是基于 Function 的简写(参考[简写](#简写)); 但第二种风格是**完整声明**, 允许我们为 `name` 这个 Property 指定更多的特性和行为.
 
-orm 的 Property 能力由 [@fxjs/orm-property](../orm-packages/orm-property.md) 支持.
+orm 的 Property 能力由包内的 orm-property 模块支持, 参考 [这里](../orm-packages/orm-property.md).

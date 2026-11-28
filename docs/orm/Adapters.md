@@ -3,7 +3,7 @@
 ORM 内置了对部分数据库的支持. 而通过提供一个适配器, 可以让 ORM 在不同的数据库上运行.
  
 ```js
-require('@fxjs/orm').addAdapter('customdb', {
+require('fib-orm').addAdapter('customdb', {
   // ...
 });
 ```
