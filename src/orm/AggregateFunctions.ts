@@ -142,7 +142,7 @@ const AggregateFunctions = function (
 			const data: any = (opts.driver.execQuery as any)(q_str);
 
 			if (group_by !== null) {
-				return data;
+				return normalizeGroupBy(data, aggregates) as any;
 			}
 
 			var items = [];
@@ -162,7 +162,10 @@ const AggregateFunctions = function (
 			for (let i = 0; i < aggregates.length; i++) {
 				for (let j = 0; j < aggregates[i].length; j++) {
 					items.push(
-						pickAggregateValue(data[0], aggregates[i][j].as as string)
+						normalizeAggregateValue(
+							aggregates[i][j].func_name as string,
+							pickAggregateValue(data[0], aggregates[i][j].as as string)
+						)
 					);
 				}
 			}
@@ -235,9 +238,38 @@ function aggregateAlias(fun: string, fields?: string[]) {
 	return fun + (fields && fields.length ? "_" + fields.join("_") : "");
 }
 
+function normalizeAggregateValue(fun: string, value: any) {
+        if (typeof value !== "string")
+                return value;
+
+        if (fun === "count") {
+                const n = Number(value);
+                if (Number.isSafeInteger(n) && String(n) === value)
+                        return n;
+        }
+
+        return value;
+}
+
+function normalizeGroupBy(data: any[], aggregates: FxOrmQuery.SqlSelectFieldsDescriptor[][]) {
+        for (const row of data) {
+                if (!row || typeof row !== "object")
+                        continue;
+
+                for (const group of aggregates) {
+                        for (const aggregate of group) {
+                                const key = Object.keys(row).find(name => name.toLowerCase() === aggregate.as!.toLowerCase());
+                                if (key !== undefined)
+                                        row[key] = normalizeAggregateValue(aggregate.func_name as string, row[key]);
+                        }
+                }
+        }
+
+        return data;
+}
 /**
  * ODBC-based engines (psql / KingbaseES / MSSQL) lower-case an all-uppercase
- * alias, while `aggregateAlias()` keeps the function name as written.  Resolve
+ * alias, while `aggregateAlias()` keeps the function name as written. Resolve
  * the column case-insensitively so `.call('COUNT')` works on those drivers too.
  */
 function pickAggregateValue(row: any, key: string) {

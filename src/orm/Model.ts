@@ -668,7 +668,7 @@ export const Model = function (
 		if (data.length === 0)
 			return 0;
 
-		return data[0].c;
+		return Number(data[0].c);
 	};
 
 	model.count = function () {

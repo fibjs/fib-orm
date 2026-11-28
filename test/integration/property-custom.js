@@ -123,7 +123,7 @@ describe("custom types", function () {
                     return helper.escape('?? - 1', [prop.mapsTo]);
                 },
                 valueToProperty: function (value, prop) {
-                    return value + 7;
+                    return Number(value) + 7;
                 },
                 propertyToValue: function (value, prop) {
                     if (value == null) {

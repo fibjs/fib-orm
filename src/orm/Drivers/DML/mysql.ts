@@ -286,6 +286,32 @@ Driver.prototype.valueToProperty = function (
 		case "boolean":
 			value = !!value;
 			break;
+		case "number":
+			if (typeof value == 'string') {
+				switch (value.trim()) {
+					case 'Infinity':
+					case '-Infinity':
+					case 'NaN':
+						value = Number(value);
+						break;
+					default: {
+						const v = parseFloat(value);
+						if (Number.isFinite(v)) {
+							value = v;
+						}
+					}
+				}
+			}
+			break;
+		case "integer":
+			if (typeof value == 'string') {
+				const v = parseInt(value, 10);
+
+				if (Number.isFinite(v)) {
+					value = v;
+				}
+			}
+			break;
 		case "object":
 			if (typeof value == "object" && !Buffer.isBuffer(value)) {
 				break;

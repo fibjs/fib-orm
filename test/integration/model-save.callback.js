@@ -428,7 +428,7 @@ describe("Model.save() - callback", function() {
 
 
     it("should save the instance as a geospatial point", function (ctx, done) {
-      setup({ type: "point" }, null)(function () {
+      setup({ type: "point" }, null)(null, function () {
         var John = new Person({
           name: { x: 51.5177, y: -0.0968 }
         });
