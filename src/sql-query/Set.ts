@@ -1,7 +1,7 @@
 import { escapeValForKnex } from './Helpers';
-import { FxSqlQueryDialect } from './Typo/Dialect';
-import { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
-import { FxSqlQuerySql } from './Typo/Sql';
+import type { FxSqlQueryDialect } from './Typo/Dialect';
+import type { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
+import type { FxSqlQuerySql } from './Typo/Sql';
 
 export function build (
 	knexQueryBuilder: import("../knex/types").Knex.QueryBuilder,

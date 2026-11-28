@@ -1,9 +1,11 @@
-import coroutine = require('coroutine')
-import util = require('util')
-import mq = require('mq')
-
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const coroutine = require('coroutine');
+const util = require('util');
+const mq = require('mq');
 import { Tree, Node } from './tree'
 import { findACLNode, generateGrantMessage, generateLoadMessage, normalizeUaci, generateRevokeByUACIMessage, getIdsFromTree } from './_utils';
+import type { FxOrmNS } from '../../orm/Typo/ORM';
 
 function nOop () { return null as any }
 
@@ -11,8 +13,8 @@ function nOop () { return null as any }
  * @description retrievable-end/grant-end of uacl
  */
 export class ACLTree extends Tree<ACLNode> implements FxORMPluginUACLNS.ACLTree {
-    name: string
-    type: FxORMPluginUACLInternal.GRANT_TYPE
+    name!: string
+    type!: FxORMPluginUACLInternal.GRANT_TYPE
 
     readonly _tree_stores: FxORMPluginUACLNS.ACLTree['_tree_stores'];
     readonly routing: FxORMPluginUACLNS.ACLTree['routing'];
@@ -22,7 +24,7 @@ export class ACLTree extends Tree<ACLNode> implements FxORMPluginUACLNS.ACLTree 
         type: FxORMPluginUACLNS.ACLTree['type'],
         configStorageServiceRouting?: FxORMPluginUACLNS.ACLTreeStorageRoutingConfigurationGenerator
     } = {
-        name: null, type: null, configStorageServiceRouting: null
+        name: null as any, type: null as any, configStorageServiceRouting: null as any
     }) {
         super();
 
@@ -65,7 +67,7 @@ export class ACLTree extends Tree<ACLNode> implements FxORMPluginUACLNS.ACLTree 
 
         uaci = normalizeUaci(uaci)
 
-        let node = findACLNode(this, uaci)
+        let node: any = findACLNode(this, uaci)
         if (!node)
             node = ACLNode.looseNodeOf(this, {id: uaci, data: {}})
 
@@ -161,7 +163,7 @@ export class ACLTree extends Tree<ACLNode> implements FxORMPluginUACLNS.ACLTree 
     ) {
         const { puaci = null } = opts || {}
 
-        let pnode: FxORMPluginUACLNS.Node
+        let pnode: any
         if (puaci && (pnode = findACLNode(this, puaci))) {}
         else
             pnode = this.root
@@ -169,7 +171,7 @@ export class ACLTree extends Tree<ACLNode> implements FxORMPluginUACLNS.ACLTree 
         uaci = normalizeUaci(uaci)
         
         ;[null].forEach(() => {
-            let node = findACLNode(this, uaci)
+            let node: any = findACLNode(this, uaci)
             if (!node)
                 node = pnode.addChildNode(
                     new ACLNode({
@@ -180,7 +182,7 @@ export class ACLTree extends Tree<ACLNode> implements FxORMPluginUACLNS.ACLTree 
                         },
                         oacl
                     })
-                ) as ACLNode;
+                ) as unknown as ACLNode;
 
             _setOACL(node, oacl)
         });
@@ -219,10 +221,10 @@ function _setOACL (node: FxORMPluginUACLNS.ACLNode, newOACL: ACLNode['oacl']) {
 }
 
 export class ACLNode extends Node<FxORMPluginUACLNS.ACLNode['data']> implements FxORMPluginUACLNS.ACLNode {
-    data: FxORMPluginUACLNS.ACLNode['data']
-    oacl: FxORMPluginUACLNS.ACLNode['oacl']
+    declare data: FxORMPluginUACLNS.ACLNode['data']
+    oacl!: FxORMPluginUACLNS.ACLNode['oacl']
 
-    root: FxORMPluginUACLNS.Node<any, FxORMPluginUACLNS.ACLTree>['root']
+    declare root: FxORMPluginUACLNS.Node<any, FxORMPluginUACLNS.ACLTree>['root']
 
     static looseNodeOf (tree: FxORMPluginUACLNS.ACLTree, cfg: FxORMPluginUACLNS.ACLNodeConstructorOptions) {
         const node = new ACLNode(cfg)
@@ -250,7 +252,7 @@ export class ACLNode extends Node<FxORMPluginUACLNS.ACLNode['data']> implements 
      */
     push (
         {
-            type = null,
+            type = null as any,
             id = null
         }: {
             type: FxORMPluginUACLInternal.ACLStorageItem['target']['type'],
@@ -329,7 +331,7 @@ export class ACLNode extends Node<FxORMPluginUACLNS.ACLNode['data']> implements 
              */
             const sync_lock = new coroutine.Lock()
             sync_lock.acquire()
-            aclInfos.forEach((item) => {
+            aclInfos.forEach((item: FxORMPluginUACLInternal.ACLStorageItem) => {
                 if (item.target.type !== this.root.tree.type)
                     return ;
 
@@ -420,7 +422,7 @@ export class ACLNode extends Node<FxORMPluginUACLNS.ACLNode['data']> implements 
         if (!askedFields || !askedFields.length)
             return false;
 
-        let permissonedFields = []
+        let permissonedFields: any[] = ([] as any[])
             .concat(
                 Array.isArray(oacl) ? oacl : []
             )

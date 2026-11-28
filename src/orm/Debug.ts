@@ -1,9 +1,11 @@
-import util = require("util");
-import tty  = require("tty");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require("util");
+const tty = require("tty");
 
-import { FxOrmDMLDriver } from "./Typo/DMLDriver";
+import type { FxOrmDMLDriver } from "./Typo/DMLDriver";
 
-export function sql (driver: FxOrmDMLDriver.DMLDriver, sql: string) {
+export function sql (driver: FxOrmDMLDriver.DMLDriver | string, sql: string) {
 	var fmt: string;
 
 	if (tty.isatty(process.stdout.fd)) {

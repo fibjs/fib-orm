@@ -1,19 +1,17 @@
-import {
-    Driver as DbDriver,
-    FxDbDriverNS,
-    IDbDriver
-} from "../db-driver/index";
-import Hook           = require('./Hook');
-import Utilities      = require("./Utilities");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import { Driver as DbDriver, type FxDbDriverNS, type IDbDriver } from "../db-driver/index";
+import * as Hook from './Hook';
+import * as Utilities from './Utilities';
 
 import ORMError from "./Error";
 
-import { FxOrmNS } from './Typo/ORM';
-import { FxOrmInstance } from './Typo/instance';
-import { FxOrmAssociation } from './Typo/assoc';
-import { FxOrmModel } from './Typo/model';
-import { FxOrmHook } from './Typo/hook';
-import { FxOrmProperty } from "./Typo/property";
+import type { FxOrmNS } from './Typo/ORM';
+import type { FxOrmInstance } from './Typo/instance';
+import type { FxOrmAssociation } from './Typo/assoc';
+import type { FxOrmModel } from './Typo/model';
+import type { FxOrmHook } from './Typo/hook';
+import type { FxOrmProperty } from "./Typo/property";
 
 export function buildDbDriver (opts: string | FxDbDriverNS.DBConnectionConfig): FxOrmNS.ORMLike | IDbDriver {
     if (!opts) {
@@ -23,12 +21,13 @@ export function buildDbDriver (opts: string | FxDbDriverNS.DBConnectionConfig): 
 			return Utilities.ORM_Error(new ORMError("CONNECTION_URL_EMPTY", 'PARAM_MISMATCH'));
 		}
 	}
-    let driver: IDbDriver = null
+    let driver: IDbDriver
     try {
         driver = DbDriver.create(opts)
     } catch (error) {
-        if (error.message === '[driver.config] invalid protocol')
+        if ((error as Error).message === '[driver.config] invalid protocol')
     		return Utilities.ORM_Error(new ORMError("CONNECTION_URL_NO_PROTOCOL", 'PARAM_MISMATCH'));
+        throw error;
     }
     const config = driver.config
 
@@ -69,19 +68,19 @@ function extendsToAssocsFromInst (instance: FxOrmInstance.Instance): FxOrmAssoci
 export function getManyAssociationItemFromInstanceByExtname (instance: FxOrmInstance.Instance, extend_name: string): FxOrmAssociation.InstanceAssociationItem_HasMany {
     const many_assocs = manyAssocsFromInst(instance)
     
-    return many_assocs.find(a => a.name === extend_name)
+    return many_assocs.find(a => a.name === extend_name)!
 }
 
 export function getOneAssociationItemFromInstanceByExtname (instance: FxOrmInstance.Instance, extend_name: string): FxOrmAssociation.InstanceAssociationItem_HasOne {
     const one_assocs = oneAssocsFromInst(instance)
     
-    return one_assocs.find(a => a.name === extend_name)
+    return one_assocs.find(a => a.name === extend_name)!
 }
 
 export function getExtendsToAssociationItemFromInstanceByExtname (instance: FxOrmInstance.Instance, extend_name: string): FxOrmAssociation.InstanceAssociationItem_ExtendTos {
     const extendsto_assocs = extendsToAssocsFromInst(instance)
     
-    return extendsto_assocs.find(a => a.name === extend_name)
+    return extendsto_assocs.find(a => a.name === extend_name)!
 }
 
 export function getAssociationItemFromInstanceByExtname (reltype: string, inst: FxOrmInstance.Instance, extend_name: string): FxOrmAssociation.InstanceAssociationItem {
@@ -104,17 +103,17 @@ export function getAssociationItemFromInstanceByExtname (reltype: string, inst: 
 export function getManyAssociationItemFromInstanceByAssocModel (instance: FxOrmInstance.Instance, assoc_model: FxOrmModel.Model): FxOrmAssociation.InstanceAssociationItem_HasMany {
     const many_assocs = manyAssocsFromInst(instance)
     
-    return many_assocs.find(a => a.model === assoc_model)
+    return many_assocs.find(a => a.model === assoc_model)!
 }
 export function getOneAssociationItemFromInstanceByAssocModel (instance: FxOrmInstance.Instance, assoc_model: FxOrmModel.Model): FxOrmAssociation.InstanceAssociationItem_HasOne {
     const one_assocs = oneAssocsFromInst(instance)
     
-    return one_assocs.find(a => a.model === assoc_model)
+    return one_assocs.find(a => a.model === assoc_model)!
 }
 export function getExtendsToAssociationItemFromInstanceByAssocModel (instance: FxOrmInstance.Instance, assoc_model: FxOrmModel.Model): FxOrmAssociation.InstanceAssociationItem_ExtendTos {
     const extendsto_assocs = extendsToAssocsFromInst(instance)
     
-    return extendsto_assocs.find(a => a.model === assoc_model)
+    return extendsto_assocs.find(a => a.model === assoc_model)!
 }
 export function getAssociationItemFromInstanceByAssocModel (reltype: string, inst: FxOrmInstance.Instance, assoc_model: FxOrmModel.Model): FxOrmAssociation.InstanceAssociationItem {
     switch (reltype) {
@@ -137,7 +136,7 @@ export function getManyAssociationItemFromModel (ext_name: string, _model: FxOrm
     const rel_info = _model.associations[ext_name]
 
     if (!rel_info || rel_info.type !== 'hasMany')
-        return null;
+        return null as any;
 
     return rel_info.association
 }
@@ -145,7 +144,7 @@ export function getOneAssociationItemFromModel (ext_name: string, _model: FxOrmM
     const rel_info = _model.associations[ext_name]
 
     if (!rel_info || rel_info.type !== 'hasOne')
-        return null;
+        return null as any;
 
     return rel_info.association
 }
@@ -153,7 +152,7 @@ export function getExtendsToAssociationItemFromModel (ext_name: string, _model: 
     const rel_info = _model.associations[ext_name]
 
     if (!rel_info || rel_info.type !== 'extendsTo')
-        return null;
+        return null as any;
 
     return rel_info.association
 }
@@ -181,22 +180,22 @@ export function prependHook (hooks: FxOrmModel.Hooks, hookName: keyof FxOrmModel
 	if (typeof hooks[hookName] === 'function') {
 		var oldHook = hooks[hookName];
 		
-		const callOldHook = function (next: Function|boolean) {
+		const callOldHook = function (this: any, next: ((...args: any[]) => any)|boolean) {
             if (typeof oldHook === 'function') {
                 if (oldHook.length > 0)
-                    return oldHook.call(this, next)
+                    return (oldHook as any).call(this, next)
                 
-				oldHook.call(this)
+				(oldHook as any).call(this)
 			}
 			
 			if (typeof next === 'function')
 				next()
 		}
 		
-		hooks[hookName] = function (next: any) {
+		hooks[hookName] = function (this: any, next: any) {
 			if (preLogic.length > 0) {
 				var self = this
-				return preLogic.call(this, function () {
+				return (preLogic as any).call(this, function () {
 					callOldHook.call(self, next)
 				})
 			}
@@ -219,7 +218,7 @@ export function preReplaceHook (
     if (opts !== undefined && opts.hooks)
         _oldHook = opts.hooks[hookName] as typeof _oldHook;
 
-    m[hookName](function (this: FxOrmInstance.Instance, next: any) {
+    (m[hookName] as any)(function (this: FxOrmInstance.Instance, next: any) {
         cb.call(this, this);
 
         if (_oldHook) {
@@ -229,7 +228,7 @@ export function preReplaceHook (
                 else
                     return (_oldHook as FxOrmHook.HookActionCallback).call(this, next);
             }
-            _oldHook.call(this);
+            _oldHook!.call(this);
         }
 
         if (typeof next === 'function')
@@ -281,7 +280,18 @@ export function valueOrComputeFunction <T = Exclude<any, Function>> (
     thisArg?: any
  ): T {
     if (typeof input === 'function')
-        return input.apply(thisArg, args)
+        return (input as (...args: any[]) => T).apply(thisArg, args || [])
 
     return input
 }
+
+/* callback helpers :start */
+export function pickCallback<T extends (...args: any[]) => any> (args: ArrayLike<any>): T | null {
+    for (let i = 0; i < args.length; i++) {
+        if (typeof args[i] === 'function')
+            return args[i] as T;
+    }
+
+    return null;
+}
+/* callback helpers :end */

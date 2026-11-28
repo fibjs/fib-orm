@@ -1,13 +1,16 @@
 import { ChainBuilderBase, escapeValForKnex } from "./Helpers";
-import { FxSqlQueryDialect } from "./Typo/Dialect";
-import { FxSqlQuerySql } from "./Typo/Sql";
-import { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
+import type { FxSqlQueryDialect } from "./Typo/Dialect";
+import type { FxSqlQuerySql } from "./Typo/Sql";
+import type { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
 
 export class InsertQuery extends ChainBuilderBase implements FxSqlQueryChainBuilder.ChainBuilder__Insert {
+    private opts: FxSqlQueryChainBuilder.ChainBuilderOptions;
+
 	private sql: FxSqlQuerySql.SqlQueryChainDescriptor = {};
 
-	constructor(Dialect: FxSqlQueryDialect.Dialect, private opts: FxSqlQueryChainBuilder.ChainBuilderOptions) {
-		super(Dialect);
+	constructor(Dialect: FxSqlQueryDialect.Dialect, opts: FxSqlQueryChainBuilder.ChainBuilderOptions) {
+        super(Dialect);
+		this.opts = opts;
 	}
 
 	into (table: string) {
@@ -20,7 +23,7 @@ export class InsertQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 	}
 	build () {
 		const sqlBuilder = this.Dialect.knex(this.sql.table);
-		const col_vals = <{[k: string]: any}>{};
+		const col_vals = {} as {[k: string]: any};
 
 		if (this.sql.hasOwnProperty("set")) {
 			let val = null;

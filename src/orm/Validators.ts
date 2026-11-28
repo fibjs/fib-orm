@@ -1,7 +1,9 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 
-import Enforce = require("@fibjs/enforce");
-import util    = require("util");
-import { FxOrmInstance } from "./Typo/instance";
+const Enforce = require("@fibjs/enforce");
+const util = require("util");
+import type { FxOrmInstance } from "./Typo/instance";
 
 export const required       : FibjsEnforce.enforcementValidation = Enforce.required
 export const notEmptyString : FibjsEnforce.enforcementValidation = Enforce.notEmptyString
@@ -17,9 +19,9 @@ export const password       : FibjsEnforce.enforcementValidation = Enforce.secur
 export const patterns       : FibjsEnforce.enforcementsContainer = Enforce.patterns
 
 import type { FxOrmModel } from './Typo/model';
-import { FxOrmQuery } from "./Typo/query";
-import { FxOrmValidators } from "./Typo/Validators";
-import { FxOrmCommon } from "./Typo/_common";
+import type { FxOrmQuery } from "./Typo/query";
+import type { FxOrmValidators } from "./Typo/Validators";
+import type { FxOrmCommon } from "./Typo/_common";
 
 /**
  * Check if a value is the same as a value
@@ -27,7 +29,7 @@ import { FxOrmCommon } from "./Typo/_common";
  * checking).
  **/
 export function equalToProperty (name: string, msg?: string): FibjsEnforce.ValidationCallback {
-	return function (v, next) {
+	return function (this: any, v, next) {
 		if (v === this[name]) {
 			return next();
 		}
@@ -54,7 +56,7 @@ export function unique (
 		ignoreCase?: boolean,
 		scope?: string[]
 	} = {},
-	msg: string = null
+	msg: string | null = null
 ): FxOrmValidators.ValidationCallback {
 	for (let k in arguments) {
 		const arg = arguments[k];
@@ -65,7 +67,7 @@ export function unique (
 		}
 	}
 
-	return function (v: any, next: FxOrmCommon.NextCallback, ctx: FxOrmValidators.ValidatorContext) {
+	return function (this: any, v: any, next: FxOrmCommon.NextCallback, ctx: FxOrmValidators.ValidatorContext) {
 		if (typeof v === "undefined" || v === null) {
 			return next();
 		}
@@ -78,21 +80,21 @@ export function unique (
 		var chain: FxOrmQuery.IChainFind = ctx.model.find();
 
 		var chainQuery = function (prop: string, value: any) {
-			var query: string | FxOrmQuery.QueryConditions__Find = null;
+			var query: string | FxOrmQuery.QueryConditions__Find | null = null;
 
 			if (opts.ignoreCase === true && ctx.model.properties[prop] && ctx.model.properties[prop].type === 'text') {
 				query = util.format('LOWER(%s.%s) LIKE LOWER(?)',
 					ctx.driver.query.escapeId(ctx.model.table), ctx.driver.query.escapeId(prop)
 				);
-				chain.where(query, [value]);
+				chain.where(query as any, [value]);
 			} else {
 				query = {};
 				query[prop] = value;
-				chain.where(query);
+				chain.where(query!);
 			}
 		};
 
-		var handler = function (err: Error, records: FxOrmInstance.Instance) {
+		var handler = function (this: any, err: Error, records: FxOrmInstance.Instance) {
 			if (err) {
 				return next();
 			}
@@ -105,7 +107,7 @@ export function unique (
 			return next(msg || 'not-unique');
 		}.bind(this);
 
-		chainQuery(ctx.property, v);
+		chainQuery(ctx.property!, v);
 
 		if (opts.scope) {
 			for (let s in opts.scope) {

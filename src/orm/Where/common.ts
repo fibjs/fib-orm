@@ -1,4 +1,4 @@
-import {
+import type {
 	FxSqlQuerySubQuery,
 } from '../../sql-query/Query';
 

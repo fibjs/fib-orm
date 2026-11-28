@@ -1,14 +1,14 @@
-import * as mysql from './mysql'
+import mysql from './mysql'
 export { mysql }
 
-import * as postgresql from './postgresql'
+import postgresql from './postgresql'
 export { postgresql }
 
-import * as sqlite from './sqlite'
+import sqlite from './sqlite'
 export { sqlite }
 
-import * as mssql from './mssql'
+import mssql from './mssql'
 export { mssql }
 
-import * as dm from './dm'
+import dm from './dm'
 export { dm }

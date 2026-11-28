@@ -1,4 +1,4 @@
-import { ICustomPropertyType } from "./Property";
+import type { ICustomPropertyType } from "./Property";
 
 const DEFAULT_DATASTORE_TYPE: ICustomPropertyType['datastoreType'] = function (prop, ctx) {
     return prop.type.toUpperCase();

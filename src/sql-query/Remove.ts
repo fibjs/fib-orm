@@ -1,22 +1,27 @@
-import util = require('util');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
 
-import Where = require("./Where");
+import * as Where from './Where';
 import { ChainBuilderBase, get_table_alias } from './Helpers'
 
-import { FxSqlQuery } from './Typo/Query';
-import { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
-import { FxSqlQuerySql } from './Typo/Sql';
-import { FxSqlQueryDialect } from './Typo/Dialect';
-import { FxSqlQuerySubQuery } from './Typo/SubQuery';
+import type { FxSqlQuery } from './Typo/Query';
+import type { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
+import type { FxSqlQuerySql } from './Typo/Sql';
+import type { FxSqlQueryDialect } from './Typo/Dialect';
+import type { FxSqlQuerySubQuery } from './Typo/SubQuery';
 
 export class RemoveQuery extends ChainBuilderBase implements FxSqlQueryChainBuilder.ChainBuilder__Remove {
+    private opts: FxSqlQueryChainBuilder.ChainBuilderOptions;
+
 	private sql: FxSqlQuerySql.SqlQueryChainDescriptor = {
 		where : [],
 		order : []
 	};
 
-	constructor(Dialect: FxSqlQueryDialect.Dialect, private opts: FxSqlQueryChainBuilder.ChainBuilderOptions) {
-		super(Dialect);
+	constructor(Dialect: FxSqlQueryDialect.Dialect, opts: FxSqlQueryChainBuilder.ChainBuilderOptions) {
+        super(Dialect);
+		this.opts = opts;
 	}
 
 	from (table: string) {
@@ -25,8 +30,8 @@ export class RemoveQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 	}
 	where (...whereConditions: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'][]) {
 		for (let i = 0; i < whereConditions.length; i++) {
-			this.sql.where.push({
-				table: null,
+			this.sql.where!.push({
+				table: null as any,
 				wheres: whereConditions[i]
 			});
 		}
@@ -44,7 +49,7 @@ export class RemoveQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 		const sqlList = [sqlBuilder.toQuery()];
 
 		// order
-		if (this.sql.order.length > 0) {
+		if (this.sql.order!.length > 0) {
 			// this.sql.order has been normalized
 			const order = this.sql.order as FxSqlQuerySql.SqlOrderDescriptor[]
 			const tmp: string[] = [];
@@ -69,15 +74,15 @@ export class RemoveQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 		if (!this.Dialect.limitAsTop) {
 			if (this.sql.hasOwnProperty("limit")) {
 				if (this.sql.hasOwnProperty("offset")) {
-					extraQuery.push("LIMIT " + this.sql.limit + " OFFSET " + this.sql.offset);
+					extraQuery.push("LIMIT " + this.sql.limit + " OFFSET " + this.sql.offset!);
 				} else {
 					extraQuery.push("LIMIT " + this.sql.limit);
 				}
 
 				sqlList.push(util.last(extraQuery))
 			} else if (this.sql.hasOwnProperty("offset")) {
-				extraQuery.push("OFFSET " + this.sql.offset);
-				sqlBuilder.offset(this.sql.offset);
+				extraQuery.push("OFFSET " + this.sql.offset!);
+				sqlBuilder.offset(this.sql.offset!);
 
 				sqlList.push(util.last(extraQuery))
 			}
@@ -89,7 +94,7 @@ export class RemoveQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 		return sqlList.join(' ');
 	}
 	offset (offset: number) {
-		this.sql.offset = offset;
+		this.sql.offset! = offset;
 		return this;
 	}
 	limit (limit: number) {
@@ -97,7 +102,7 @@ export class RemoveQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 		return this;
 	}
 	order (column: string | string[], dir: FxSqlQuery.QueryOrderDirection) {
-		this.sql.order.push({
+		this.sql.order!.push({
 			c : Array.isArray(column) ? [ get_table_alias(this.sql, column[0]), column[1] ] : column,
 			d : (dir == "Z" ? "DESC" : "ASC")
 		});

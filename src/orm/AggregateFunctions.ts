@@ -1,9 +1,9 @@
-import ORMError from "./Error";
+import ORMError from './Error';
 
-import { FxOrmDb } from "./Typo/Db";
-import { FxOrmQuery } from "./Typo/query";
-import { FxOrmCommon } from "./Typo/_common";
-import Utilities  = require("./Utilities");
+import type { FxOrmDb } from "./Typo/Db";
+import type { FxOrmQuery } from "./Typo/query";
+import type { FxOrmCommon } from "./Typo/_common";
+import * as Utilities from './Utilities';
 
 const AggregateFunctions = function (
 	this: FxOrmQuery.IAggregated,
@@ -17,7 +17,7 @@ const AggregateFunctions = function (
 	}
 
 	const aggregates: FxOrmQuery.SqlSelectFieldsDescriptor[][]    = [ [] ];
-	let group_by: string[]      = null;
+	let group_by: string[]      = null as any;
 	let used_distinct 			= false;
 
 	const aggregationFunc = function (fun: string) {
@@ -71,9 +71,9 @@ const AggregateFunctions = function (
 				throw new ORMError("When using append you must at least define one property", 'PARAM_MISMATCH');
 			}
 			if (Array.isArray(columns[0])) {
-				opts.propertyList = opts.propertyList.concat(columns[0] as string[]);
+				opts.propertyList = (opts.propertyList || []).concat(columns[0] as string[]);
 			} else {
-				opts.propertyList = opts.propertyList.concat(Array.prototype.slice.apply(arguments));
+				opts.propertyList = (opts.propertyList || []).concat(Array.prototype.slice.apply(arguments));
 			}
 			return this;
 		},
@@ -113,16 +113,16 @@ const AggregateFunctions = function (
 
 			const query = opts.driver.getQuery()
 				.select()
-				.from(opts.table)
-				.select(opts.propertyList);
+				.from(opts.table! as string)
+				.select((opts.propertyList || []) as any);
 
 			for (let i = 0; i < aggregates.length; i++) {
 				for (let j = 0; j < aggregates[i].length; j++) {
-					query.fun(aggregates[i][j].func_name, aggregates[i][j].args, aggregates[i][j].as);
+					query.fun(aggregates[i][j].func_name as any, aggregates[i][j].args, aggregates[i][j].as as string);
 				}
 			}
 
-			query.where(opts.conditions);
+			query.where(opts.conditions || {});
 
 			if (group_by !== null) {
 				query.groupBy.apply(query, group_by);
@@ -151,7 +151,7 @@ const AggregateFunctions = function (
 				for (let i = 0; i < data.length; i++) {
 					items.push(
 						data[i][
-							Object.keys(data[i]).pop()
+							Object.keys(data[i]).pop() as string
 						]
 					);
 				}
@@ -162,9 +162,7 @@ const AggregateFunctions = function (
 			for (let i = 0; i < aggregates.length; i++) {
 				for (let j = 0; j < aggregates[i].length; j++) {
 					items.push(
-						data[0][
-							aggregates[i][j].as
-						] || null
+						pickAggregateValue(data[0], aggregates[i][j].as as string)
 					);
 				}
 			}
@@ -206,15 +204,15 @@ const AggregateFunctions = function (
 	opts.driver.aggregate_functions.forEach(aggregate_function => {
 		addAggregate(
 			proto,
-			aggregate_function,
-			aggregationFunc
+			aggregate_function as any,
+			aggregationFunc as any
 		);
 	})
 
 	return proto;
 } as any as FxOrmQuery.AggregateConstructor;
 
-export = AggregateFunctions
+export default AggregateFunctions
 
 function addAggregate(
 	proto: FxOrmQuery.IAggregated,
@@ -235,4 +233,22 @@ function addAggregate(
 
 function aggregateAlias(fun: string, fields?: string[]) {
 	return fun + (fields && fields.length ? "_" + fields.join("_") : "");
+}
+
+/**
+ * ODBC-based engines (psql / KingbaseES / MSSQL) lower-case an all-uppercase
+ * alias, while `aggregateAlias()` keeps the function name as written.  Resolve
+ * the column case-insensitively so `.call('COUNT')` works on those drivers too.
+ */
+function pickAggregateValue(row: any, key: string) {
+	if (!row || typeof row !== 'object') return null;
+
+	if (Object.prototype.hasOwnProperty.call(row, key)) return row[key];
+
+	const lowered = key.toLowerCase();
+	if (Object.prototype.hasOwnProperty.call(row, lowered)) return row[lowered];
+
+	const matched = Object.keys(row).find(name => name.toLowerCase() === lowered);
+
+	return matched === undefined ? null : row[matched];
 }

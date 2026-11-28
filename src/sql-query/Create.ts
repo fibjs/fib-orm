@@ -1,8 +1,8 @@
 import { ChainBuilderBase } from "./Helpers";
-import { FxSqlQueryDialect } from "./Typo/Dialect";
-import { FxSqlQueryColumns } from "./Typo/Field";
-import { FxSqlQuery } from "./Typo/Query";
-import { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
+import type { FxSqlQueryDialect } from "./Typo/Dialect";
+import type { FxSqlQueryColumns } from "./Typo/Field";
+import type { FxSqlQuery } from "./Typo/Query";
+import type { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
 
 /**
  * Instantiate a new CREATE-type query builder
@@ -11,7 +11,7 @@ import { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
  * @constructor
  */
 export class CreateQuery extends ChainBuilderBase implements FxSqlQueryChainBuilder.ChainBuilder__Create {
-	tableName: string = null;
+	tableName: string = null as any;
 	structure: FxSqlQueryColumns.FieldItemTypeMap = {};
 
 	constructor (Dialect: FxSqlQueryDialect.Dialect) {
@@ -59,7 +59,7 @@ export class CreateQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 		}
 
 		const structure = this.structure;
-		const sqlBuilder = this.Dialect.knex.schema.createTable(this.tableName, function (t) {
+		const sqlBuilder = this.Dialect.knex.schema.createTable(this.tableName, function (t: any) {
 			Object.keys(structure).forEach(field => {
 				const desc = structure[field];
 				switch (desc) {

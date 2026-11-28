@@ -6,10 +6,10 @@ import type { FxOrmCommon } from "./Typo/_common";
 /**
  * NOT SUPPORTED
  */
-export = function ChainInstance(chain: FxOrmQuery.IChainFind, chain_cb: FxOrmQuery.IChainInstanceCallbackFn): FxOrmQuery.IChainInstance {
-	let instances: FxOrmInstance.Instance[] = null;
+export default function ChainInstance(chain: FxOrmQuery.IChainFind, chain_cb: FxOrmQuery.IChainInstanceCallbackFn): FxOrmQuery.IChainInstance {
+	let instances: FxOrmInstance.Instance[] = null as any;
 	let loading   = false;
-	const queue: {hwd: Function, args?: any[]}[] = [];
+	const queue: {hwd: (...args: any[]) => any, args?: any[]}[] = [];
 
 	const load = function () {
 		loading = true;
@@ -37,7 +37,7 @@ export = function ChainInstance(chain: FxOrmQuery.IChainFind, chain_cb: FxOrmQue
 
 		const item = queue.shift();
 
-		return item.hwd.apply(calls, item.args);
+		return item!.hwd.apply(calls, item!.args || []);
 	};
 	const calls: FxOrmQuery.IChainInstance = {
 		_each: pushIterateeQueue<FxOrmQuery.IChainInstanceCallbackFn>(function (cb) {

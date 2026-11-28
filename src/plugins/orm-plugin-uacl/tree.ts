@@ -82,17 +82,17 @@ function isRoot (node: Node['root'] | Node): node is RootNode {
 }
 
 export class Node<DTYPE = any> implements FxORMPluginUACLNS.Node<DTYPE> {
-    id: FxORMPluginUACLNS.Node['id']
-    parent: FxORMPluginUACLNS.Node['parent']
-    root: FxORMPluginUACLNS.RootNode
-    children: FxORMPluginUACLNS.Node['children']
+    id!: FxORMPluginUACLNS.Node['id']
+    parent!: FxORMPluginUACLNS.Node['parent']
+    root!: any
+    children!: FxORMPluginUACLNS.Node['children']
 
     leftEdge: FxORMPluginUACLNS.Node['leftEdge'] = -Infinity;
     rightEdge: FxORMPluginUACLNS.Node['rightEdge'] = +Infinity;
 
     data?: FxORMPluginUACLNS.Node['data']
 
-    readonly _depth: number = null;
+    readonly _depth: number | null = null;
 
     get descendantCount () {
         return Math.floor(
@@ -102,7 +102,7 @@ export class Node<DTYPE = any> implements FxORMPluginUACLNS.Node<DTYPE> {
 
     get layer (): number {
         if (this._depth !== null)
-            return this._depth + 1;
+            return this._depth! + 1;
 
         if (isRoot(this)) {
             Object.defineProperty(
@@ -114,7 +114,7 @@ export class Node<DTYPE = any> implements FxORMPluginUACLNS.Node<DTYPE> {
             const lft = this.leftEdge
             const rgt = this.rightEdge
     
-            this.root.tree.nodeSet.forEach(node => {
+            this.root.tree.nodeSet.forEach((node: FxORMPluginUACLNS.Node) => {
                 if (node.leftEdge <= lft && node.rightEdge >= rgt)
                     layer++;
             })
@@ -125,7 +125,7 @@ export class Node<DTYPE = any> implements FxORMPluginUACLNS.Node<DTYPE> {
             )
         }
 
-        return this._depth + 1
+        return this._depth! + 1
     }
 
     get isRoot (): boolean {
@@ -142,7 +142,7 @@ export class Node<DTYPE = any> implements FxORMPluginUACLNS.Node<DTYPE> {
         const lft = this.leftEdge
         const rgt = this.rightEdge
 
-        this.root.tree.nodeSet.forEach(node => {
+        this.root.tree.nodeSet.forEach((node: FxORMPluginUACLNS.Node) => {
             const yes = node.leftEdge < lft && node.rightEdge > rgt
             if (!yes)
                 return ;
@@ -237,10 +237,9 @@ function setTree (this: RootNode, tree: Tree) {
 }
 
 class RootNode extends Node implements FxORMPluginUACLNS.RootNode {
-    id: null
-    parent: null
-    tree: Tree
-    isRoot: true
+    declare id: null
+    declare parent: null
+    declare tree: Tree
 
     clear (): number {
         const count = this.descendantCount;
@@ -283,9 +282,9 @@ function unrecordNode (this: Tree, node: Node) {
 }
 
 export class Tree<NTYPE extends Node = Node> implements FxORMPluginUACLNS.Tree {
-    root: RootNode;
+    root!: RootNode;
 
-    nodeSet: Set<NTYPE>;
+    nodeSet!: Set<NTYPE>;
 
 
     get nodeCount () {

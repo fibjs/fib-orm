@@ -1,4 +1,4 @@
-import { IPropTransformer, IProperty, __StringType } from "../Property"
+import type { IPropTransformer, IProperty, __StringType } from "../Property"
 import { filterPropertyDefaultValue } from "../Utils"
 
 // item in list from `PRAGMA table_info(??)`
@@ -36,7 +36,7 @@ type ITransformers = IPropTransformer<ColumnInfoSQLite>;
 export const rawToProperty: ITransformers['rawToProperty'] = function (
     dCol, ctx
 ) {
-    const prop = <PropertySQLite>{};
+    const prop = {} as PropertySQLite;
 
     if (dCol.pk) {
         prop.key = true;

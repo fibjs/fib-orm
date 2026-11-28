@@ -1,5 +1,7 @@
-import _cloneDeep = require('lodash.clonedeep');
-import { FxOrmSettings } from './Typo/settings';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import cloneDeep from './cloneDeep';
+import type { FxOrmSettings } from './Typo/settings';
 
 const default_settings = {
 	model      : {
@@ -41,7 +43,6 @@ const default_settings = {
 	},
 	connection : {
 		reconnect                 : true,
-		pool                      : false,
 		debug                     : false
 	}
 };
@@ -63,7 +64,7 @@ export function Container (settings: object): FxOrmSettings.SettingInstance {
 			if (v instanceof Function) {
 				return v;
 			} else {
-				return _cloneDeep(v);
+				return cloneDeep(v);
 			}
 		},
 		unset: function () {

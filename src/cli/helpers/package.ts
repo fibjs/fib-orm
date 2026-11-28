@@ -1,13 +1,17 @@
-import fs = require('fs');
-import path = require('path');
-import http = require('http');
-import ssl = require('ssl');
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const fs = require('fs');
+const path = require('path');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const http = require('http');
+const ssl = require('ssl');
 
-ssl.loadRootCerts();
+if (typeof ssl.loadRootCerts === 'function') ssl.loadRootCerts();
 
-import semver = require('semver');
+const semver = require('semver');
 
-const PKGJSON_FILE = path.resolve(__dirname, '../../package.json');
+const PKGJSON_FILE = path.resolve(__dirname, '../../../package.json');
 
 export function parsePkgInfo (filepath = PKGJSON_FILE): Record<string, string | boolean | number | object> & {
     name: string

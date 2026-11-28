@@ -1,6 +1,8 @@
-import logUpdate = require('@fibcli/log-update');
-import cliSpinners = require('@fibcli/cli-spinners');
-import { wrapSubcommand } from '@fibcli/make-cli';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const logUpdate = require('log-update');
+const cliSpinners = require('cli-spinners');
+import { wrapSubcommand } from '../wrapSubcommand';
 
 const allSpinnerType = Object.keys(cliSpinners);
 const DFLT_SPINNER_TYPE = 'dots';

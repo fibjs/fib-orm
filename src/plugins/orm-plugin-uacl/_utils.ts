@@ -1,6 +1,8 @@
-import mq = require('mq')
-import coroutine = require('coroutine')
-
+import { createRequire } from 'node:module';
+import type { FxOrmNS } from '../../orm/Typo/ORM';
+const require = createRequire(import.meta.url);
+const mq = require('mq');
+const coroutine = require('coroutine');
 export function arraify<T = any> (item: T | T[]): T[] {
 	return Array.isArray(item) ? item : [item]
 }
@@ -18,8 +20,8 @@ export function normalizeUaci (uaci: string = '') {
 export function findACLNode (
 	aclTree: FxORMPluginUACLNS.ACLTree,
 	uaci: string,
-): FxORMPluginUACLNS.ACLNode {
-    let node: FxORMPluginUACLNS.ACLNode = null
+): FxORMPluginUACLNS.ACLNode | null {
+    let node: FxORMPluginUACLNS.ACLNode | null = null
 
     if (!uaci || typeof uaci !== 'string')
         throw Error('[findACLNode]invalid uaci')
@@ -61,7 +63,7 @@ export function findACLNode (
 export function generateGrantMessage (
     node: FxORMPluginUACLNS.ACLNode,
     {
-        uid = null,
+        uid = null as any,
         role = []
     }: {
         uid: FxOrmNS.Arraible<string>,
@@ -92,7 +94,7 @@ export function generateGrantMessage (
 export function generateRevokeByUACIMessage (
     node: FxORMPluginUACLNS.ACLNode,
     {
-        uid = null,
+        uid = null as any,
         role = []
     }: {
         uid: FxOrmNS.Arraible<string>,
@@ -119,8 +121,8 @@ export function generateRevokeByUACIMessage (
 }
 
 export function getIdsFromTree (tree: FxORMPluginUACLNS.ACLTree) {
-    let uids = <string[]>[]
-    let roles = <string[]>[]
+    let uids = [] as string[]
+    let roles = [] as string[]
     switch (tree.type) {
         case 'user':
             uids = arraify(tree.name)
@@ -143,8 +145,8 @@ export function getIdsFromTree (tree: FxORMPluginUACLNS.ACLTree) {
 export function generateLoadMessage (
     uaci: string,
     {
-        uid = null,
-        role = [],
+        uid = null as any,
+        role = [] as any,
         uacis = [],
     }: {
         uid: FxOrmNS.Arraible<string>,

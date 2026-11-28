@@ -1,4 +1,6 @@
-import Utilities = require("./Utilities");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as Utilities from './Utilities';
 
 import type { FxOrmInstance } from "./Typo/instance";
 import type { FxOrmModel } from "./Typo/model";
@@ -41,18 +43,18 @@ function addLazyLoadAccesstor(
 	}
 
 	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.getSyncAccessor, function <T>(): T {
-		var conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		var conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 		conditions[Model.id + ''] = Instance[Model.id + ''];
 
-		const item: FxOrmInstance.Instance = Model
+		const item: FxOrmInstance.Instance | null = Model
 			.find(conditions, { identityCache: false })
 			.only(Model.id.concat(property))
 			.firstSync();
 
-		return item ? item[property] : null
+		return item ? item[property] : null as T
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.getAccessor, function <T>(cb?: FxOrmCommon.ExecutionCallback<FxOrmCommon.Nilable<T>>) {
+	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.getAccessor, function (this: any, cb?: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]>) {
 		process.nextTick(() => {
 			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance | FxOrmInstance.Instance[]>(Instance[propertyAccessors.getSyncAccessor]);
 			Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
@@ -65,7 +67,7 @@ function addLazyLoadAccesstor(
 		var conditions: {[k: string]: any} = {};
 		conditions[Model.id + ''] = Instance[Model.id + ''];
 
-		const item: FxOrmInstance.Instance = Model
+		const item: FxOrmInstance.Instance | null = Model
 			.find(conditions, { identityCache: false })
 			.only(Model.id.concat(property))
 			.firstSync();
@@ -78,7 +80,7 @@ function addLazyLoadAccesstor(
 		return item.saveSync();
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.removeAccessor, function <T>(cb?: FxOrmCommon.ExecutionCallback<FxOrmCommon.Nilable<T>>) {
+	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.removeAccessor, function (this: any, cb?: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]>) {
 		process.nextTick(() => {
 			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance | FxOrmInstance.Instance[]>(Instance[propertyAccessors.removeSyncAccessor]);
 			Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
@@ -87,11 +89,11 @@ function addLazyLoadAccesstor(
 		return this;
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.setSyncAccessor, function (data: FxOrmInstance.InstanceDataPayload) {
+	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.setSyncAccessor, function (this: any, data: FxOrmInstance.InstanceDataPayload) {
 		var conditions: {[k: string]: any} = {};
 		conditions[Model.id + ''] = Instance[Model.id + ''];
 
-		const item: FxOrmInstance.Instance = Model
+		const item: FxOrmInstance.Instance | null = Model
 			.find(conditions, { identityCache: false })
 			.firstSync();
 
@@ -103,7 +105,7 @@ function addLazyLoadAccesstor(
 		return item.saveSync();
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.setAccessor, function <T>(content: FxOrmInstance.InstanceDataPayload[any], cb?: FxOrmCommon.ExecutionCallback<FxOrmCommon.Nilable<T>>) {
+	Utilities.addHiddenPropertyToInstance(Instance, propertyAccessors.setAccessor, function (this: any, content: FxOrmInstance.InstanceDataPayload[any], cb?: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]>) {
 		process.nextTick(() => {
 			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance | FxOrmInstance.Instance[]>(Instance[propertyAccessors.setSyncAccessor], [content]);
 

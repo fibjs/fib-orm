@@ -1,5 +1,7 @@
-import coroutine = require('coroutine');
-import { IDbDriver } from "../../db-driver/index";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const coroutine = require('coroutine');
+import type { IDbDriver } from "../../db-driver/index";
 import { Sync } from '../../sql-ddl-sync/index';
 
 export function getAllTableNames (driver: IDbDriver.ISQLDriver) {

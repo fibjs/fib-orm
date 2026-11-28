@@ -1,14 +1,15 @@
-import util           = require("util");
-import events         = require("events");
-import uuid			  = require('uuid')
-
-import SqlQuery       = require("../sql-query/Query");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require("util");
+import { EventEmitter } from 'events';
+const uuid = require('uuid');
+import * as SqlQuery from '../sql-query/Query';
 import ormPluginSyncPatch from './Patch/plugin'
 
 import { Model }      from "./Model";
 import ORMError from "./Error";
-import Utilities      = require("./Utilities");
-import Enforces = require("@fibjs/enforce");
+import * as Utilities from './Utilities';
+const Enforces = require("@fibjs/enforce");
 
 import type { FxOrmNS } from "./Typo/ORM";
 import type { FxOrmError } from "./Typo/Error";
@@ -23,7 +24,7 @@ import * as validators from "./Validators";
 
 import * as Settings from "./Settings";
 
-export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
+export class ORM extends EventEmitter implements FxOrmNS.ORM {
 	validators: FxOrmNS.ORM['validators'];
 	enforce: FxOrmNS.ORM['enforce'];
 	settings: FxOrmNS.ORM['settings'];
@@ -52,7 +53,7 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 		this.plugins     = [];
 		this.customTypes = {};
 	
-		events.EventEmitter.call(this);
+		EventEmitter.call(this);
 	
 		var onError = (err: Error) => {
 			if (this.settings.get("connection.reconnect")) {
@@ -74,7 +75,7 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 	
 		driver.on("error", onError);
 	
-		this.use(ormPluginSyncPatch);
+		this.use(ormPluginSyncPatch as any);
 	}
 
 	use (...[
@@ -89,11 +90,11 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 			}
 		}
 	
-		var plugin: FxOrmNS.Plugin = plugin_const(this, opts || {});
+		var plugin: FxOrmNS.Plugin = (plugin_const as any)(this, opts || {});
 	
 		if (typeof plugin.define === "function") {
 			for (let k in this.models) {
-				plugin.define(this.models[k], this);
+				plugin.define!(this.models[k], this as any);
 			}
 		}
 	
@@ -101,16 +102,14 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 	
 		return this;
 	};
-	define (...[
-		name, properties, opts
-	]: Parameters<FxOrmNS.ORM['define']>) {
+	define (name: string, properties: any, opts?: any): any {
 		properties = properties || {};
 		opts       = opts || <FxOrmModel.ModelDefineOptions>{};
 	
 		for (let i = 0; i < this.plugins.length; i++) {
 			// TODO: only pass normalized properties to beforeDefine
 			if (typeof this.plugins[i].beforeDefine === "function") {
-				this.plugins[i].beforeDefine(name, properties, opts);
+				(this.plugins[i].beforeDefine as (...args: any[]) => any)(name, properties, opts);
 			}
 		}
 	
@@ -161,7 +160,7 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 	
 		for (let i = 0; i < this.plugins.length; i++) {
 			if (typeof this.plugins[i].define === "function") {
-				this.plugins[i].define(this.models[name], this);
+				this.plugins[i].define!(this.models[name], this as any);
 			}
 		}
 
@@ -193,14 +192,17 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 		return this;
 	};
 	load () {
-		var files = util.flatten(Array.prototype.slice.apply(arguments));
-		var cb    = function (err?: Error) {};
+		var args  = Array.prototype.slice.apply(arguments);
+		var cb    = function (err?: Error | null) {};
 	
-		if (typeof files[files.length - 1] == "function") {
-			cb = files.pop();
+		if (typeof args[args.length - 1] == "function") {
+			cb = args.pop();
 		}
+
+		// util.flatten drops functions, so the callback must be removed first.
+		var files = util.flatten(args);
 	
-		var loadNext = function () {
+		var loadNext = function (this: any) {
 			if (files.length === 0) {
 				return cb(null);
 			}
@@ -214,7 +216,7 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 					return loadNext();
 				});
 			} catch (ex) {
-				return cb(ex);
+				return cb(ex as Error);
 			}
 		}.bind(this);
 	
@@ -262,13 +264,13 @@ export class ORM extends events.EventEmitter implements FxOrmNS.ORM {
 				var getNext = function () {
 					if (params.length === chains.length) {
 						params.unshift(null);
-						return cb.apply(null, params);
+						return cb.apply(null, params as any);
 					}
 	
 					chains[params.length].run(function (err: Error, instances: any[]) {
 						if (err) {
 							params.unshift(err);
-							return cb.apply(null, params);
+							return cb.apply(null, params as any);
 						}
 	
 						params.push(instances);

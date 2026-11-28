@@ -1,17 +1,19 @@
-import util = require('util')
-
-import Hook = require("../Hook");
-import _cloneDeep = require('lodash.clonedeep');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
+import * as Hook from '../Hook';
+import cloneDeep from '../cloneDeep';
 import ORMError from "../Error";
-import Singleton  = require("../Singleton");
-import Utilities  = require("../Utilities");
-import Helpers  = require("../Helpers");
+import * as Singleton from '../Singleton';
+import * as Utilities from '../Utilities';
+import * as Helpers from '../Helpers';
 
 import { listFindByChainOrRunSync } from '../Model';
 import { defineDefaultExtendsToTableName, defineAssociationAccessorMethodName, ACCESSOR_KEYS, addAssociationInfoToModel } from "./_utils";
 
 import type { FxOrmInstance } from '../Typo/instance';
 import type { FxOrmAssociation } from '../Typo/assoc';
+import type { FxOrmError } from '../Typo/Error';
 import type { FxOrmNS } from '../Typo/ORM';
 import type { FxOrmModel } from '../Typo/model';
 import type { FxOrmProperty } from '../Typo/property';
@@ -44,7 +46,7 @@ export function prepare (
 	Model.extendsTo = function (
 		name: string,
 		properties: Record<string, FxOrmModel.ModelPropertyDefinition>,
-		assoc_options: FxOrmAssociation.AssociationDefinitionOptions_ExtendsTo
+		assoc_options?: FxOrmAssociation.AssociationDefinitionOptions_ExtendsTo
 	) {
 		Utilities.disAllowOpForVModel(Model, 'model.extendsTo');
 
@@ -52,7 +54,7 @@ export function prepare (
 
 		for (let i = 0; i < db.plugins.length; i++) {
 			if (typeof db.plugins[i].beforeExtendsTo === "function") {
-				db.plugins[i].beforeExtendsTo(Model, {
+				(db.plugins[i].beforeExtendsTo as (...args: any[]) => any)(Model, {
 					association_name: name,
 					properties: properties,
 					assoc_options
@@ -61,7 +63,7 @@ export function prepare (
 		}
 
 		const associationSemanticNameCore = assoc_options.name || Utilities.formatNameFor("assoc:extendsTo", name);
-		const association = <FxOrmAssociation.InstanceAssociationItem_ExtendTos>{
+		const association = {
 			name           : name,
 			model		   : null,
 			table          : assoc_options.table || defineDefaultExtendsToTableName(Model.table, name),
@@ -70,7 +72,7 @@ export function prepare (
 			autoFetch      : assoc_options.autoFetch || false,
 			autoFetchLimit : assoc_options.autoFetchLimit || 2,
 			field          : Utilities.wrapFieldObject({
-				field: assoc_options.field,
+				field: assoc_options.field as any,
 				model: Model,
 				altName: Model.table
 			}) || Utilities.formatAssociatedField(
@@ -87,11 +89,11 @@ export function prepare (
 			modelFindByAccessor: assoc_options.modelFindByAccessor || defineAssociationAccessorMethodName(ACCESSOR_KEYS.modelFindBy, associationSemanticNameCore),
 
 			hooks: {...assoc_options.hooks},
-		};
+		} as unknown as FxOrmAssociation.InstanceAssociationItem_ExtendTos;
 		Utilities.fillSyncVersionAccessorForAssociation(association);
 		Utilities.addHookPatchHelperForAssociation(association);
 		
-		const newProperties = _cloneDeep(properties) as Record<string, FxOrmModel.ModelPropertyDefinition>;
+		const newProperties = cloneDeep(properties) as Record<string, FxOrmModel.ModelPropertyDefinition>;
 		const assoc_field = association.field as Record<string, FxOrmProperty.NormalizedProperty>
 
 		for (let k in assoc_field) {
@@ -116,7 +118,7 @@ export function prepare (
 		association.model.hasOne(association.reverse || Model.table, Model, {
 			__for_extension: true,
 			field: assoc_field,
-			reverse: null,
+			reverse: null as any,
 			reversed: false,
 			hooks: assoc_options.reverseHooks
 		});
@@ -125,8 +127,8 @@ export function prepare (
 
 		const findByAccessorChainOrRunSync = function (is_sync: boolean = false) {
 			return function () {
-				var cb: FxOrmModel.ModelMethodCallback__Find = null,
-					conditions: FxOrmQuery.QueryConditions__Find = null,
+				var cb: FxOrmModel.ModelMethodCallback__Find | null = null,
+					conditions: FxOrmQuery.QueryConditions__Find | null = null,
 					options: FxOrmAssociation.ModelAssociationMethod__FindOptions = {};
 
 				const args = Array.prototype.slice.apply(arguments)
@@ -154,17 +156,17 @@ export function prepare (
 					[
 						{
 							association_name: association.name,
-							conditions: conditions
+							conditions: conditions!
 						},
 					],
 					options,
-					{ callback: cb, is_sync }
+					{ callback: cb || undefined, is_sync }
 				);
 			}
 		};
 		
-		Model[association.modelFindByAccessor] = findByAccessorChainOrRunSync();
-		Model[association.modelFindBySyncAccessor] = findByAccessorChainOrRunSync(true);
+		Model[association.modelFindByAccessor!] = findByAccessorChainOrRunSync();
+		Model[association.modelFindBySyncAccessor!] = findByAccessorChainOrRunSync(true);
 
 		addAssociationInfoToModel(Model, name, {
 			type: 'extendsTo',
@@ -222,12 +224,12 @@ function extendInstance(
 		try {
 			return !!association.model.getSync(Utilities.values(Instance, Model.id));
 		} catch (error) {
-			if (!Model.settings.get('extendsTo.throwWhenNotFound') && error.literalCode === 'NOT_FOUND') return false
+			if (!Model.settings.get('extendsTo.throwWhenNotFound') && (error as FxOrmError.ExtendedError).literalCode === 'NOT_FOUND') return false
 			throw error
 		}
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, association.hasAccessor, function (cb: FxOrmCommon.GenericCallback<boolean>) {
+	Utilities.addHiddenPropertyToInstance(Instance, association.hasAccessor, function (this: any, cb: FxOrmCommon.GenericCallback<boolean>) {
 		process.nextTick(() => {
 			const syncResponse = Utilities.catchBlocking<boolean>(Instance[association.hasSyncAccessor]);
 			syncResponse.result = !!syncResponse.result;
@@ -244,12 +246,12 @@ function extendInstance(
 		try {
 			return association.model.getSync(Utilities.values(Instance, Model.id), opts);
 		} catch (error) {
-			if (!Model.settings.get('extendsTo.throwWhenNotFound') && error.literalCode === 'NOT_FOUND') return null
+			if (!Model.settings.get('extendsTo.throwWhenNotFound') && (error as FxOrmError.ExtendedError).literalCode === 'NOT_FOUND') return null
 			throw error
 		}
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, association.getAccessor, function () {
+	Utilities.addHiddenPropertyToInstance(Instance, association.getAccessor, function (this: any) {
 		let opts: FxOrmModel.ModelOptions__Get = {};
 		let cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance>
 
@@ -276,11 +278,11 @@ function extendInstance(
 	Utilities.addHiddenPropertyToInstance(Instance, association.setSyncAccessor, function (
 		Extension: FxOrmInstance.Instance | FxOrmInstance.InstanceDataPayload
 	) {
-		const $ref = <Record<string, any>>{
+		const $ref = {
 			instance: Instance,
 			association: Extension,
 			useChannel: Utilities.reusableChannelGenerator()
-		};
+		} as Record<string, any>;
 		Hook.wait(
 			Instance,
 			association.hooks[`beforeSet`],
@@ -318,7 +320,7 @@ function extendInstance(
 		return $ref.association;
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, association.setAccessor, function (
+	Utilities.addHiddenPropertyToInstance(Instance, association.setAccessor, function (this: any,
 		Extension: FxOrmInstance.Instance | FxOrmInstance.InstanceDataPayload,
 		cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance>
 	) {
@@ -341,11 +343,11 @@ function extendInstance(
 			conditions[fields[i]] = Instance[Model.id[i]];
 		}
 
-		const $ref = <Record<string, any>>{
+		const $ref = {
 			instance: Instance,
 			removeConditions: conditions,
 			useChannel: Utilities.reusableChannelGenerator()
-		};
+		} as Record<string, any>;
 		Hook.wait(
 			Instance,
 			association.hooks[`beforeRemove`],
@@ -367,9 +369,9 @@ function extendInstance(
 		return ;
 	});
 
-	Utilities.addHiddenPropertyToInstance(Instance, association.delAccessor, function (cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance, FxOrmInstance.Instance>) {
+	Utilities.addHiddenPropertyToInstance(Instance, association.delAccessor, function (this: any, cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance, FxOrmInstance.Instance>) {
 		process.nextTick(() => {
-			const syncResponse = Utilities.catchBlocking<void>(Instance[association.delSyncAccessor]);
+			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance>(Instance[association.delSyncAccessor]);
 			Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
 		});
 

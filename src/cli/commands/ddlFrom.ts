@@ -1,7 +1,9 @@
-import fs = require('fs');
-import path = require('path');
-import coroutine = require('coroutine');
-import { wrapSubcommand } from '@fibcli/make-cli';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const fs = require('fs');
+const path = require('path');
+const coroutine = require('coroutine');
+import { wrapSubcommand } from '../wrapSubcommand';
 
 import { Driver } from '../../db-driver/index';
 import { Sync } from '../../sql-ddl-sync/index';
@@ -26,7 +28,6 @@ export default wrapSubcommand({
     ],
 
     options: {
-        '-P, --pool [pool]': 'whether use connection pool or not',
         '-O, --out [outPath]': 'path to output json file',
     },
 
@@ -40,7 +41,7 @@ export default wrapSubcommand({
         if (options.out) {
             if ((options.out as any) === true) {
                 outJson = `./${driver.type}-${
-                    driver.config.database.replace(/[\.|\/]/g, '_')
+                    driver.config.database!.replace(/[\.|\/]/g, '_')
                 }.json`;
             } else if (typeof options.out === 'string') {
                 outJson = options.out;
@@ -72,7 +73,7 @@ export default wrapSubcommand({
             }
         }
 
-        const tableDDLs = getTableDDLs(sync, { tableNames });
+        const tableDDLs = getTableDDLs(sync as any, { tableNames });
 
         if (outJson) {
             console.notice(`[ddlFrom] try to write to ${outJson}...`);

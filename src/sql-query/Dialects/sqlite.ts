@@ -1,8 +1,11 @@
-import util    = require("util");
-import helpers = require("../Helpers");
-import { FxSqlQueryDialect } from "../Typo/Dialect";
-import { FxSqlQuery } from "../Typo/Query";
-import { FxSqlQuerySql } from "../Typo/Sql";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import mysql from './mysql';
+const util = require("util");
+import * as helpers from '../Helpers';
+import type { FxSqlQueryDialect } from "../Typo/Dialect";
+import type { FxSqlQuery } from "../Typo/Query";
+import type { FxSqlQuerySql } from "../Typo/Sql";
 
 const DataTypes = {
 	isSQLITE: true,
@@ -20,18 +23,18 @@ function escape (
 	return helpers.escapeQuery(Dialect, query, args);
 }
 
-const escapeId = require("./mysql").escapeId;
+const escapeId = mysql.escapeId;
 
-function escapeVal (val: any, timeZone?: FxSqlQuery.FxSqlQueryTimezone) {
+function escapeVal (this: any, val: any, timeZone?: FxSqlQuery.FxSqlQueryTimezone): any {
 	if (val === undefined || val === null || typeof val === "symbol") {
 		return 'NULL';
 	}
 
 	if (Array.isArray(val)) {
 		if (val.length === 1 && Array.isArray(val[0])) {
-			return "(" + val[0].map(escapeVal.bind(this)) + ")";
+			return "(" + val[0].map((v: any) => escapeVal.call(this, v)) + ")";
 		}
-		return "(" + val.map(escapeVal.bind(this)).join(", ") + ")";
+		return "(" + val.map((v: any) => escapeVal.call(this, v)).join(", ") + ")";
 	}
 
 	if (util.isDate(val)) {
@@ -64,14 +67,14 @@ function escapeVal (val: any, timeZone?: FxSqlQuery.FxSqlQueryTimezone) {
 	return "'" + val.replace(/\'/g, "''") + "'";
 };
 
-const Dialect: FxSqlQueryDialect.Dialect = {
+const Dialect: FxSqlQueryDialect.Dialect = ({
 	type: 'sqlite' as const,
 	DataTypes,
 	escape,
 	escapeId,
 	escapeVal,
 	limitAsTop: false,
-	knex: null
-}
+	knex: null as any
+} as any);
 
-export = Dialect
+export default Dialect

@@ -1,8 +1,9 @@
 #!/usr/bin/env fibjs
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 
-const pkg = require('../package.json')
-import getCli = require('@fxjs/cli')
-
+const pkg = require('../../package.json')
+const getCli = require('cac');
 import cmdUpgrade from './commands/upgrade';
 import cmdSpinner from './commands/spinner';
 import cmdDDLFrom from './commands/ddlFrom';

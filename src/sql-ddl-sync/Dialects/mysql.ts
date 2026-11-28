@@ -1,10 +1,12 @@
-import FxORMCore = require("../../orm-core/index");
-import { IProperty, ExtractColumnInfo, transformer } from "../../orm-property/index";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as FxORMCore from '../../orm-core/index';
+import {type IProperty, type ExtractColumnInfo, transformer} from "../../orm-property/index";
 
-import SQL = require("../SQL");
-import { FxOrmSqlDDLSync__DbIndex } from "../Typo/DbIndex";
-import { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
-import { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
+import * as SQL from '../SQL';
+import type { FxOrmSqlDDLSync__DbIndex } from "../Typo/DbIndex";
+import type { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
+import type { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
 import { getSqlQueryDialect, arraify } from '../Utils';
 
 const Transformer = transformer('mysql')
@@ -118,7 +120,7 @@ export const getCollectionColumnsSync: IDialect['getCollectionColumnsSync'] = fu
 		getSqlQueryDialect('mysql').escape(
 			"SHOW FULL COLUMNS FROM ??", [name]
 		)
-	).map(row => Transformer.filterRawColumns(row as any)) as any
+	).map(row => Transformer.filterRawColumns!(row as any)) as any
 }
 
 export const getCollectionColumns: IDialect['getCollectionColumns'] = function (
@@ -135,7 +137,7 @@ export const getCollectionPropertiesSync: IDialect['getCollectionPropertiesSync'
 ) {
 	const cols = getCollectionColumnsSync<ExtractColumnInfo<typeof Transformer>>(dbdriver, name)
 
-	const props = <{ [col: string]: IProperty }>{};
+	const props = {} as { [col: string]: IProperty };
 
 	for (let i = 0; i < cols.length; i++) {
 		const colInfo = cols[i];
@@ -164,7 +166,7 @@ export const createCollectionSync: IDialect['createCollectionSync'] = function (
 			name: name,
 			columns: columns,
 			keys: keys,
-			comment: opts.comment
+			comment: opts?.comment
 		}, 'mysql')
 	)
 };
@@ -384,7 +386,7 @@ export const toRawType: IDialect['toRawType'] = function (
 function convertIndexRows(
 	rows: FxOrmSqlDDLSync__Driver.DbIndexInfo_MySQL[]
 ): Record<string, FxOrmSqlDDLSync__DbIndex.DbIndexInfo> {
-	const indexes = <Record<string, FxOrmSqlDDLSync__DbIndex.DbIndexInfo>>{};
+	const indexes = {} as Record<string, FxOrmSqlDDLSync__DbIndex.DbIndexInfo>;
 
 	for (let i = 0; i < rows.length; i++) {
 		const index_name = getObjectPropertyCaseInsensitive(rows[i], "index_name");
@@ -408,5 +410,5 @@ function convertIndexRows(
 }
 
 function getObjectPropertyCaseInsensitive(obj: any, key: string) {
-	return obj[Object.keys(obj).find((k) => k.toLowerCase() === key.toLowerCase())];
+	return obj[Object.keys(obj).find((k) => k.toLowerCase() === key.toLowerCase())!];
 }

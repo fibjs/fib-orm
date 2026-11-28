@@ -1,4 +1,10 @@
-export import mysql = require('./mysql')
-export import sqlite = require('./sqlite')
-export import postgresql = require('./postgresql');
-export import dm = require('./dm')
+import * as mysql from './mysql';
+export { mysql };
+import * as sqlite from './sqlite';
+export { sqlite };
+import * as postgresql from './postgresql';
+export { postgresql };
+import * as dm from './dm';
+export { dm };
+import * as mssql from './mssql';
+export { mssql };

@@ -1,34 +1,36 @@
-import url = require('url');
-import assert = require('assert');
-import coroutine = require('coroutine')
-
-import Utils = require('../utils')
-import { FxDbDriverNS } from '../Typo';
-import { FxOrmCoreCallbackNS } from '../../orm-core/index';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const url = require('url');
+const assert = require('assert');
+const coroutine = require('coroutine');
+import * as Utils from '../utils';
+import type { FxDbDriverNS } from '../Typo';
+import type { FxOrmCoreCallbackNS } from '../../orm-core/index';
 
 function getDriver (name: 'mysql'): typeof import('./driver-mysql').default
-function getDriver (name: 'psql' | 'postgresql' | 'pg'): typeof import('./driver-postgresql').default
+function getDriver (name: 'psql' | 'postgresql' | 'pg' | 'kingbase'): typeof import('./driver-postgresql').default
 function getDriver (name: 'sqlite'): typeof import('./driver-sqlite').default
 function getDriver (name: 'redis'): typeof import('./driver-redis').default
 function getDriver (name: 'dm'): typeof import('./driver-dm').default
-// function getDriver (name: 'mongodb'): typeof import('./driver-mongodb').default
+function getDriver (name: 'mssql'): typeof import('./driver-mssql').default
 function getDriver (name: FxDbDriverNS.DriverType | string) {
     switch (name) {
         case 'dm':
             return require('./driver-dm').default
+        case 'mssql':
+            return require('./driver-mssql').default
         case 'mysql':
             return require('./driver-mysql').default
         case 'postgresql':
         case 'postgres':
         case 'pg':
         case 'psql':
+        case 'kingbase':
             return require('./driver-postgresql').default
         case 'sqlite':
             return require('./driver-sqlite').default
         case 'redis':
             return require('./driver-redis').default
-        // case 'mongodb':
-        //     return require('./driver-mongodb').default
         default:
             if (name) {
                 const type = Utils.filterDriverType(url.parse(name).protocol)
@@ -41,15 +43,14 @@ function getDriver (name: FxDbDriverNS.DriverType | string) {
     }
 }
 
-export namespace Driver {
-    export type IConnTypeEnum = Class_DbConnection | Class_MongoDB | Class_Redis;
+export declare namespace Driver {
+    export type IConnTypeEnum = Class_DbConnection | Class_Redis;
     type IClass_PostgreSQL = Class_DbConnection;
     type IClass_MSSQL = Class_DbConnection;
     export type ISQLConn = IClass_PostgreSQL | IClass_MSSQL | Class_SQLite | Class_MySQL;
 
     export type ITypedDriver<T extends IConnTypeEnum = IConnTypeEnum> =
         T extends ISQLConn ? SQLDriver<T>
-        : T extends Class_MongoDB ? import('./driver-mongodb').default
         : T extends Class_Redis ? import('./driver-redis').default
         : Driver<T>
 
@@ -85,24 +86,26 @@ export class Driver<CONN_TYPE extends Driver.IConnTypeEnum = Driver.IConnTypeEnu
         })
     }
 	
-	readonly uid: string;
+	readonly uid!: string;
     get uri () {       
         const isSQLite = this.config.protocol === 'sqlite:';
         return Driver.formatUrl({
             ...this.config,
-            ...this.type === 'psql' && { protocol: 'psql:' },
+            ...this.type === 'psql' && {
+                protocol: this.config.protocol === 'kingbase:' ? 'kingbase:' : 'psql:'
+            },
             slashes: isSQLite ? false : this.config.slashes,
             query: isSQLite ? {} : this.config.query
         });
     }
-	readonly config: FxDbDriverNS.DBConnectionConfig;
+	readonly config!: FxDbDriverNS.DBConnectionConfig;
 	readonly extend_config: Record<string, any> & FxDbDriverNS.DriverBuiltInExtConfig = {
 		debug: false
 	};
 
 	type: FxDbDriverNS.DriverType;
 
-    connection: CONN_TYPE;
+    connection!: CONN_TYPE;
 
 	get isSql () {
 		const p = this.config.protocol || ''
@@ -111,24 +114,15 @@ export class Driver<CONN_TYPE extends Driver.IConnTypeEnum = Driver.IConnTypeEnu
 			(p === 'mysql:')
 			|| (p === 'mssql:')
 			|| (p === 'psql:')
+            || (p === 'kingbase:')
             || (p === 'dm:')
 			|| (p.startsWith('sqlite:'))
-		)
-	}
-	get isNoSql () {
-		const p = this.config.protocol || ''
-
-		return (
-			(p === 'mongodb:')
 		)
 	}
 	get isCommand () {
 		const p = this.config.protocol || ''
 
-		return (
-			(p === 'mongodb:')
-            || (p === 'redis:')
-		)
+		return p === 'redis:'
 	}
 
 	constructor (
@@ -145,6 +139,7 @@ export class Driver<CONN_TYPE extends Driver.IConnTypeEnum = Driver.IConnTypeEnu
             case 'mysql:':
             case 'mssql:':
             case 'postgresql:':
+            case 'kingbase:':
         	        case 'dm:':
 		        assert.ok(!!this.config.host || !!this.config.hostname, '[driver.config] host or hostname required')
                 break;
@@ -152,10 +147,10 @@ export class Driver<CONN_TYPE extends Driver.IConnTypeEnum = Driver.IConnTypeEnu
 
 		this.type = Utils.filterDriverType(this.config.protocol);
 
-		const extend_config = <Driver['extend_config']>{}
+		const extend_config = {} as Driver['extend_config']
 		Object.defineProperty(this, 'extend_config', { get () { return extend_config } })
 
-		extend_config.debug = Utils.castQueryStringToBoolean(options.query.debug)
+		extend_config.debug = Utils.castQueryStringToBoolean(options.query?.debug)
 
 		Object.defineProperty(this, 'uid', { value: Utils.driverUUid(), writable: false, configurable: false })
 	}
@@ -200,7 +195,7 @@ export class Driver<CONN_TYPE extends Driver.IConnTypeEnum = Driver.IConnTypeEnu
     /**
      * @description get connection instance but don't change internal status
      */
-    getConnection (): CONN_TYPE { return null as any }
+    getConnection (): CONN_TYPE { throw new Error('[driver] getConnection is not implemented') }
 
     useTrans (callback: (conn_for_trans: CONN_TYPE) => any) {
         const conn = this.getConnection() as any;
@@ -229,9 +224,9 @@ export class SQLDriver<CONN_TYPE extends Driver.IConnTypeEnum> extends Driver<CO
         super(opts)
 		const options = Utils.parseConnectionString(opts)
 
-		this.extend_config.debug_sql = Utils.castQueryStringToBoolean(options.query.debug_sql)
+		this.extend_config.debug_sql = Utils.castQueryStringToBoolean(options.query?.debug_sql)
     }
-    currentDb: FxDbDriverNS.SQLDriver['currentDb'] = null;
+    currentDb: FxDbDriverNS.SQLDriver['currentDb'] = null as any;
 
 	/**
 	 * @override
@@ -261,5 +256,5 @@ export class SQLDriver<CONN_TYPE extends Driver.IConnTypeEnum> extends Driver<CO
 	/**
 	 * @override
 	 */
-	execute<T> (sql: string): T { return }
+	execute<T> (sql: string): T { return undefined as unknown as T }
 }

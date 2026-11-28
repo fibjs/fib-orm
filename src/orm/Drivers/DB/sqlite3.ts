@@ -1,6 +1,8 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import { Driver as FxDbDriver } from '../../../db-driver/index';
 
-import getEventEmitter = require('./base');
+import getEventEmitter from './base';
 
 import * as Utilities from '../../Utilities';
 
@@ -14,9 +16,9 @@ const Driver = FxDbDriver.getDriver('sqlite');
 
 export class Database extends Driver implements FxOrmDb.DatabaseBase_SQLite {
     eventor: Class_EventEmitter = getEventEmitter();
-    conn: Class_SQLite;
+    conn!: Class_SQLite;
     get use_memory () {
-        return isMemoryMode(this.config.href)
+        return isMemoryMode(this.config.href!)
     }
 
     constructor (opts: any) {

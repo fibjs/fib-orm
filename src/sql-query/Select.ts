@@ -1,28 +1,38 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import { get_table_alias } from "./Helpers";
-import Helpers = require('./Helpers');
-import Where   = require("./Where");
+import * as Helpers from './Helpers';
+import * as Where from './Where';
 
-import { FxSqlAggregation } from './Typo/Aggregation';
-import { FxSqlQueryDialect } from './Typo/Dialect';
-import { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
-import { FxSqlQuerySql } from './Typo/Sql';
-import { FxSqlQuery } from "./Typo/Query";
-import { FxSqlQueryHelpler } from './Typo/Helper';
-import { FxSqlQuerySubQuery } from "./Typo/SubQuery"
+import type { FxSqlAggregation } from './Typo/Aggregation';
+import type { FxSqlQueryDialect } from './Typo/Dialect';
+import type { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
+import type { FxSqlQuerySql } from './Typo/Sql';
+import type { FxSqlQuery } from "./Typo/Query";
+import type { FxSqlQueryHelpler } from './Typo/Helper';
+import type { FxSqlQuerySubQuery } from "./Typo/SubQuery"
+
+type SelectSqlDescriptor = FxSqlQuerySql.SqlQueryChainDescriptor & {
+        from: NonNullable<FxSqlQuerySql.SqlQueryChainDescriptor['from']>
+        where: NonNullable<FxSqlQuerySql.SqlQueryChainDescriptor['where']>
+        order: NonNullable<FxSqlQuerySql.SqlQueryChainDescriptor['order']>
+        group_by: NonNullable<FxSqlQuerySql.SqlQueryChainDescriptor['group_by']> | null
+}
 
 export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryChainBuilder.ChainBuilder__Select {
-	Dialect: FxSqlQueryDialect.Dialect
+    private opts: FxSqlQuery.QueryOptions;
 
-	private sql: FxSqlQuerySql.SqlQueryChainDescriptor = {
+
+	private sql: SelectSqlDescriptor = {
 		from         : [],
 		where        : [],
 		order        : [],
-		group_by     : null,
+		group_by     : null as any,
 		found_rows   : false,
 		where_exists : false
 	}
 
-	private _aggregation_functions: {[key: string]: Function} = {}
+	private _aggregation_functions: {[key: string]: (...args: any[]) => any} = {}
 	private fun_stack: FxSqlAggregation.SupportedAggregationFunction[] = []
 
 	private get_aggregate_fun (fun: string) {
@@ -62,8 +72,9 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		return func
 	};
 
-	constructor(Dialect: FxSqlQueryDialect.Dialect, private opts: FxSqlQuery.QueryOptions) {
-		super(Dialect);
+	constructor(Dialect: FxSqlQueryDialect.Dialect, opts: FxSqlQuery.QueryOptions) {
+        super(Dialect);
+		this.opts = opts;
 	}
 
 	select (fields?: any) {
@@ -101,7 +112,7 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 					column_name: from_select_arr[idx2] as string
 				};
 			}
-			from_select_arr[idx2].as = _as || null;
+			from_select_arr[idx2].as = _as;
 		}
 
 		return this;
@@ -114,8 +125,8 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		const select = this.sql.from[this.sql.from.length - 1].select as FxSqlQuerySql.SqlSelectFieldItemDescriptor[]
 		select.push({
 			func_name: fun.toUpperCase(),
-			column_name: (column && column != "*" ? column : null),
-			as: (_as || null),
+			column_name: (column && column != "*" ? column : undefined) as any,
+			as: _as,
 			func_stack: this.fun_stack
 		});
 		this.fun_stack = [];
@@ -130,6 +141,9 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 	 * @param to_id to-table id(s), align with from_id
 	 * @param from_opts join descriptor
 	 */
+        from (table: FxSqlQuerySql.SqlTableInputType): this;
+        from (table: FxSqlQuerySql.SqlTableInputType, from_id: any, to_id: any): this;
+        from (table: FxSqlQuerySql.SqlTableInputType, from_id: any, to_table: string, to_id: any, from_opts?: any): this;
 	from (
 		table: FxSqlQuerySql.SqlTableInputType,
 		from_id?: FxSqlQueryHelpler.Arraiable<string>,
@@ -165,17 +179,17 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		}
 
 		if (args.length == 3) {
-			alias = Helpers.pickAliasFromFromDescriptor(this.sql.from[this.sql.from.length - 1]);
+			alias = Helpers.pickAliasFromFromDescriptor(this.sql.from[this.sql.from.length - 1])!;
 			to_id = to_table;
 		} else if (args.length === 4) { // expect args.length === 4
-			const [to_table_name, to_table_alias] = Helpers.parseTableInputStr(to_table)
+			const [to_table_name, to_table_alias] = Helpers.parseTableInputStr(to_table!)
 			alias = to_table_alias || get_table_alias(this.sql, to_table_name);
 		} else {
 			throw new Error('[SQL-QUERY] invalid arguments for .from()');
 		}
 
 		from.joins = [];
-		if (!from_id.length || !to_id.length)
+		if (!from_id!.length || !to_id!.length)
 			throw new Error('[SQL-QUERY] both from_id & to_id cannot be empty!');
 
 		/**
@@ -220,7 +234,7 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 			FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'] | FxSqlQuerySubQuery.WhereExistsTuple_Flatten[0]
 		)[]
 	): this {
-		var whereItem: FxSqlQuerySubQuery.SubQueryBuildDescriptor = null;
+		var whereItem: FxSqlQuerySubQuery.SubQueryBuildDescriptor | null = null;
 		const pushNonEmptyWhereItem = () => {
 			if (whereItem !== null) {
 				this.sql.where.push(whereItem);
@@ -255,7 +269,7 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 			} else { // expect it's `FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres']`
 				pushNonEmptyWhereItem()
 				whereItem = {
-					table: null,
+					table: null as any,
 					wheres: { ...whereConditions[i] as FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'] }
 				};
 			}
@@ -268,11 +282,11 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		return this;
 	}
 
-	whereExists (table: string, table_link: string, link: FxSqlQuerySql.WhereExistsLinkTuple, cond: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres']) {
+	whereExists (table: string, table_link: string | FxSqlQuerySql.SqlFromTableInput, link: FxSqlQuerySql.WhereExistsLinkTuple, cond: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres']) {
 		this.sql.where.push({
-			table: (this.sql.from.length ? Helpers.pickAliasFromFromDescriptor(this.sql.from[this.sql.from.length - 1]) : null),
+			table: (this.sql.from.length ? Helpers.pickAliasFromFromDescriptor(this.sql.from[this.sql.from.length - 1]) : null) as any,
 			wheres: cond,
-			exists: { table: table, table_linked: get_table_alias(this.sql, table_link), link_info: link }
+			exists: { table: table, table_linked: get_table_alias(this.sql, table_link as any), link_info: link }
 		});
 		this.sql.where_exists = true;
 		return this;
@@ -307,9 +321,9 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		} else {
 			let column_name = Array.isArray(column) ? column[1] : column
 
-			let d = null as FxSqlQuerySql.SqlOrderDescriptor['d'];
+			let d!: FxSqlQuerySql.SqlOrderDescriptor['d'];
 
-			const { direction, col_name } = Helpers.cutOffOrderDirectionFromColumnFirstStr(column_name)
+			const { direction, col_name } = Helpers.cutOffOrderDirectionFromColumnFirstStr(column_name!)
 			d = direction;
 			column_name = col_name;
 
@@ -333,7 +347,7 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		const sql_from = this.sql.from;
 
 		if (this.fun_stack.length) {
-			this.fun(this.fun_stack.pop());
+			this.fun(this.fun_stack.pop()!);
 		}
 
 		const tableAliasMap = {} as {[k: string]: string};
@@ -353,16 +367,16 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 		for (let i = 0; i < from_len; i++) {
 			if (!sql_from[i].select) continue;
 
-			for (let j = 0; j < sql_from[i].select.length; j++) {
-				const sql_from_item = sql_from[i];
-				const sql_select_item = sql_from_item.select[j]
+			for (let j = 0; j < sql_from[i]!.select!.length; j++) {
+				const sql_from_item = sql_from[i]!;
+				const sql_select_item = sql_from_item.select![j]
 				const selectFromPrefix = single_query ? '' : `${sql_from_item.alias}.`;
 
 				if (typeof sql_select_item == "string" ) {
 					sqlBuilder.select(`${selectFromPrefix}${sql_select_item}`)
 					continue;
 				} else if (typeof sql_select_item == "object") {
-					const { should_continue } = buildObjectTypeSelectItem.apply(this, [
+					const { should_continue } = buildObjectTypeSelectItem.apply(this as any, [
 						sqlBuilder,
 						sql_select_item,
 						single_query,
@@ -398,7 +412,7 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 			} else {
 				const fromAliasDict: Record<string, FxSqlQuerySql.QueryFromDescriptor['table']> = {};
 				for (let i = 0; i < sql_from.length; i++) {
-					const sql_from_item = sql_from[i];
+					const sql_from_item = sql_from[i]!;
 					
 					const fallbackAlias = typeof sql_from_item.table == "string" ? sql_from_item.table : `t${i + 1}`;
 					const alias = Helpers.pickAliasFromFromDescriptor(sql_from_item) || fallbackAlias;
@@ -472,17 +486,23 @@ export class SelectQuery extends Helpers.ChainBuilderBase implements FxSqlQueryC
 			}
 		}
 
-		// limit for all Dialects but MSSQL
-		if (!this.Dialect.limitAsTop) {
-			if (this.sql.hasOwnProperty("limit")) {
-				if (this.sql.hasOwnProperty("offset")) {
-					sqlBuilder.offset( Helpers.ensureNumber(this.sql.offset) )
-				}
+		// limit / offset: knex knows the correct syntax for each dialect,
+		// including TOP / OFFSET ... FETCH for MSSQL.
+		if (this.Dialect.type === 'mssql' && this.sql.hasOwnProperty("offset") && Helpers.ensureNumber(this.sql.offset) > 0 && this.sql.order.length === 0) {
+			// SQL Server requires ORDER BY when OFFSET is used.  A constant
+			// ORDER BY keeps the result deterministic enough for pagination
+			// callers that did not specify one.
+			sqlBuilder.orderByRaw('(SELECT NULL)');
+		}
 
-				sqlBuilder.limit( Helpers.ensureNumber(this.sql.limit) )
-			} else if (this.sql.hasOwnProperty("offset")) {
+		if (this.sql.hasOwnProperty("limit")) {
+			if (this.sql.hasOwnProperty("offset")) {
 				sqlBuilder.offset( Helpers.ensureNumber(this.sql.offset) )
 			}
+
+			sqlBuilder.limit( Helpers.ensureNumber(this.sql.limit) )
+		} else if (this.sql.hasOwnProperty("offset")) {
+			sqlBuilder.offset( Helpers.ensureNumber(this.sql.offset) )
 		}
 
 		const sql = sqlBuilder.toQuery();
@@ -609,6 +629,25 @@ function buildObjectTypeSelectItem (
 		if (sql_select_obj.column_name) {
 			column_descriptors = Array.isArray(sql_select_obj.column_name) ? sql_select_obj.column_name : [ sql_select_obj.column_name as string ];
 		}
+
+		// SQL Server spells this as `SELECT DISTINCT ...`; `DISTINCT(col)` is a
+		// syntax error.
+		if (sql_select_obj.func_name.toUpperCase() === 'DISTINCT' && this.Dialect.type === 'mssql') {
+			const distinct_columns = (column_descriptors || []).map((col_desc) => {
+				if (typeof col_desc !== 'string') return col_desc;
+
+				return single_query ? col_desc : `${alias}.${col_desc}`;
+			});
+
+			if (distinct_columns.length) {
+				knexSqlBuilder.distinct(distinct_columns as any);
+			} else {
+				knexSqlBuilder.distinct();
+			}
+
+			return return_wrapper;
+		}
+
 		if (Array.isArray(column_descriptors) && column_descriptors.length) {
 			func_col_raw += column_descriptors.map((col_desc) => {
 				if (!col_desc) {
@@ -635,9 +674,9 @@ function buildObjectTypeSelectItem (
 				}
 
 				if (single_query) {
-					return this.Dialect.escapeId(col_desc);
+					return this.Dialect.escapeId(col_desc!);
 				} else {
-					return this.Dialect.escapeId(alias, col_desc);
+					return this.Dialect.escapeId(alias!, col_desc!);
 				}
 			}).join(", ");
 		}
@@ -645,10 +684,14 @@ function buildObjectTypeSelectItem (
 		if (!func_col_raw)
 			func_col_raw = '*'
 
+		const func_name = this.Dialect.type === 'mssql' && sql_select_obj.func_name.toUpperCase() === 'CEIL'
+			? 'CEILING'
+			: sql_select_obj.func_name;
+
 		if (!func_col_raw) {
-			func_col_raw += `${sql_select_obj.func_name}(*)`;
+			func_col_raw += `${func_name}(*)`;
 		} else {
-			func_col_raw = `${sql_select_obj.func_name}(${func_col_raw})`;
+			func_col_raw = `${func_name}(${func_col_raw})`;
 		}
 
 		if (sql_select_obj.func_stack && sql_select_obj.func_stack.length > 0) {

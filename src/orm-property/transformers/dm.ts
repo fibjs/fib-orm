@@ -1,4 +1,4 @@
-import { IPropTransformer, IProperty, PropertyType, __StringType } from "../Property"
+import type { IPropTransformer, IProperty, PropertyType, __StringType } from "../Property"
 import { COLUMN_NUMER_TYPE_IDX, filterPropertyDefaultValue } from "../Utils"
 
 export type ColumnType_DM = PropertyType
@@ -47,31 +47,35 @@ const columnSizes = {
     }
 };
 
-function normalizeColInfo(colInfo: ColumnInfoDM) {
-    const normalized = { ...colInfo } as ColumnInfoDM;
-    normalized.COLUMN_NAME = (normalized.COLUMN_NAME ?? normalized.column_name) as any;
-    normalized.DATA_TYPE = (normalized.DATA_TYPE ?? normalized.data_type) as any;
-    normalized.DATA_LENGTH = (normalized.DATA_LENGTH ?? normalized.data_length) as any;
-    normalized.DATA_PRECISION = (normalized.DATA_PRECISION ?? normalized.data_precision) as any;
-    normalized.DATA_SCALE = (normalized.DATA_SCALE ?? normalized.data_scale) as any;
-    normalized.NULLABLE = (normalized.NULLABLE ?? normalized.nullable) as any;
-    normalized.DATA_DEFAULT = (normalized.DATA_DEFAULT ?? normalized.data_default) as any;
-    normalized.CHAR_LENGTH = (normalized.CHAR_LENGTH ?? normalized.char_length) as any;
-    normalized.IDENTITY_COLUMN = (normalized.IDENTITY_COLUMN ?? normalized.identity_column ?? normalized.IS_IDENTITY ?? normalized.is_identity) as any;
-    normalized.COMMENT = (normalized.COMMENT ?? normalized.comment ?? (normalized as any).COMMENTS ?? (normalized as any).comments) as any;
+function normalizeColInfo(colInfo: ColumnInfoDM): ColumnInfoDM {
+    const toStringOrEmpty = (value: unknown) => value ? value.toString() : '';
+    const raw = colInfo as ColumnInfoDM & Record<string, unknown>;
 
-    normalized.COLUMN_NAME = normalized.COLUMN_NAME ? normalized.COLUMN_NAME.toString() : '';
-    normalized.DATA_TYPE = normalized.DATA_TYPE ? normalized.DATA_TYPE.toString() : '';
-    normalized.DATA_LENGTH = normalized.DATA_LENGTH ? normalized.DATA_LENGTH.toString() : '';
-    normalized.DATA_PRECISION = normalized.DATA_PRECISION ? normalized.DATA_PRECISION.toString() : '';
-    normalized.DATA_SCALE = normalized.DATA_SCALE ? normalized.DATA_SCALE.toString() : '';
-    normalized.NULLABLE = normalized.NULLABLE ? normalized.NULLABLE.toString() as any : '';
-    normalized.DATA_DEFAULT = normalized.DATA_DEFAULT !== undefined ? normalized.DATA_DEFAULT.toString() : normalized.DATA_DEFAULT;
-    normalized.CHAR_LENGTH = normalized.CHAR_LENGTH ? normalized.CHAR_LENGTH.toString() : '';
-    normalized.IDENTITY_COLUMN = normalized.IDENTITY_COLUMN ? normalized.IDENTITY_COLUMN.toString() as any : '';
-    normalized.COMMENT = normalized.COMMENT ? normalized.COMMENT.toString() : '';
-
-    return normalized;
+    return {
+        COLUMN_NAME: toStringOrEmpty(colInfo.COLUMN_NAME ?? colInfo.column_name),
+        DATA_TYPE: toStringOrEmpty(colInfo.DATA_TYPE ?? colInfo.data_type),
+        DATA_LENGTH: toStringOrEmpty(colInfo.DATA_LENGTH ?? colInfo.data_length),
+        DATA_PRECISION: toStringOrEmpty(
+            colInfo.DATA_PRECISION ?? colInfo.data_precision
+        ),
+        DATA_SCALE: toStringOrEmpty(colInfo.DATA_SCALE ?? colInfo.data_scale),
+        NULLABLE: toStringOrEmpty(
+            colInfo.NULLABLE ?? colInfo.nullable
+        ) as ColumnInfoDM['NULLABLE'],
+        DATA_DEFAULT: colInfo.DATA_DEFAULT !== undefined && colInfo.DATA_DEFAULT !== null
+            ? colInfo.DATA_DEFAULT.toString()
+            : colInfo.DATA_DEFAULT,
+        CHAR_LENGTH: toStringOrEmpty(colInfo.CHAR_LENGTH ?? colInfo.char_length),
+        IDENTITY_COLUMN: toStringOrEmpty(
+            colInfo.IDENTITY_COLUMN ??
+            colInfo.identity_column ??
+            colInfo.IS_IDENTITY ??
+            colInfo.is_identity
+        ) as ColumnInfoDM['IDENTITY_COLUMN'],
+        COMMENT: toStringOrEmpty(
+            colInfo.COMMENT ?? colInfo.comment ?? raw.COMMENTS ?? raw.comments
+        ),
+    };
 }
 
 function isIdentityColumn(colInfo: ColumnInfoDM) {
@@ -80,10 +84,10 @@ function isIdentityColumn(colInfo: ColumnInfoDM) {
 }
 
 function colInfoToProperty(colInfo: ColumnInfoDM) {
-    const property = <IProperty>{};
+    const property = {} as IProperty;
     const col = normalizeColInfo(colInfo);
 
-    const type = col.DATA_TYPE.toUpperCase();
+    const type = col.DATA_TYPE!.toUpperCase();
 
     if (isIdentityColumn(col)) {
         property.serial = true;
@@ -107,7 +111,7 @@ function colInfoToProperty(colInfo: ColumnInfoDM) {
             property.type = 'integer';
             property.size = COLUMN_NUMER_TYPE_IDX.INTEGER;
             for (let k in columnSizes.integer) {
-                if ((columnSizes.integer as any)[k] === type) {
+                if ((columnSizes.integer as Record<string, string>)[k] === type) {
                     property.size = parseInt(k, 10);
                     break;
                 }
@@ -210,15 +214,15 @@ export const toStorageType: IPropTransformer<ColumnInfoDM>['toStorageType'] = fu
             if (property.big) {
                 result.typeValue = 'TEXT';
             } else {
-                const size = Math.min(Math.max(parseInt(property.size as any, 10) || 255, 1), 32767);
+                const size = Math.min(Math.max(parseInt(String(property.size), 10) || 255, 1), 32767);
                 result.typeValue = `VARCHAR(${size})`;
             }
             break;
         case 'integer':
-            result.typeValue = (columnSizes.integer as any)[property.size] || columnSizes.integer[COLUMN_NUMER_TYPE_IDX.INTEGER];
+            result.typeValue = (columnSizes.integer as Record<string, string>)[property.size!] || columnSizes.integer[COLUMN_NUMER_TYPE_IDX.INTEGER];
             break;
         case 'number':
-            result.typeValue = (columnSizes.floating as any)[property.size] || columnSizes.floating[COLUMN_NUMER_TYPE_IDX.DOUBLE];
+            result.typeValue = (columnSizes.floating as Record<string, string>)[property.size!] || columnSizes.floating[COLUMN_NUMER_TYPE_IDX.DOUBLE];
             break;
         case 'serial':
             property.type = 'number';

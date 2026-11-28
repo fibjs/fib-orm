@@ -1,6 +1,6 @@
-/// <reference types="@fibjs/types" />
-
-import coroutine = require('coroutine');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const coroutine = require('coroutine');
 import type { IDbDriver } from "../db-driver/index";
 import type { FxDbDriverNS } from "../db-driver/Typo";
 import type { IProperty } from "../orm-property/index";
@@ -23,27 +23,35 @@ export function logJson (group: string, detail: any) {
     return json
 }
 
-import sqlQueryDialects = require('../sql-query/Dialects');
-import { FxOrmSqlDDLSync__DbIndex } from './Typo/DbIndex';
+import * as sqlQueryDialects from '../sql-query/Dialects';
+import type { FxOrmSqlDDLSync__DbIndex } from './Typo/DbIndex';
 type ISqlQueryDialects = typeof sqlQueryDialects;
 
+// ES module namespace objects are not extensible. Keep registered dialects in
+// a separate mutable map instead of trying to add properties to the imported
+// namespace.
+const extraSqlQueryDialects: { [type: string]: any } = Object.create(null);
+
 export function addSqlQueryDialect (type: string, Dialect: any) {
-    (sqlQueryDialects as any)[type] = Dialect;
+    extraSqlQueryDialects[type] = Dialect;
 }
 
 export function getAllSqlQueryDialects (type: string) {
     return {
         ...sqlQueryDialects,
+        ...extraSqlQueryDialects,
         psql: sqlQueryDialects['postgresql']
     }
 }
 
 export function getSqlQueryDialect (type: FxDbDriverNS.DriverType | 'postgresql'): ISqlQueryDialects[keyof ISqlQueryDialects] {
+    if (extraSqlQueryDialects[type])
+        return extraSqlQueryDialects[type];
+
     switch (type) {
         default:
             // some times others libs could mount faked dialect to sqlQueryDialects, allow return it
             return (sqlQueryDialects as any)[type] || null;
-        // case 'mongodb':
         case 'redis':
             throw new Error('[getSqlQueryDialect] unsupported driver type: ' + type)
         case 'postgresql':
@@ -52,7 +60,7 @@ export function getSqlQueryDialect (type: FxDbDriverNS.DriverType | 'postgresql'
         case 'sqlite':
         case 'mysql':
         case 'dm':
-        // case 'mssql':
+        case 'mssql':
 	        return sqlQueryDialects[type];
     }
 }
@@ -62,7 +70,7 @@ export function arraify<T = any> (item: T | T[]): T[] {
 }
 
 export function getCollectionMapsTo_PropertyNameDict (collection: FxOrmSqlDDLSync__Collection.Collection) {
-    const hash = <{[k: string]: string}>{}
+    const hash = {} as {[k: string]: string}
 
     Object.keys(collection.properties).forEach(pname => {
         const prop = collection.properties[pname]
@@ -145,9 +153,9 @@ export function psqlRepairEnumTypes (
     ))
     
     coroutine.parallel(missingEnumTypeProperties, (property: IProperty) => {
-        const type = psqlGetEnumTypeName(collection_name, property.mapsTo.toLowerCase());
+        const type = psqlGetEnumTypeName(collection_name, property.mapsTo!.toLowerCase());
         
-        const values = property.values.map(function (val) {
+        const values = property.values!.map(function (val) {
             return sqlQueryDialect.escapeVal(val);
         });
 

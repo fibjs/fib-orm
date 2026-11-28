@@ -1,14 +1,14 @@
-/// <reference types="@fibjs/types" />
-
-import util 	 = require('util');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
 import { EventEmitter } from 'events';
 
-import FxORMCore = require('../orm-core/index');
+import * as FxORMCore from '../orm-core/index';
 
-import Utilities = require("./Utilities");
-import Hook      = require("./Hook");
+import * as Utilities from './Utilities';
+import * as Hook from './Hook';
 import ORMError from "./Error";
-import enforce   = require("@fibjs/enforce");
+const enforce = require("@fibjs/enforce");
 import * as Helpers from './Helpers';
 
 import type { FxOrmNS } from './Typo/ORM';
@@ -33,7 +33,7 @@ export const Instance = function (
 	this: FxOrmInstance.Instance,
 	Model: FxOrmModel.Model, _opts: FxOrmInstance.InstanceConstructorOptions
 ) {
-	const instRtd: FxOrmInstance.InnerInstanceRuntimeData = util.extend({}, _opts);
+	const instRtd: FxOrmInstance.NormalizedInnerInstanceRuntimeData = util.extend({}, _opts);
 	instRtd.data = instRtd.data || {};
 	instRtd.extra = instRtd.extra || {};
 	if (!instRtd.keys && !Utilities.isVirtualViewModel(Model)) {
@@ -79,7 +79,7 @@ export const Instance = function (
 		let required: boolean,
 			alwaysValidate: boolean;
 
-		let validationErr: FxOrmError.ExtendedError | FxOrmError.ExtendedError[]
+		let validationErr: FxOrmError.ExtendedError | FxOrmError.ExtendedError[] | undefined
 		Hook.wait(instance, instRtd.hooks.beforeValidation, function (err: FxOrmError.ExtendedError) {
 			if (err) {
 				validationErr = err;
@@ -93,13 +93,13 @@ export const Instance = function (
 				required = false;
 
 				if (Model.__propertiesByName[k]) {
-					required = Model.__propertiesByName[k].required;
-					alwaysValidate = Model.__propertiesByName[k].alwaysValidate;
+					required = !!Model.__propertiesByName[k].required;
+					alwaysValidate = !!Model.__propertiesByName[k].alwaysValidate;
 				} else {
 					for (let i = 0; i < instRtd.one_associations.length; i++) {
 						/* non-normalized `field` maybe string now */
 						if ((instRtd.one_associations[i].field as any) === k) {
-							required = instRtd.one_associations[i].required;
+							required = !!instRtd.one_associations[i].required;
 							break;
 						}
 					}
@@ -122,7 +122,7 @@ export const Instance = function (
 				validationErr = returnAllErrors ? errors : errors[0]
 		});
 
-		return validationErr;
+		return validationErr as FxOrmError.ExtendedError | FxOrmError.ExtendedError[];
 	};
 	
 	const saveError = function (
@@ -262,7 +262,7 @@ export const Instance = function (
 		instRtd.isNew = false;
 		rememberKeys();
 
-		let err: FxOrmError.ExtendedError;
+		let err: FxOrmError.ExtendedError | undefined;
 		
 		if (shouldSaveAssocs(saveOptions)) {
 			const syncReponse = FxORMCore.catchBlocking<boolean>(saveAssociationsSync)
@@ -283,8 +283,8 @@ export const Instance = function (
 		saveOptions: FxOrmInstance.SaveOptions,
 		data: FxOrmInstance.InstanceDataPayload,
 	) {
-		let changes = <FxSqlQuerySql.DataToSet>{},
-				conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		let changes = {} as FxSqlQuerySql.DataToSet,
+				conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 
 		const savedCheckSync = function (saved: boolean) {
 			const _shouldSaveAssocs = shouldSaveAssocs(saveOptions)
@@ -316,7 +316,7 @@ export const Instance = function (
 		
 		for (let i = 0; i < instRtd.keyProperties.length; i++) {
 			const prop = instRtd.keyProperties[i];
-			conditions[prop.mapsTo] = instRtd.originalKeyValues[prop.name];
+			conditions[prop.mapsTo!] = instRtd.originalKeyValues[prop.name];
 		}
 		changes = util.omit(changes, Object.keys(Model.virtualProperties));
 		changes = Utilities.transformPropertyNames(changes, Model.allProperties);
@@ -354,12 +354,12 @@ export const Instance = function (
 		let pending = 1,
 			// to check if error passed by cb if cb exists
 			error_passed = false,
-			assocSaved: boolean;
+			assocSaved = false;
 
 		const saveAssociationItemSync = function (syncVersionAccessor: string, instances: FxOrmInstance.InstanceDataPayload) {
 			pending += 1;
 
-			let error: FxOrmError.ExtendedError = null;
+			let error: FxOrmError.ExtendedError | null | undefined = null;
 
 			const syncResponse = FxORMCore.catchBlocking(() => {
 				instance[syncVersionAccessor](instances);
@@ -378,7 +378,7 @@ export const Instance = function (
 				assocSaved = true;
 			}
 
-			FxORMCore.takeAwayResult({ error: error, result: assocSaved }, { callback: cb });
+			FxORMCore.takeAwayResult({ error: error || undefined, result: assocSaved }, { callback: cb || undefined });
 		};
 
 		const _saveOneAssociation = function (assoc: FxOrmAssociation.InstanceAssociationItem) {
@@ -447,8 +447,12 @@ export const Instance = function (
 		if (instRtd.extrachanges.length === 0)
 			return instance;
 
+		const extra_info = instRtd.extra_info;
+		if (!extra_info)
+			return instance;
+
 		var data: FxOrmInstance.InstanceDataPayload = {};
-		var conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		var conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 
 		for (let i = 0; i < instRtd.extrachanges.length; i++) {
 			if (!instRtd.data.hasOwnProperty(instRtd.extrachanges[i])) continue;
@@ -463,22 +467,22 @@ export const Instance = function (
 			}
 		}
 
-		for (let i = 0; i < instRtd.extra_info.id.length; i++) {
-			conditions[instRtd.extra_info.id_prop[i]] = instRtd.extra_info.id[i];
-			conditions[instRtd.extra_info.assoc_prop[i]] = instRtd.data[instRtd.keys[i]];
+		for (let i = 0; i < extra_info.id.length; i++) {
+			conditions[extra_info.id_prop[i]] = extra_info.id[i];
+			conditions[extra_info.assoc_prop[i]] = instRtd.data[instRtd.keys[i]];
 			Utilities.filterWhereConditionsInput(conditions, instance.model());
 		}
 
 		Utilities.filterWhereConditionsInput(conditions, instance.model());
 		
-		instRtd.driver.update(instRtd.extra_info.table, data, conditions);
+		instRtd.driver.update(extra_info.table, data, conditions);
 
 		return instance;
 	};
 
 	const saveInstanceProperty = function (key: string, value: any) {
 		const changes: FxOrmInstance.InstanceDataPayload = {},
-					conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+					conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 					changes[key] = value;
 
 		if (Model.properties[key])
@@ -529,7 +533,7 @@ export const Instance = function (
 			return;
 		}
 
-		var propName = path.shift();
+		var propName = path.shift()!;
 		var prop = Model.__propertiesByName[propName] || getNormalizedExtraDataAtPropertyTime()[propName];
 		var currKey: string, currObj: any;
 
@@ -543,7 +547,7 @@ export const Instance = function (
 		currObj = instance[propName];
 
 		while(currObj && path.length > 0 ) {
-			currKey = path.shift();
+			currKey = path.shift()!;
 
 			if (path.length > 0) {
 				currObj = currObj[currKey];
@@ -637,37 +641,79 @@ export const Instance = function (
 		addInstanceExtraProperty(k);
 	}
 
-	Utilities.addHiddenUnwritableMethodToInstance(instance, "on", function (event: string, cb: FxOrmCommon.VoidCallback) {
+	Utilities.addHiddenUnwritableMethodToInstance(instance, "on", function (this: any, event: string, cb: FxOrmCommon.VoidCallback) {
 		cb = Utilities.bindInstance(instance, cb);
 		eventor.on(event, cb);
 		return this;
 	});
 
-	const eventEmitterArgsToMap = function (restArgs: any[]): {[k: string]: Function} | string {
-		let map = restArgs[0]
+	const eventEmitterArgsToMap = function (restArgs: any[]): {[k: string]: (...args: any[]) => any} | string {
+		let map: any = restArgs[0]
 		if (typeof map === 'string' && typeof restArgs[1] === 'function')
 			map = {[map]: restArgs[1]}
 
-		if (typeof map === 'object')
-			Object.keys(map).forEach(evt => map[evt] = Utilities.bindInstance(instance, map[evt]))
-			
 		return map;
 	}
 
+	// Keep the bound callbacks so $off(event, listener) can remove the exact
+	// listener that was registered by $on(). Binding on every call would create
+	// a new function identity and silently leak the listener.
+	const boundEventCallbacks: { [event: string]: Map<Function, (...args: any[]) => void> } = Object.create(null);
+
+	const getBoundEventCallback = function (event: string, cb: FxOrmCommon.VoidCallback): (...args: any[]) => void {
+		let bindings = boundEventCallbacks[event];
+		if (!bindings) {
+			bindings = new Map<Function, (...args: any[]) => void>();
+			boundEventCallbacks[event] = bindings;
+		}
+
+		let bound = bindings.get(cb);
+		if (!bound) {
+			bound = Utilities.bindInstance(instance, cb);
+			bindings.set(cb, bound);
+		}
+
+		return bound;
+	};
+
 	Utilities.addHiddenUnwritableMethodToInstance(instance, "$on", function (...args: any) {
 		const mapOrString = eventEmitterArgsToMap(args);
-		if (typeof mapOrString === 'string')
-			return ;
+		if (typeof mapOrString === 'string') {
+			if (typeof args[1] !== 'function')
+				return ;
 
-		return eventor.on(mapOrString);
+			return eventor.on(mapOrString, getBoundEventCallback(mapOrString, args[1]));
+		}
+
+		Object.keys(mapOrString).forEach(event => {
+			eventor.on(event, getBoundEventCallback(event, mapOrString[event]));
+		});
 	});
 
 	Utilities.addHiddenUnwritableMethodToInstance(instance, "$off", function (...args: any) {
 		const mapOrString = eventEmitterArgsToMap(args);
-		if (typeof mapOrString === 'string')
-			return eventor.off(mapOrString);
+		if (typeof mapOrString === 'string') {
+			const bindings = boundEventCallbacks[mapOrString];
+			const bound = bindings && bindings.get(args[1]);
 
-		return eventor.off(mapOrString);
+			if (bound)
+				bindings.delete(args[1]);
+
+			if (typeof args[1] !== 'function')
+				return eventor.off(mapOrString);
+
+			return eventor.off(mapOrString, bound || args[1]);
+		}
+
+		Object.keys(mapOrString).forEach(event => {
+			const bindings = boundEventCallbacks[event];
+			const bound = bindings && bindings.get(mapOrString[event]);
+
+			if (bound)
+				bindings.delete(mapOrString[event]);
+
+			eventor.off(event, bound || mapOrString[event]);
+		});
 	});
 
 	Utilities.addHiddenUnwritableMethodToInstance(instance, "$emit", function (event: string, ...args: any[]) {
@@ -720,7 +766,7 @@ export const Instance = function (
 	});
 	
 	Utilities.addHiddenUnwritableMethodToInstance(instance, "save", function (this: typeof instance) {
-		var cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance> = null;
+		var cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance> | null = null;
 
 		let args: any[] = Array.prototype.slice.apply(arguments);
 		Helpers.selectArgs(args, function (arg_type, arg) {
@@ -735,7 +781,7 @@ export const Instance = function (
 
 		process.nextTick(() => {
 			const syncResponse = FxORMCore.catchBlocking(instance.saveSync, args);
-			FxORMCore.takeAwayResult({ error: syncResponse.error, result: instance }, { no_throw: !!cb, callback: cb });
+			FxORMCore.takeAwayResult({ error: syncResponse.error, result: instance }, { no_throw: !!cb, callback: cb || undefined });
 		});
 
 		return this;
@@ -751,12 +797,12 @@ export const Instance = function (
 		if (instRtd.isNew)
 			return ;
 
-		var conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		var conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 		for (let i = 0; i < instRtd.keys.length; i++) {
 		    conditions[instRtd.keys[i]] = instRtd.data[instRtd.keys[i]];
 		}
 
-		let removeErr = null as FxOrmError.ExtendedError;
+		let removeErr: FxOrmError.ExtendedError | null | undefined = null;
 
 		Utilities.attachOnceTypedHookRefToInstance(instance, 'remove', {});
 		Hook.wait(instance, instRtd.hooks.beforeRemove, function (err: FxOrmError.ExtendedError) {
@@ -778,14 +824,14 @@ export const Instance = function (
 
 			removeErr = syncResponse.error;
 
-			instance = undefined;
+			instance = undefined as any;
 		});
 
 		if (removeErr)
 			throw removeErr;
 	})
 
-	Utilities.addHiddenUnwritableMethodToInstance(instance, "remove", function (cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance>) {
+	Utilities.addHiddenUnwritableMethodToInstance(instance, "remove", function (this: any, cb: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance>) {
 		const syncReponse = FxORMCore.catchBlocking(() => instance.removeSync());
 		FxORMCore.takeAwayResult(syncReponse, { callback: cb });
 
@@ -881,11 +927,11 @@ export const Instance = function (
 		}
 	}
 
-	Object.keys(instRtd.events).forEach((evtName: FxOrmInstance.InstanceEventType) => {
+	Object.keys(instRtd.events).forEach((evtName) => {
 		if (typeof instRtd.events[evtName] !== 'function')
 			throw new ORMError("INVALID_EVENT_HANDLER", 'PARAM_MISMATCH');
 
-		instance.on(evtName, instRtd.events[evtName]);
+		instance.on(evtName as FxOrmInstance.InstanceEventType, instRtd.events[evtName]);
 	});
 
 	Hook.wait(instance, instRtd.hooks.afterLoad, function (err: Error) {

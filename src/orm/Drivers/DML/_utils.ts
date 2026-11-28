@@ -1,4 +1,6 @@
-import util = require('util');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
 
 import type {
 	FxSqlQueryChainBuilder,
@@ -15,7 +17,7 @@ export function buildBaseConditionsToQuery (
 	top_conditions?: FxSqlQuerySubQuery.SubQueryConditions,
 ) {
 	if (top_conditions && Object.keys(top_conditions).length) {
-		q = q.where(null, top_conditions);
+		q = q.where(null as any, top_conditions);
 	}
 
 	if (base_conditions && Object.keys(base_conditions).length) {
@@ -37,7 +39,7 @@ export function buildMergeToQuery (
 			 * you dont need pass alias as `merge.to.table` --- it's dont need indicate where base_conditions;
 			 */
 			q
-				.from(merge.from.table, merge.from.field, merge.to.table, merge.to.field)
+				.from(merge.from.table, merge.from.field as any, merge.to.table!, merge.to.field as any)
 				.select(merge.select);
 			
 			/**

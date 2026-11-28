@@ -1,7 +1,9 @@
-import util 			= require('util');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
 
-import Utilities     	= require("./Utilities");
-import ChainInstance	= require("./ChainInstance");
+import * as Utilities from './Utilities';
+import ChainInstance from './ChainInstance';
 
 import type { FxOrmQuery } from './Typo/query';
 import type { FxOrmModel } from './Typo/model';
@@ -50,7 +52,7 @@ const ChainFind = function (
 			order  : order,
 			merge  : merges,
 			offset : Utilities.coercePositiveInt(opts.offset, undefined),
-			exists : opts.exists.map(existCond => {
+			exists : (opts.exists || []).map(existCond => {
 				const maybeAssoc = Object.values(Model.associations).find(({ association }) => association.mergeTable === existCond.table)?.association;
 				const mergeProps = maybeAssoc?.props || null;
 
@@ -91,7 +93,7 @@ const ChainFind = function (
 
 			Utilities.parallelQueryIfPossible(
 				false,
-				opts.__eager,
+				opts.__eager || [],
 				(association: FxOrmAssociation.InstanceAssociationItem) => {
 					let instances: FxOrmInstance.Instance[] = [];
 					
@@ -134,8 +136,8 @@ const ChainFind = function (
 	}
 
 	const chain: FxOrmQuery.IChainFind = {
-		model: null,
-		options: null,
+		model: null as any,
+		options: null as any,
 		
 		whereExists: function () {
 			if (arguments.length && Array.isArray(arguments[0])) {
@@ -175,14 +177,14 @@ const ChainFind = function (
 			opts.offset = offset;
 			return this;
 		},
-		order: function (...orders: FxOrmQuery.OrderSeqRawTuple) {
+		order: (function (this: any, ...orders: FxOrmQuery.OrderSeqRawTuple) {
 			if (!Array.isArray(opts.order)) {
 				opts.order = [];
 			}
 			opts.order = opts.order.concat(Utilities.standardizeOrder(orders));
 
 			return this;
-		},
+		}) as any,
 		orderRaw: function (str, args?) {
 			if (!Array.isArray(opts.order)) {
 				opts.order = [];
@@ -196,10 +198,6 @@ const ChainFind = function (
 			// This will allow params such as ("abc", "def") or (["abc", "def"])
 			var associations: string[] = util.flatten(arguments);
 
-			// TODO: Implement eager loading for Mongo and delete this.
-			if (opts.driver.config.protocol == "mongodb:") {
-				throw new Error("MongoDB does not currently support eager loading");
-			}
 
 			opts.__eager = opts.associations.filter(function (association) {
 				return ~associations.indexOf(association.name);
@@ -210,18 +208,18 @@ const ChainFind = function (
 		
 		/* methods to ChainInstance :start */
 		each: function (cb) {
-			return ChainInstance(this, cb);
+			return ChainInstance(this, cb as any);
 		},
 		/* methods to ChainInstance :end */
 		
 		/* sync, callback-as-run style methods :start */
-		all: null,
-		allSync: null,
-		where: null,
-		whereSync: null,
+		all: null as any,
+		allSync: null as any,
+		where: null as any,
+		whereSync: null as any,
 
 		find: function (...args: any[]) {
-			var cb: FxOrmCommon.GenericCallback<FxOrmInstance.Instance[]> = null;
+			var cb: FxOrmCommon.GenericCallback<FxOrmInstance.Instance[]> | null = null;
 
 			opts.conditions = opts.conditions || {};
 
@@ -237,7 +235,7 @@ const ChainFind = function (
 			}
 
 			if (cb) {
-				chainRun(cb);
+				chainRun(cb as any);
 			}
 			return this;
 		},
@@ -289,7 +287,7 @@ const ChainFind = function (
 		removeSync: function () {
 			Utilities.disAllowOpForVModel(Model, 'modelChain.remove');
 
-			const keys = opts.keyProperties.map((x: FxOrmProperty.NormalizedProperty) => x.mapsTo);
+			const keys = opts.keyProperties.map((x: FxOrmProperty.NormalizedProperty) => x.mapsTo!);
 			
 			const data = opts.driver.find(
 				keys,
@@ -318,7 +316,7 @@ const ChainFind = function (
 			for (let i = 0; i < data.length; i++) {
 				or = {};
 				for (let j = 0; j < keys.length; j++) {
-					or[keys[j]] = data[i][keys[j]];
+					or[keys[j]!] = data[i][keys[j]!];
 				}
 				conditions.or.push(or);
 			}
@@ -328,7 +326,7 @@ const ChainFind = function (
 
 		first: function (cb?) {
 			return this.run(function (err: Error, items: FxOrmInstance.Instance[]) {
-				return cb(err, items && items.length > 0 ? items[0] : null);
+				return cb!(err, items && items.length > 0 ? items[0] : null);
 			});
 		},
 		firstSync: function () {
@@ -338,7 +336,7 @@ const ChainFind = function (
 		},
 		last: function (cb?) {
 			return this.run(function (err: Error, items: FxOrmInstance.Instance[]) {
-				return cb(err, items && items.length > 0 ? items[items.length - 1] : null);
+				return cb!(err, items && items.length > 0 ? items[items.length - 1] : null);
 			});
 		},
 		lastSync: function () {
@@ -347,7 +345,7 @@ const ChainFind = function (
 			return items && items.length > 0 ? items[items.length - 1] : null
 		},
 		run: function (cb?) {
-			chainRun(cb);
+			chainRun(cb as any);
 			return this;
 		},
 		runSync: function () {
@@ -380,7 +378,7 @@ const ChainFind = function (
 	return chain
 } as any as FxOrmQuery.ChainFindGenerator;
 
-export = ChainFind
+export default ChainFind
 
 function addChainMethod(
 	chain: FxOrmQuery.IChainFind,
@@ -397,12 +395,11 @@ function addChainMethod(
 		var ids = association.model.id;
 		function mergeConditions(source: FxOrmInstance.InstanceDataPayload) {
 			for (let i = 0, cond_item; i < assocIds.length; i++) {
+				cond_item = conditions[assocIds[i]];
+
 				if (typeof cond_item === "undefined") {
 					conditions[assocIds[i]] = source[ids[i]];
-				} else if (
-					(cond_item = conditions[assocIds[i]])
-					&& Array.isArray(cond_item)
-				) {
+				} else if (Array.isArray(cond_item)) {
 					cond_item.push(source[ids[i]]);
 					conditions[assocIds[i]] = cond_item
 				} else {
@@ -416,10 +413,10 @@ function addChainMethod(
 				mergeConditions(value[i]);
 			}
 		} else {
-			mergeConditions(value);
+			mergeConditions(value as any);
 		}
 
-		opts.exists.push({
+		opts.exists!.push({
 			table      : association.mergeTable,
 			link       : [ Object.keys(association.mergeId), association.model.id ] as FxSqlQuerySql.WhereExistsLinkTuple,
 			conditions : conditions

@@ -1,9 +1,11 @@
-import FxORMCore = require("../../orm-core/index");
-import { IProperty, transformer } from "../../orm-property/index";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as FxORMCore from '../../orm-core/index';
+import {type IProperty, transformer} from "../../orm-property/index";
 
-import SQL = require("../SQL");
-import { FxOrmSqlDDLSync__DbIndex } from "../Typo/DbIndex";
-import { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
+import * as SQL from '../SQL';
+import type { FxOrmSqlDDLSync__DbIndex } from "../Typo/DbIndex";
+import type { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
 import { getSqlQueryDialect, arraify } from '../Utils';
 
 const Transformer = transformer('dm')
@@ -158,7 +160,7 @@ export const getCollectionColumnsSync: IDialect['getCollectionColumnsSync'] = fu
             "SELECT c.*, cc.COMMENTS FROM ALL_TAB_COLUMNS c LEFT JOIN ALL_COL_COMMENTS cc ON c.OWNER = cc.OWNER AND c.TABLE_NAME = cc.TABLE_NAME AND c.COLUMN_NAME = cc.COLUMN_NAME WHERE c.TABLE_NAME = UPPER(?) AND c.OWNER = USER ORDER BY c.COLUMN_ID",
             [name]
         )
-    ) as any[]).map((row: any) => Transformer.filterRawColumns(row as any)) as any
+    ) as any[]).map((row: any) => Transformer.filterRawColumns!(row as any)) as any
 }
 
 export const getCollectionColumns: IDialect['getCollectionColumns'] = function (
@@ -176,7 +178,7 @@ export const getCollectionPropertiesSync: IDialect['getCollectionPropertiesSync'
     const cols = getCollectionColumnsSync(dbdriver, name)
     const pkSet = fetchPrimaryKeys(dbdriver as any, name);
 
-    const props = <{ [col: string]: IProperty }>{};
+    const props = {} as { [col: string]: IProperty };
 
     for (let i = 0; i < cols.length; i++) {
         const colInfo = cols[i];
@@ -214,7 +216,7 @@ export const createCollectionSync: IDialect['createCollectionSync'] = function (
             name: name,
             columns: columns,
             keys: keys,
-            comment: opts.comment
+            comment: opts?.comment
         }, 'dm')
     )
 };
@@ -462,7 +464,7 @@ function convertIndexRows(
     rows: any[],
     pkIndexSet: Set<string>
 ): Record<string, FxOrmSqlDDLSync__DbIndex.DbIndexInfo> {
-    const indexes = <Record<string, FxOrmSqlDDLSync__DbIndex.DbIndexInfo>>{};
+    const indexes = {} as Record<string, FxOrmSqlDDLSync__DbIndex.DbIndexInfo>;
 
     for (let i = 0; i < rows.length; i++) {
         const index_name = rows[i].INDEX_NAME || rows[i].index_name;

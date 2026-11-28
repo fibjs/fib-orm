@@ -1,11 +1,12 @@
-import util = require('util')
-
-import {
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
+import type {
 	FxSqlQuerySql,
 	FxSqlQueryComparator,
 } from '../../sql-query/Query';
-import { FxOrmInstance } from '../Typo/instance';
-import { FxOrmModel } from '../Typo/model';
+import type { FxOrmInstance } from '../Typo/instance';
+import type { FxOrmModel } from '../Typo/model';
 import { isModelConjunctionsKey } from './common';
 
 function isNumbericDate(v: any) {
@@ -23,7 +24,7 @@ const queryComparators = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'] as (FxSqlQueryCo
 const ALL_FILTER_KEYS: (
 	keyof FxSqlQuerySql.DetailedQueryWhereCondition
 	| FxSqlQueryComparator.ComparatorNameType
-)[] = [].concat(whereCondKeys).concat(queryComparators);
+)[] = ([] as any[]).concat(whereCondKeys).concat(queryComparators);
 /**
  * filter the Date-Type SelectQuery Property corresponding item when call find-like executor ('find', 'get', 'where')
  * @TODO add test about i

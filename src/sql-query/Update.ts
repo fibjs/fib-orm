@@ -1,20 +1,25 @@
-import UpdateSet   	= require("./Set");
-import Where 		= require("./Where");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as UpdateSet from './Set';
+import * as Where from './Where';
 
-import { FxSqlQuerySql } from "./Typo/Sql";
-import { FxSqlQuery } from "./Typo/Query";
-import { FxSqlQueryDialect } from "./Typo/Dialect";
-import { FxSqlQuerySubQuery } from "./Typo/SubQuery";
-import { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
+import type { FxSqlQuerySql } from "./Typo/Sql";
+import type { FxSqlQuery } from "./Typo/Query";
+import type { FxSqlQueryDialect } from "./Typo/Dialect";
+import type { FxSqlQuerySubQuery } from "./Typo/SubQuery";
+import type { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
 import { ChainBuilderBase } from "./Helpers";
 
 export class UpdateQuery extends ChainBuilderBase implements FxSqlQueryChainBuilder.ChainBuilder__Update {
+    private opts: FxSqlQuery.QueryOptions;
+
 	private sql: FxSqlQuerySql.SqlQueryChainDescriptor = {
 		where : []
 	};
 
-	constructor(Dialect: FxSqlQueryDialect.Dialect, private opts: FxSqlQuery.QueryOptions) {
-		super(Dialect)
+	constructor(Dialect: FxSqlQueryDialect.Dialect, opts: FxSqlQuery.QueryOptions) {
+        super(Dialect);
+		this.opts = opts;
 	}
 
 	into(table: string) {
@@ -27,8 +32,8 @@ export class UpdateQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 	}
 	where (...whereConditions: FxSqlQuerySubQuery.SubQueryBuildDescriptor['wheres'][]) {
 		for (let i = 0; i < whereConditions.length; i++) {
-			this.sql.where.push({
-				table: null,
+			this.sql.where!.push({
+				table: null as any,
 				wheres: whereConditions[i]
 			});
 		}
@@ -37,8 +42,8 @@ export class UpdateQuery extends ChainBuilderBase implements FxSqlQueryChainBuil
 	build () {
 		const sqlBuilder = this.Dialect.knex(this.sql.table)
 
-		UpdateSet.build(sqlBuilder, this.Dialect, this.sql.set, this.opts)
-		Where.build(sqlBuilder, this.Dialect, this.sql.where, this.opts)
+		UpdateSet.build(sqlBuilder, this.Dialect, this.sql.set!, this.opts)
+		Where.build(sqlBuilder, this.Dialect, this.sql.where!, this.opts)
 
 		return sqlBuilder.toQuery();
 	}

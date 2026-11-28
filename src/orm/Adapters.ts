@@ -2,9 +2,9 @@ import type { FxOrmDMLDriver } from './Typo/DMLDriver';
 
 import * as DMLs from "./Drivers/DML";
 
-const adapters = <{
+const adapters = {} as {
 	[key: string]: FxOrmDMLDriver.DMLDriverConstructor
-}>{};
+};
 
 export function addAdapter(name: string, constructor: FxOrmDMLDriver.DMLDriverConstructor) {
 	if (adapters.hasOwnProperty(name)) {
@@ -23,6 +23,7 @@ addAdapter('mysql', DMLs.mysql.Driver);
 addAdapter('sqlite', DMLs.sqlite.Driver);
 addAdapter('postgres', DMLs.postgres.Driver);
 addAdapter('dm', DMLs.dm.Driver);
+addAdapter('mssql', DMLs.mssql.Driver);
 
 export function getAdapter(name: string): FxOrmDMLDriver.DMLDriverConstructor {
 	switch (name) {
@@ -33,10 +34,11 @@ export function getAdapter(name: string): FxOrmDMLDriver.DMLDriverConstructor {
 		case 'psql':
 		case 'postgres':
 		case 'postgresql':
+		case 'kingbase':
 			name = 'postgres';
 			break;
 		case 'dm':
-			break;
+                case 'mssql':
 	}
 	
 	// TODO: support install dml driver from node_modules

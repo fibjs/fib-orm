@@ -1,7 +1,8 @@
-import db = require('db')
-
-import { FxDbDriverNS } from '../Typo';
-import { FxOrmCoreCallbackNS } from '../../orm-core/index';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const db = require('db');
+import type { FxDbDriverNS } from '../Typo';
+import type { FxOrmCoreCallbackNS } from '../../orm-core/index';
 import { SQLDriver } from "./base.class";
 import { logDebugSQL, detectWindowsCodePoints, filterPSQLSearchPath } from '../utils';
 
@@ -22,7 +23,6 @@ export default class PostgreSQLDriver extends SQLDriver<Class_DbConnection> impl
     constructor (conn: FxDbDriverNS.ConnectionInputArgs | string) {
         super(conn);
 
-        this.connection = null
     }
 
     /**
@@ -62,11 +62,13 @@ export default class PostgreSQLDriver extends SQLDriver<Class_DbConnection> impl
     ping (): void { return }
     begin (): void { return this.connection.begin() }
     commit (): void { return this.connection.commit() }
-    trans<T = any> (cb: FxOrmCoreCallbackNS.ExecutionCallback<T>): boolean { return this.connection.trans(cb); }
+    trans<T = any> (cb: FxOrmCoreCallbackNS.ExecutionCallback<T>): boolean { return this.connection.trans((conn: any) => cb(null, conn)); }
     rollback (): void { return this.connection.rollback() }
 
     getConnection (): Class_DbConnection { 
-        const conn = db.openPSQL(this.uri);
+        const conn = this.config.protocol === 'kingbase:'
+            ? (db as any).openKingbase(this.uri)
+            : db.openPSQL(this.uri);
 
         let searchPath = this.config.query?.search_path || this.config.query?.searchPath || '';
         if(searchPath) {
@@ -83,7 +85,7 @@ export default class PostgreSQLDriver extends SQLDriver<Class_DbConnection> impl
 
     execute<T = any> (sql: string): T {
         if (this.extend_config.debug_sql) {
-            logDebugSQL('postgresql', sql);
+            logDebugSQL(this.config.protocol === 'kingbase:' ? 'kingbase' : 'postgresql', sql);
         }
 
         if (!this.connection) this.open()

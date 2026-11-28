@@ -1,11 +1,15 @@
-import util = require('util')
-import { Helpers } from '../../orm/index'
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
+import { Helpers } from '../../orm/index';
 import * as ORM from '../../orm/index'
 
 import { ACLTree } from './acl-tree';
 
 import { configUACLOrm, getConfigStorageServiceRouting } from './config-acl-tree';
 import { decodeGrantTareget, encodeGrantTareget } from './_utils';
+import type { FxOrmNS } from '../../orm/Typo/ORM';
+import type { FxOrmModel } from '../../orm/Typo/model';
 
 function attachMethodsToModel (m_opts: FxOrmModel.ModelDefineOptions) {
     m_opts.methods = m_opts.methods || {};
@@ -69,15 +73,15 @@ function UACLTreeGenerator (
         throw Error(`[UACLTreeGenerator] there must be existed at least one in uid or role`)
 
     const initialData = {
-        type: null as FxORMPluginUACLNS.ACLTree['type'],
+        type: null as any,
         get name () {
-            return this.type === 'user' ? uid : role
+            return (this.type === 'user' ? uid : role) as string
         }
     }
     
-    initialData.type = !!uid ? 'user' : null
+    initialData.type = (!!uid ? 'user' : null) as any
     if (!initialData.type)
-        initialData.type = !!role ? 'role' : null
+        initialData.type = (!!role ? 'role' : null) as any
 
     const treeName = encodeGrantTareget(initialData.type, initialData.name)
 
@@ -140,7 +144,7 @@ const Plugin: FxOrmPluginUACL = function (orm, plugin_opts) {
     const $uacl = UACLConstructorGenerator(UACLOrm)
 
     return {
-        beforeDefine (name, props, m_opts) {
+        beforeDefine (name: string, props: any, m_opts: FxOrmModel.ModelDefineOptions) {
             attachMethodsToModel(m_opts)
 
             if (!m_opts.uacl)
@@ -153,14 +157,14 @@ const Plugin: FxOrmPluginUACL = function (orm, plugin_opts) {
                 roleModel: Helpers.valueOrComputeFunction(uaclCfg.roleModel || defaultRoleModel),
             });
         },
-        define (model) {
+        define (model: any) {
             if ([UACLOrm.models.uacl].includes(model))
                 return ;
 
             if (!uacl_models_config.has(model.name))
                 return ;
 
-            model.afterLoad(function () {
+            model.afterLoad(function (this: any) {
                 if (!this.$uacl)
                     Object.defineProperty(this, '$uacl', {
                         value: $uacl,
@@ -173,4 +177,4 @@ const Plugin: FxOrmPluginUACL = function (orm, plugin_opts) {
     }
 };
 
-export = Plugin
+export default Plugin

@@ -1,15 +1,15 @@
-/// <reference types="@fibjs/types" />
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const url = require('url');
+const util = require('util');
+const tty = require("tty");
+const net = require('net');
+const uuid = require('uuid');
+const io = require("io");
+const child_process = require("child_process");
 
-import url = require('url')
-import util = require('util')
-import tty  = require("tty");
-import net = require('net')
-import uuid = require('uuid')
-import io = require("io");
-import child_process = require("child_process");
-
-import ParseQSDotKey = require('parse-querystring-dotkey')
-import { FxDbDriverNS } from './Typo'
+import ParseQSDotKey from './parseQueryString';
+import type { FxDbDriverNS } from './Typo'
 
 export function driverUUid () {
     return uuid.node().hex()
@@ -26,12 +26,14 @@ export function filterDriverType (protocol: any): FxDbDriverNS.DriverType {
         case 'pg:':
         case 'psql:':
             return 'psql';
+        case 'kingbase:':
+            return 'psql';
         case 'dm:':
             return 'dm';
+        case 'mssql:':
+            return 'mssql';
         case 'redis:':
             return 'redis';
-        // case 'mongodb:':
-        //     return 'mongodb';
         default:
             return 'unknown'
     }
@@ -93,7 +95,7 @@ export function parseConnectionString (input: any): FxDbDriverNS.DBConnectionCon
     if (typeof input === 'string') {
         urlObj = url.parse(input);
         
-        input = <FxDbDriverNS.DBConnectionConfig>{
+        input = {
             protocol: urlObj.protocol || null,
             slashes: urlObj.slashes || false,
             query: urlObj.query || null,
@@ -107,7 +109,7 @@ export function parseConnectionString (input: any): FxDbDriverNS.DBConnectionCon
             pathname: urlObj.pathname || null,
 
             // timezone: urlObj.query.timezone || null,
-        };
+        } as FxDbDriverNS.DBConnectionConfig;
     } else if (typeof input !== 'object') {
         input = {}
     }
@@ -145,7 +147,7 @@ export function parseConnectionString (input: any): FxDbDriverNS.DBConnectionCon
     });
 
     input.slashes = !!input.slashes
-    input.port = forceInteger(input.port, null)
+    input.port = forceInteger(input.port, null as any)
 
     return input
 }

@@ -1,4 +1,4 @@
-import { FxOrmError } from "./Typo/Error";
+import type { FxOrmError } from "./Typo/Error";
 
 const codes: FxOrmError.PredefineErrorCodes = {
   QUERY_ERROR      : 1,

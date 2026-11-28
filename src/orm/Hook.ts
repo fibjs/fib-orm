@@ -1,8 +1,10 @@
-import util = require('util');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
 
 import * as Utilities from './Utilities';
-import { FxOrmHook } from './Typo/hook';
-import { FxOrmError } from './Typo/Error';
+import type { FxOrmHook } from './Typo/hook';
+import type { FxOrmError } from './Typo/Error';
 
 /**
  * support hook style function
@@ -28,16 +30,16 @@ const waitHooks = function (self: any, hooksHandlers: FxOrmHook.HookActionCallba
 	
 	const nextHook = function (): any {
 		if (hooksHandlers.length === 0) {
-			return next.call(null);
+			return next.call(null as any);
 		}
 
-		const waitHandler = function (err: FxOrmError.ExtendedError) {
+		const waitHandler = function (err: FxOrmError.ExtendedError): any {
 			if (err)
-				return next.call(null, err);
+				return next.call(null as any, err);
 
 			return nextHook();
 		}
-		wait.apply(null, [self, hooksHandlers.shift(), waitHandler].concat(list));
+		;(wait as any).apply(null, [self, hooksHandlers.shift(), waitHandler].concat(list));
 	};
 
 	return nextHook();
@@ -54,7 +56,7 @@ export const wait: FxOrmHook.HookWait = function () {
 	const hookHandlr = restArgs.shift();
 
 	if (Array.isArray(hookHandlr))
-		return waitHooks.apply(null, [instance, hookHandlr].concat(restArgs));
+		return (waitHooks as any).apply(null, [instance, hookHandlr].concat(restArgs));
 
 	// put `next` callback after and other rest Aras
 	const next = restArgs.shift();
@@ -74,7 +76,7 @@ export const wait: FxOrmHook.HookWait = function () {
 	if (hookHandlr.length < restArgs.length) {
 		const resp = hookHandlr.apply(instance, restArgs);
 		const errWaitor = ifWaitToProcessPromiseHandler(resp);
-		if (errWaitor) errWaitor.evt.wait();
+		if (errWaitor) errWaitor.evt!.wait();
 
 		return next();
 	}
@@ -86,12 +88,12 @@ export const wait: FxOrmHook.HookWait = function () {
 	 */
 	restArgs[restArgs.length - 1] = function () {
 		const args = Array.prototype.slice.apply(arguments)
-		errWaitor.err = Utilities.catchBlocking(() => next.apply(null, args)).error
-		errWaitor.evt.set();
+		errWaitor.err = Utilities.catchBlocking(() => next.apply(null, args)).error || null
+		errWaitor.evt!.set();
 	}
 	
 	hookHandlr.apply(instance, restArgs);
-	errWaitor.evt.wait();
+	errWaitor.evt!.wait();
 
 	if (errWaitor.err)
 		throw errWaitor.err;
@@ -113,10 +115,10 @@ function ifWaitToProcessPromiseHandler (
 		try {
 			syncFn()
 		} catch (err) {
-			errorWaitor.err = err;
+			errorWaitor.err = err as FxOrmError.ExtendedError;
 		}
 		
-		errorWaitor.evt.set();
+		errorWaitor.evt!.set();
 	})
 
 	return errorWaitor;

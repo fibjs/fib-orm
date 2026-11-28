@@ -1,18 +1,19 @@
-import util = require('util')
-
-import Hook = require("../Hook");
-import Utilities = require("../Utilities");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
+import * as Hook from '../Hook';
+import * as Utilities from '../Utilities';
 import ORMError from "../Error";
 import { ACCESSOR_KEYS, addAssociationInfoToModel } from './_utils';
 import { listFindByChainOrRunSync } from '../Model';
 import * as Helpers from '../Helpers';
-import { FxOrmInstance } from '../Typo/instance';
-import { FxOrmAssociation } from '../Typo/assoc';
-import { FxOrmModel } from '../Typo/model';
-import { FxOrmNS } from '../Typo/ORM';
-import { FxOrmDMLDriver } from '../Typo/DMLDriver';
-import { FxOrmQuery } from '../Typo/query';
-import { FxOrmCommon } from '../Typo/_common';
+import type { FxOrmInstance } from '../Typo/instance';
+import type { FxOrmAssociation } from '../Typo/assoc';
+import type { FxOrmModel } from '../Typo/model';
+import type { FxOrmNS } from '../Typo/ORM';
+import type { FxOrmDMLDriver } from '../Typo/DMLDriver';
+import type { FxOrmQuery } from '../Typo/query';
+import type { FxOrmCommon } from '../Typo/_common';
 
 function noOperation (...args: any[]) {};
 
@@ -35,7 +36,7 @@ export function prepare (
 
 		if (arguments[1] && !arguments[1].table) {
 			assoc_options = arguments[1] as FxOrmAssociation.AssociationDefinitionOptions_HasOne
-			ext_model = arguments[1] = null as FxOrmModel.Model
+			ext_model = arguments[1] = null as unknown as FxOrmModel.Model
 		}
 
 		ext_model = ext_model || Model;
@@ -52,7 +53,7 @@ export function prepare (
 
 		for (let i = 0; i < db.plugins.length; i++) {
 			if (typeof db.plugins[i].beforeHasOne === "function") {
-				db.plugins[i].beforeHasOne(Model, {
+				(db.plugins[i].beforeHasOne as (...args: any[]) => any)(Model, {
 					association_name: assoc_name,
 					ext_model: ext_model,
 					assoc_options
@@ -62,7 +63,7 @@ export function prepare (
 
 		const associationSemanticNameCore = Utilities.formatNameFor("assoc:hasOne", assoc_name);	
 		
-		const association = <FxOrmAssociation.InstanceAssociationItem_HasOne>{
+		const association = {
 			name           : assoc_name,
 			model          : ext_model,
 
@@ -82,7 +83,7 @@ export function prepare (
 
 			...assoc_options,
 			hooks		   : {...assoc_options.hooks},
-		};
+		} as FxOrmAssociation.InstanceAssociationItem_HasOne;
 		
 		if (!association.reversed)
 			association.delAccessor = ACCESSOR_KEYS['del'] + associationSemanticNameCore;
@@ -91,7 +92,7 @@ export function prepare (
 		Utilities.addHookPatchHelperForAssociation(association);
 
 		if (!association.field) {
-			association.field = Utilities.formatAssociatedField(association.model, association.name, association.required, association.reversed);
+			association.field = Utilities.formatAssociatedField(association.model, association.name, !!association.required, !!association.reversed);
 		} else if (!association.__for_extension) {
 			association.field = Utilities.wrapFieldObject({
 				field: association.field, model: Model, altName: Model.table,
@@ -101,7 +102,7 @@ export function prepare (
 
 		const normalizedField = association.field
 
-		Utilities.convertPropToJoinKeyProp(normalizedField, { makeKey: false, required: association.required });
+		Utilities.convertPropToJoinKeyProp(normalizedField, { makeKey: false, required: !!association.required });
 
 		one_associations.push(association);
 		for (let k in normalizedField) {
@@ -130,8 +131,8 @@ export function prepare (
 
 		const findByAccessorChainOrRunSync = function (is_sync: boolean = false) {
 			return function () {
-				var cb: FxOrmModel.ModelMethodCallback__Find = null,
-					conditions: FxOrmQuery.QueryConditions__Find = null,
+				var cb: FxOrmModel.ModelMethodCallback__Find | null = null,
+					conditions: FxOrmQuery.QueryConditions__Find | null = null,
 					options: FxOrmAssociation.ModelAssociationMethod__FindOptions = {};
 
 				Helpers.selectArgs(arguments, (arg_type, arg) => {
@@ -158,17 +159,17 @@ export function prepare (
 					[
 						{
 							association_name: association.name,
-							conditions: conditions
+							conditions: conditions!
 						},
 					],
 					options,
-					{ callback: cb, is_sync }
+					{ callback: cb || undefined, is_sync }
 				);
 			};
 		}
 
-		Model[association.modelFindByAccessor] = findByAccessorChainOrRunSync();
-		Model[association.modelFindBySyncAccessor] = findByAccessorChainOrRunSync(true);
+		Model[association.modelFindByAccessor!] = findByAccessorChainOrRunSync();
+		Model[association.modelFindBySyncAccessor!] = findByAccessorChainOrRunSync(true);
 
 		addAssociationInfoToModel(Model, assoc_name, {
 			type: 'hasOne',
@@ -201,7 +202,7 @@ export function autoFetch (
 	parallel: boolean
 ) {
 	if (associations.length === 0)
-		return ;
+		return undefined as any;
 
 	Utilities.parallelQueryIfPossible(
 		parallel,
@@ -236,15 +237,15 @@ function extendInstance(
 		}
 	});
 
-	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.hasAccessor, function (_has_opts?: FxOrmAssociation.AccessorOptions_has, cb?: FxOrmCommon.GenericCallback<boolean>) {
+	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.hasAccessor, function (this: any, _has_opts?: FxOrmAssociation.AccessorOptions_has, cb?: FxOrmCommon.GenericCallback<boolean>) {
 		if (typeof _has_opts === "function") {
 			cb = _has_opts as any;
 			_has_opts = {};
 		}
 
 		process.nextTick(() => {
-			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance>(Instance[association.hasSyncAccessor], [ _has_opts ]);
-			Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
+			const syncResponse = Utilities.catchBlocking<boolean>(Instance[association.hasSyncAccessor], [ _has_opts ]);
+			Utilities.takeAwayResult(syncResponse as any, { no_throw: true, callback: cb })
 		});
 
 		return this;
@@ -260,11 +261,11 @@ function extendInstance(
 			return Assoc;
 		};
 		
-		let result: FxOrmAssociation.InstanceAssociatedInstance | FxOrmAssociation.InstanceAssociatedInstance[];
+		let result: FxOrmAssociation.InstanceAssociatedInstance | FxOrmAssociation.InstanceAssociatedInstance[] = undefined as any;
 
 		// process get reversed instance's original instance
 		if (association.reversed) {
-			let reverseHostInstances: FxOrmAssociation.InstanceAssociatedInstance[] = null;
+			let reverseHostInstances: FxOrmAssociation.InstanceAssociatedInstance[] | null = null;
 
 			if (Utilities.hasValues(Instance, Model.id)) {
 				const query_conds: FxOrmQuery.QueryConditions__Find = Utilities.getConditions(
@@ -274,25 +275,25 @@ function extendInstance(
 				);
 				
 				if (withOutCallbackWhenNonSync) {
-					return association.model.find.call(association.model, query_conds, opts);
+					return (association.model.find as any).call(association.model, query_conds, opts);
 				}
 
 				reverseHostInstances = association.model.findSync(query_conds, opts);
-				result = saveAndReturn(reverseHostInstances);
+				result = saveAndReturn(reverseHostInstances || []);
 			}
 
 			return result;
 		}
 			
-		let assocInstance: FxOrmAssociation.InstanceAssociatedInstance = null;
+		let assocInstance: FxOrmAssociation.InstanceAssociatedInstance | null = null;
 		if (Instance.isShell()) {
-			Instance = Model.getSync(Utilities.values( Instance, Model.id ))
+			Instance = Model.getSync(Utilities.values( Instance, Model.id )) as any
 
 			if (!Utilities.hasValues(Instance, Object.keys(association.field)))
-				return ;
+				return undefined as any;
 				
-			assocInstance = association.model.getSync(Utilities.values(Instance, Object.keys(association.field)), opts);
-			return saveAndReturn(assocInstance);
+			assocInstance = association.model.getSync(Utilities.values(Instance, Object.keys(association.field)), opts) as any;
+			return saveAndReturn(assocInstance!);
 		}
 		
 		if (Utilities.hasValues(Instance, Object.keys(association.field))) {
@@ -300,8 +301,9 @@ function extendInstance(
 				Utilities.values( Instance, Object.keys(association.field) ),
 				opts,
 			);
-			return saveAndReturn(assocInstance);
+			return saveAndReturn(assocInstance!);
 		}
+                return result as any;
 	}
 
 	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.getSyncAccessor, function (
@@ -310,7 +312,7 @@ function extendInstance(
 		return getAccessorChainOrRunSync(opts, false) as FxOrmAssociation.InstanceAssociatedInstance | FxOrmAssociation.InstanceAssociatedInstance[];
 	});
 
-	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.getAccessor, function (
+	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.getAccessor, function (this: any,
 		opts?: FxOrmModel.ModelOptions__Find,
 		cb?: FxOrmCommon.GenericCallback<FxOrmAssociation.InstanceAssociatedInstance>
 	): FxOrmQuery.IChainFind {
@@ -324,7 +326,7 @@ function extendInstance(
 		if (withCallback) {
 			process.nextTick(() => {
 				const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance>(getAccessorChainOrRunSync, [opts, !withCallback]);
-				Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb });
+				Utilities.takeAwayResult(syncResponse as any, { no_throw: true, callback: cb });
 			});
 
 			return this;
@@ -341,12 +343,12 @@ function extendInstance(
 		let results = [] as FxOrmInstance.Instance[] | FxOrmInstance.Instance;
 		let hookHandlr = null;
 
-		const $ref = <FxOrmAssociation.__AssocHooksCtx>{
+		const $ref = {
 			instance: Instance,
 			association: association.reversed ? null : OtherInstance,
 			associations: association.reversed ? inst_arr : null,
 			useChannel: Utilities.reusableChannelGenerator()
-		};
+		} as FxOrmAssociation.__AssocHooksCtx;
 
 		if (association.reversed) {
 			hookHandlr = Utilities.makeHandlerDecorator({ thisArg: Instance }, () => {
@@ -365,7 +367,7 @@ function extendInstance(
 				};
 				results = Utilities.parallelQueryIfPossible(
 					false,
-					$ref.associations,
+					$ref.associations!,
 					runReversed
 				);
 			})
@@ -408,13 +410,13 @@ function extendInstance(
 		return results;
 	});
 
-	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.setAccessor, function (
+	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.setAccessor, function (this: any,
 		OtherInstance: FxOrmInstance.Instance | FxOrmInstance.Instance[],
 		cb?: FxOrmCommon.GenericCallback<FxOrmInstance.Instance>
 	) {
 		process.nextTick(() => {
 			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance | FxOrmInstance.Instance[]>(Instance[association.setSyncAccessor], [ OtherInstance ]);
-			Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
+			Utilities.takeAwayResult(syncResponse as any, { no_throw: true, callback: cb })
 		});
 
 		return this;
@@ -422,12 +424,12 @@ function extendInstance(
 	
 	// only non-reversed could delete associated instance
 	if (!association.reversed && !association.__for_extension) {
-		Utilities.addHiddenUnwritableMethodToInstance(Instance, association.delSyncAccessor, function (
+		Utilities.addHiddenUnwritableMethodToInstance(Instance, association.delSyncAccessor, function (this: any,
 		) {
-			const $ref = <Record<string, any>>{
+			const $ref = {
 				instance: Instance,
 				useChannel: Utilities.reusableChannelGenerator()
-			};
+			} as Record<string, any>;
 			Hook.wait(
 				Instance,
 				association.hooks[`beforeRemove`],
@@ -450,12 +452,12 @@ function extendInstance(
 			return this;
 		}, {});
 
-		Utilities.addHiddenUnwritableMethodToInstance(Instance, association.delAccessor, function (
-			cb?: FxOrmCommon.GenericCallback<void>
+		Utilities.addHiddenUnwritableMethodToInstance(Instance, association.delAccessor, function (this: any,
+			cb?: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]>
 		) {
 			process.nextTick(() => {
 				const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance | FxOrmInstance.Instance[]>(Instance[association.delSyncAccessor]);
-				Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
+				Utilities.takeAwayResult(syncResponse as any, { no_throw: true, callback: cb })
 			});
 			
 			return this;
@@ -469,14 +471,14 @@ function autoFetchInstance(
 	opts: FxOrmAssociation.AutoFetchInstanceOptions,
 ) {
 	if (!Instance.saved())
-		return ;
+		return undefined as any;
 
 	if (!opts.hasOwnProperty("autoFetchLimit") || typeof opts.autoFetchLimit === "undefined") {
 		opts.autoFetchLimit = association.autoFetchLimit;
 	}
 
 	if (opts.autoFetchLimit === 0 || (!opts.autoFetch && !association.autoFetch))
-		return ;
+		return undefined as any;
 
 	/**
 	 * When we have a new non persisted instance for which the association field (eg owner_id)
@@ -488,5 +490,5 @@ function autoFetchInstance(
 		Instance[association.getSyncAccessor]({ autoFetchLimit: opts.autoFetchLimit - 1 });
 	}
 
-	return ;
+	return undefined as any;
 }

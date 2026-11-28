@@ -1,6 +1,11 @@
-import vm = require('vm')
-import path = require('path')
-import uuid = require('uuid')
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { Pool as TarnPool, TimeoutError as TarnTimeoutError } from './deps/tarn/tarn';
+const require = createRequire(import.meta.url);
+const vm = require('vm');
+const path = require('path');
+const uuid = require('uuid');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const __root = path.resolve(__dirname, '../')
 
@@ -32,7 +37,7 @@ export default class Box extends vm.SandBox {
             'assert': require('assert'),
             'crypto': require('crypto'),
             'timers': require('timers'),
-            'tarn': require('./deps/tarn/dist/tarn'),
+            'tarn': { Pool: TarnPool, TimeoutError: TarnTimeoutError },
         }, __require, __global)
 
         patchMods.call(this);

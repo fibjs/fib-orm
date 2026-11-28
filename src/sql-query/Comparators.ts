@@ -1,4 +1,4 @@
-import { FxSqlQueryComparator, FxSqlQueryComparatorFunction } from "./Typo/Comparators";
+import type { FxSqlQueryComparator, FxSqlQueryComparatorFunction } from "./Typo/Comparators";
 
 type FuncOpts = FxSqlQueryComparatorFunction.__Options;
 type between = FxSqlQueryComparatorFunction.between
@@ -86,7 +86,7 @@ function not_in (v: any, opts?: FuncOpts) {
 	}, 'not_in');
 };
 
-export = {
+export default {
 	between,
 	not_between,
 	like,

@@ -1,4 +1,5 @@
-export import Utils = require('./utils');
+import * as Utils from './utils';
+export { Utils };
 
 export type { FxOrmCoreCallbackNS } from './callback';
 export type { FxOrmCoreSyncNS } from './sync';

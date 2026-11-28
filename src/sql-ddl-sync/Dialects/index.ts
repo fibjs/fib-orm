@@ -1,7 +1,10 @@
-import { FxOrmSqlDDLSync__Dialect } from '../Typo/Dialect'
-export import mysql = require('./mysql')
-export import sqlite = require('./sqlite')
-
-export import postgresql = require('./postgresql');
-export const mssql = null as FxOrmSqlDDLSync__Dialect.Dialect<Class_DbConnection>
-export import dm = require('./dm')
+import * as mysql from './mysql';
+export { mysql };
+import * as sqlite from './sqlite';
+export { sqlite };
+import * as postgresql from './postgresql';
+export { postgresql };
+import * as mssql from './mssql';
+export { mssql };
+import * as dm from './dm';
+export { dm };

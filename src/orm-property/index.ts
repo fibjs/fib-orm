@@ -9,6 +9,7 @@ export function transformer(type: 'psql'): typeof Transformers['postgresql']
 export function transformer(type: 'postgresql'): typeof Transformers['postgresql']
 export function transformer(type: 'sqlite'): typeof Transformers['sqlite']
 export function transformer(type: 'dm'): typeof Transformers['dm']
+export function transformer(type: 'mssql'): typeof Transformers['mssql']
 export function transformer(type: string) {
     switch (type) {
         case 'psql':
@@ -16,6 +17,8 @@ export function transformer(type: string) {
             return Transformers['postgresql'];
         case 'dm':
             return Transformers['dm'];
+        case 'mssql':
+            return Transformers['mssql'];
         case 'postgresql':
         case 'mysql':
         case 'sqlite':
@@ -28,4 +31,4 @@ export function transformer(type: string) {
 export { defineCustomType } from './customTypes';
 
 // TODO: add type test for it
-export { ExtractColumnInfo } from './Property';
+export type { ExtractColumnInfo } from './Property';

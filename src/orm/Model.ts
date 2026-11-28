@@ -1,34 +1,35 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 /// <reference lib="es2017" />
 
-import util = require('util')
+const util = require('util');
+import type { FxOrmModel } from './Typo/model';
 
-import { FxOrmModel } from './Typo/model';
-
-import ChainFind         = require("./ChainFind");
+import ChainFind from './ChainFind';
 import { Instance }      from "./Instance";
-import LazyLoad          = require("./LazyLoad");
-import ManyAssociation   = require("./Associations/Many");
-import OneAssociation    = require("./Associations/One");
-import ExtendAssociation = require("./Associations/Extend");
-import Property          = require("./Property");
-import Singleton         = require("./Singleton");
-import Utilities         = require("./Utilities");
-import Validators        = require("./Validators");
+import * as LazyLoad from './LazyLoad';
+import * as ManyAssociation from './Associations/Many';
+import * as OneAssociation from './Associations/One';
+import * as ExtendAssociation from './Associations/Extend';
+import * as Property from './Property';
+import * as Singleton from './Singleton';
+import * as Utilities from './Utilities';
+import * as Validators from './Validators';
 import ORMError from "./Error";
-import Hook              = require("./Hook");
-import AggregateFunctions = require("./AggregateFunctions");
+import * as Hook from './Hook';
+import AggregateFunctions from './AggregateFunctions';
 import * as Helpers from './Helpers';
 import { getMapsToFromPropertyHash } from './Associations/_utils';
-import { FxOrmAssociation } from './Typo/assoc';
-import { FxOrmProperty } from './Typo/property';
-import { FxOrmInstance } from './Typo/instance';
-import { FxOrmCommon } from './Typo/_common';
-import { FxOrmNS } from './Typo/ORM';
-import { FxOrmSqlDDLSync } from '../sql-ddl-sync/index';
-import { FxOrmDMLDriver } from './Typo/DMLDriver';
-import { FxOrmError } from './Typo/Error';
-import { FxOrmQuery } from './Typo/query';
-import fc = require('fib-cache');
+import type { FxOrmAssociation } from './Typo/assoc';
+import type { FxOrmProperty } from './Typo/property';
+import type { FxOrmInstance } from './Typo/instance';
+import type { FxOrmCommon } from './Typo/_common';
+import type { FxOrmNS } from './Typo/ORM';
+import type { FxOrmSqlDDLSync } from '../sql-ddl-sync/index';
+import type { FxOrmDMLDriver } from './Typo/DMLDriver';
+import type { FxOrmError } from './Typo/Error';
+import type { FxOrmQuery } from './Typo/query';
+const fc = require('fib-cache');
 
 import type {
     FxSqlQuerySubQuery,
@@ -118,7 +119,10 @@ export const Model = function (
 				}
 			}
 			if (!found_assoc) {
-				delete data[k];
+				const desc = Object.getOwnPropertyDescriptor(data, k);
+				if (!desc || desc.configurable) {
+					delete data[k];
+				}
 			}
 		}
 
@@ -135,7 +139,7 @@ export const Model = function (
 		};
 
 		const instance = new Instance(model, {
-			uid                    : inst_opts.uid, // singleton unique id
+			uid                    : inst_opts.uid || m_opts.uid, // singleton unique id
 			keys                   : m_opts.keys,
 			isNew                  : inst_opts.isNew || false,
 			isShell                : inst_opts.isShell || false,
@@ -183,8 +187,8 @@ export const Model = function (
 	        if (data.length == m_opts.keys.length) {
 	            const data2: FxOrmModel.ModelInstanceConstructorOptions[0] = {};
 	            for (let i = 0; i < m_opts.keys.length; i++) {
-	                data2[m_opts.keys[i]] = data[i++];
-	            }
+				data2[m_opts.keys[i]] = data[i];
+			}
 
 	            return createInstanceSync(data2, { isShell: true });
 	        }
@@ -306,7 +310,7 @@ export const Model = function (
 	};
 
 	const collectParamsForGet = function (ids: any[]) {
-		let options    = <FxOrmModel.ModelOptions__Get>{};
+		let options    = {} as FxOrmModel.ModelOptions__Get;
 
 		ids = ids.filter(x => x !== undefined && x !== null)
 		if (typeof ids[ids.length - 1] === "object" && !Array.isArray(ids[ids.length - 1])) {
@@ -332,16 +336,16 @@ export const Model = function (
 			Utilities.disAllowOpForVModel(model, 'model.get');
 		}
 
-		const conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		const conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 		let prop: FxOrmProperty.NormalizedProperty;
 
 		const { options, ids } = collectParamsForGet(args);
 
 		for (let i = 0; i < keyProperties.length; i++) {
 			prop = keyProperties[i];
-			conditions[prop.mapsTo] = ids[i];
+			conditions[prop.mapsTo || prop.name] = ids[i];
 		}
-		Utilities.filterWhereConditionsInput(conditions, model);
+		Utilities.filterWhereConditionsInput(conditions!, model);
 
 		if (!options.hasOwnProperty("autoFetch")) {
 			options.autoFetch = m_opts.autoFetch;
@@ -376,11 +380,9 @@ export const Model = function (
 					}
 				);
 			} catch (ex) {
-				err = ex;
-
-				if (err)
-					throw new ORMError(err.message, 'QUERY_ERROR', { originalCode: err.code });
-			}
+                                const code = typeof ex === 'object' && ex !== null && 'code' in ex ? String(ex.code) : undefined;
+                                throw new ORMError(ex instanceof Error ? ex.message : String(ex), 'QUERY_ERROR', code ? { originalCode: code } : undefined);
+                        }
 
 			if (founditems.length === 0) {
 				throw new ORMError("Not found", 'NOT_FOUND', { model: m_opts.table });
@@ -415,36 +417,30 @@ export const Model = function (
 		this: FxOrmModel.Model,
 		...args: any[]
 	) {
-		let cb: FxOrmModel.ModelMethodCallback__Get = null;
+		const cb = Helpers.pickCallback<FxOrmModel.ModelMethodCallback__Get>(args);
 
-		Helpers.selectArgs(args, function (arg_type, arg) {
-			switch (arg_type) {
-				case 'function':
-					cb = arg;
-					break;
-			}
-		});
-		args = args.filter(x => x !== cb);
+            args = args.filter(x => x !== cb);
 
-		if (typeof cb !== "function")
-			throw new ORMError("Missing Model.get() callback", 'MISSING_CALLBACK', { model: m_opts.table });
-		
-		collectParamsForGet(args);
+            if (!cb)
+                    throw new ORMError("Missing Model.get() callback", 'MISSING_CALLBACK', { model: m_opts.table });
 
-		process.nextTick(() => {
-			const syncReponse = Utilities.catchBlocking<FxOrmInstance.Instance>(model.getSync, args, { thisArg: model });
-			Utilities.takeAwayResult(syncReponse, { no_throw: true, callback: cb });
-		});
+            collectParamsForGet(args);
+
+            process.nextTick(() => {
+                    const syncReponse = Utilities.catchBlocking<FxOrmInstance.Instance>(model.getSync, args, { thisArg: model });
+                    Utilities.takeAwayResult(syncReponse, { no_throw: true, callback: cb });
+            });
 
 		return this;
 	};
 
 	const chainOrRunSync = function (
-		this: FxOrmModel.Model
+		this: FxOrmModel.Model,
+		..._args: any[]
 	) {
-		let conditions: FxSqlQuerySubQuery.SubQueryConditions = null;
-		let options = <FxOrmModel.ModelOptions__Find>{};
-		let order: FxOrmModel.ModelOptions__Find['order'] = null;
+		let conditions: FxSqlQuerySubQuery.SubQueryConditions | null = null;
+		let options = {} as FxOrmModel.ModelOptions__Find;
+		let order: FxOrmModel.ModelOptions__Find['order'] = [];
 		let merges: FxOrmQuery.ChainFindMergeInfo[] = [];
 
 		Helpers.selectArgs(arguments, (arg_type, arg) => {
@@ -460,7 +456,7 @@ export const Model = function (
 					} else {
 						if (conditions === null) {
 							conditions = { ...arg };
-							Utilities.filterWhereConditionsInput(conditions, model);
+							Utilities.filterWhereConditionsInput(conditions!, model);
 						} else {
 							if (options.hasOwnProperty("limit")) {
 								arg.limit = options.limit;
@@ -468,7 +464,7 @@ export const Model = function (
 							options = arg;
 
 							if (options.hasOwnProperty("__merge")) {
-								merges = Utilities.combineMergeInfoToArray(options.__merge);
+								merges = Utilities.combineMergeInfoToArray(options.__merge || []);
 								merges.forEach(merge => {
 									if (!Array.isArray(merge.select) || !merge.select.length) {
 										merge.select = [];
@@ -481,7 +477,7 @@ export const Model = function (
 										if (typeof field === 'object') return field;
 
 										const propname = field;
-										const mapsTo = options.extra[field]?.mapsTo || field;
+										const mapsTo = options.extra?.[field]?.mapsTo || field;
 
 										return {
 											as: propname,
@@ -552,10 +548,10 @@ export const Model = function (
 			keys: m_opts.keys,
 			table: base_table,
 			driver: m_opts.driver,
-			conditions: conditions,
+			conditions: conditions!,
 			associations: many_associations,
 			limit: options.limit,
-			order: normalized_order,
+			order: normalized_order || [],
 			merge: merges,
 			exists: options.exists || [],
 			offset: options.offset,
@@ -607,7 +603,7 @@ export const Model = function (
 		this:FxOrmModel.Model,
 		...args: any[]
 	) {
-		var cb: FxOrmModel.ModelMethodCallback__Find = null;
+		var cb: FxOrmModel.ModelMethodCallback__Find | null = null;
 		if (typeof util.last(args) === 'function')
 			cb = args.pop();
 
@@ -632,26 +628,20 @@ export const Model = function (
 	};
 
 	model.one = function (...args: any[]) {
-		var cb: FxOrmModel.ModelMethodCallback__Get = null;
+		const cb = Helpers.pickCallback<FxOrmModel.ModelMethodCallback__Get>(args);
 
-		Helpers.selectArgs(args, function (arg_type, arg) {
-			switch (arg_type) {
-				case 'function':
-					cb = arg;
-					break;
-			}
-		});
-		args = args.filter(x => x !== cb);
+            args = args.filter(x => x !== cb);
 
-		if (typeof cb !== "function") {
-		    throw new ORMError("Missing Model.one() callback", 'MISSING_CALLBACK', { model: m_opts.table });
-		}
+            if (!cb) {
+                throw new ORMError("Missing Model.one() callback", 'MISSING_CALLBACK', { model: m_opts.table });
+            }
 
-		const newCb = function (err: Error, results: FxOrmInstance.Instance[]) {
+            const done = cb;
+		const newCb = function (err: FxOrmError.ExtendedError | null, results: FxOrmInstance.Instance[]) {
 			if (err)
-				return cb(err);
+				return done(err);
 
-			return cb(null, results.length ? results[0] : null);
+			return (done as any)(null, results.length ? results[0] : null);
 		}
 
 		args.push(1);	
@@ -668,12 +658,12 @@ export const Model = function (
 
 		if (conditions) {
 			conditions = Utilities.checkConditions(conditions, one_associations);
-			Utilities.filterWhereConditionsInput(conditions, model);
+			Utilities.filterWhereConditionsInput(conditions!, model);
 		}
 
 		const data = m_opts.driver.count(
 			m_opts.table,
-			conditions,
+			conditions || {},
 			{}
 		);
 
@@ -684,24 +674,21 @@ export const Model = function (
 	};
 
 	model.count = function () {
-		var conditions: FxSqlQuerySubQuery.SubQueryConditions = null;
-		var cb: FxOrmModel.ModelMethodCallback__Count         = null;
+		var conditions: FxSqlQuerySubQuery.SubQueryConditions = {};
+		const cb = Helpers.pickCallback<FxOrmModel.ModelMethodCallback__Count>(arguments);
 
 		Helpers.selectArgs(arguments, (arg_type, arg) => {
 			switch (arg_type) {
 				case "object":
 					conditions = arg;
 					break;
-				case "function":
-					cb = arg;
-					break;
 			}
 		});
 
-		if (typeof cb !== "function") {
-		    throw new ORMError("Missing Model.count() callback", 'MISSING_CALLBACK', { model: m_opts.table });
+		if (!cb) {
+			throw new ORMError("Missing Model.count() callback", 'MISSING_CALLBACK', { model: m_opts.table });
 		}
-		
+
 		process.nextTick(() => {
 			const syncResponse = Utilities.catchBlocking(model.countSync, [conditions, cb], {thisArg: model});
 			Utilities.takeAwayResult(syncResponse, { callback: cb });
@@ -713,7 +700,7 @@ export const Model = function (
 	model.aggregate = function () {
 		Utilities.disAllowOpForVModel(model, 'model.aggregate');
 
-		var conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		var conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 		var propertyList: string[] = [];
 
 		Helpers.selectArgs(arguments, (arg_type, arg) => {
@@ -728,7 +715,7 @@ export const Model = function (
 
 		if (conditions) {
 			conditions = Utilities.checkConditions(conditions, one_associations);
-			Utilities.filterWhereConditionsInput(conditions, model);
+			Utilities.filterWhereConditionsInput(conditions!, model);
 		}
 
 		return new AggregateFunctions({
@@ -744,7 +731,7 @@ export const Model = function (
 	model.existsSync = function (...ids) {
 		Utilities.disAllowOpForVModel(model, 'model.exists');
 
-		let conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		let conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 
 		/**
 		 * assign keys' id columns comparator-eq value
@@ -791,7 +778,7 @@ export const Model = function (
 
 		if (conditions) {
 			conditions = Utilities.checkConditions(conditions, one_associations);
-			Utilities.filterWhereConditionsInput(conditions, model);
+			Utilities.filterWhereConditionsInput(conditions!, model);
 		}
 
 		const data = m_opts.driver.count(m_opts.table, conditions, {});
@@ -803,7 +790,13 @@ export const Model = function (
 	}
 
 	model.exists = function (...ids) {
-		var cb: FxOrmModel.ModelMethodCallback__Boolean  = ids.pop() as any;
+		var cb: FxOrmModel.ModelMethodCallback__Boolean | null = null;
+		const candidate = ids.pop();
+		if (typeof candidate === 'function') {
+			cb = candidate;
+		} else if (candidate !== undefined) {
+			ids.push(candidate);
+		}
 
 		if (typeof cb !== "function") {
 		    throw new ORMError("Missing Model.exists() callback", 'MISSING_CALLBACK', { model: m_opts.table });
@@ -816,12 +809,12 @@ export const Model = function (
 	}
 
 	model.create = function (...args: any[]) {
-		var done: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]>        = null;
+		const doneHolder: { value: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]> | null } = { value: null };
 		Helpers.selectArgs(arguments, (arg_type, arg, idx) => {
 			switch (arg_type) {
 				case "function":
-					done = arg;
-					args = args.filter(x => x !== done)
+					doneHolder.value = arg;
+					args = args.filter(x => x !== doneHolder.value)
 					break;
 			}
 		});
@@ -832,7 +825,7 @@ export const Model = function (
 			{ thisArg: model }
 		)
 
-		Utilities.takeAwayResult(syncResponse, { callback: done });
+		Utilities.takeAwayResult(syncResponse, { callback: doneHolder.value || undefined });
 
 		return syncResponse.result;
 	}
@@ -976,7 +969,7 @@ export const Model = function (
 			delete prop.klass;
 		}
 
-		fieldToPropertyMap[prop.mapsTo] = prop;
+		fieldToPropertyMap[prop.mapsTo!] = prop;
 
 		if (prop.required) {
 			model.prependValidation(prop.name, Validators.required());
@@ -998,7 +991,7 @@ export const Model = function (
 					a: prop.mapsTo, sql: cType.datastoreGet(prop, m_opts.db.driver.query)
 				});
 			} else {
-				model_selectable_fields.push(prop.mapsTo);
+				model_selectable_fields.push(prop.mapsTo!);
 			}
 		}
 
@@ -1038,8 +1031,8 @@ export const Model = function (
 	}
 
 	let p: FxOrmProperty.NormalizedProperty,
-		keyPrimaryP: FxOrmProperty.NormalizedProperty = null,
-		keyP: FxOrmProperty.NormalizedProperty = null;
+		keyPrimaryP: FxOrmProperty.NormalizedProperty = null as any,
+		keyP: FxOrmProperty.NormalizedProperty = null as any;
 	// standardize properties
 	for (let k in m_opts.properties) {
 		p = model.addProperty(m_opts.properties[k], { name: k });
@@ -1112,7 +1105,7 @@ export function listFindByChainOrRunSync (
 	const { callback: cb, is_sync = false } = opts
 	
 	self_options = self_options || {};
-	const merges = Utilities.combineMergeInfoToArray(self_options.__merge);
+	const merges = Utilities.combineMergeInfoToArray(self_options.__merge || []);
 
 	const tableCountHash = {} as {[t: string]: number}
 	function countTable (t: string, is_add: boolean = false) {
@@ -1230,7 +1223,7 @@ export function listFindByChainOrRunSync (
 	self_options.extra = {};
 
 	if (typeof cb === "function") {
-		return model.find.call(model, self_conditions, self_options, cb);
+		return (model.find as any).call(model, self_conditions, self_options, cb);
 	}
 
 	const chain = model.find(self_conditions, self_options);

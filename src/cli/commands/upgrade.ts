@@ -1,7 +1,9 @@
-import child_process = require('child_process')
-import chalk = require('@fibjs/chalk')
-import ora from '@fibcli/ora'
-import { wrapSubcommand } from "@fibcli/make-cli";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const child_process = require('child_process');
+const chalk = require('chalk');
+const ora = require('ora');
+import { wrapSubcommand } from '../wrapSubcommand';
 import { checkUpgrade, parsePkgInfo } from '../helpers/package';
 
 const LOGPREFIX = `[upgrade]`;
@@ -38,7 +40,7 @@ export default wrapSubcommand({
             return ;
         }
 
-        const result = checkResult.result;
+        const result = checkResult.result!;
 
         console.log();
         console.log(`${chalk.blue(LOGPREFIX)} local  version : ${chalk.green(result.currentVersion)}`)

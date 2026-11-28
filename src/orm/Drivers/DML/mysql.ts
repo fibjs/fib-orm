@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import type { FxDbDriverNS, IDbDriver } from "../../../db-driver/index";
 import type { FxOrmDMLDriver } from "../../Typo/DMLDriver";
 import type { FxOrmDb } from "../../Typo/Db";
@@ -5,14 +7,15 @@ import type { FxOrmQuery } from "../../Typo/query";
 import type { FxOrmProperty } from "../../Typo/property";
 import type { FxOrmCommon } from "../../Typo/_common";
 
-import util = require("util");
+import * as Debug from '../../Debug';
+const util = require("util");
 
 import { Database } from "../DB/mysql";
-import shared = require("./_shared");
-import DDL = require("./_ddl-sql");
-import { FxSqlQuery, Query } from "../../../sql-query/Query";
-import Sync = require("../../../sql-ddl-sync/index");
-import utils = require("./_utils");
+import * as shared from './_shared';
+import * as DDL from './_ddl-sql';
+import {type FxSqlQuery, Query} from "../../../sql-query/Query";
+import * as Sync from '../../../sql-ddl-sync/index';
+import * as utils from './_utils';
 import * as Utilities from "../../Utilities";
 import { filterFieldsOnFind, safeParseJson } from "./_dml-helpers";
 
@@ -66,7 +69,7 @@ export const Driver: FxOrmDMLDriver.DMLDriverConstructor_MySQL = function (
 util.extend(Driver.prototype, shared, DDL);
 
 Driver.prototype.ping = function (
-	this: FxOrmDMLDriver.DMLDriver_MySQL, cb: FxOrmCommon.VoidCallback
+	this: FxOrmDMLDriver.DMLDriver_MySQL, cb?: FxOrmCommon.VoidCallback
 ) {
 	this.db.ping();
 
@@ -80,8 +83,8 @@ Driver.prototype.on = function (
 	this: FxOrmDMLDriver.DMLDriver_MySQL, ev: string, cb?: FxOrmCommon.VoidCallback
 ) {
 	if (ev == "error") {
-		this.db.eventor.on("error", cb);
-		this.db.eventor.on("unhandledError", cb);
+		if (cb) this.db.eventor.on("error", cb);
+		if (cb) this.db.eventor.on("unhandledError", cb);
 	}
 	return this;
 };
@@ -117,7 +120,7 @@ Driver.prototype.reconnect = function (
 };
 
 Driver.prototype.close = function (
-	this: FxOrmDMLDriver.DMLDriver_MySQL, cb: FxOrmCommon.VoidCallback
+	this: FxOrmDMLDriver.DMLDriver_MySQL, cb?: FxOrmCommon.VoidCallback
 ) {
 	const errResults = Utilities.catchBlocking(
 		() => this.db.close()
@@ -132,10 +135,10 @@ Driver.prototype.getQuery = function (this: FxOrmDMLDriver.DMLDriver_MySQL): FxS
 };
 
 Driver.prototype.execSimpleQuery = function <T = any>(
-	query: string, cb: FxOrmCommon.GenericCallback<T>
+	query: string, cb?: FxOrmCommon.GenericCallback<T>
 ) {
 	if (this.opts.debug) {
-		require("../../Debug").sql('mysql', query);
+		Debug.sql('mysql', query);
 	}
 
 	return this.db.query(query, cb);
@@ -162,7 +165,7 @@ Driver.prototype.find = function (
 		selectVirtualFields: opts.selectVirtualFields || []
 	};
 	let q = this.query.select();
-	q = typeof opts?.generateSqlSelect === 'function' ? opts?.generateSqlSelect.call(this, ctx, q) || q : Utilities.DEFAULT_GENERATE_SQL_QUERY_SELECT.call(this, ctx, q);
+	q = (((opts?.generateSqlSelect || Utilities.DEFAULT_GENERATE_SQL_QUERY_SELECT) as any).call(this, ctx, q) || q) as any;
 
 	if (opts.offset) {
 		q.offset(opts.offset);
@@ -174,10 +177,10 @@ Driver.prototype.find = function (
 		q.limit('18446744073709551615');
 	}
 
-	utils.buildBaseConditionsToQuery.apply(this, [q, pure_table, conditions, opts.topConditions]);
-	utils.buildOrderToQuery.apply(this, [q, opts.order]);
-	utils.buildMergeToQuery.apply(this, [q, opts.merge, conditions]);
-	utils.buildExistsToQuery.apply(this, [q, alias, opts.exists]);
+	(utils.buildBaseConditionsToQuery as any).apply(this, [q, pure_table, conditions, opts.topConditions]);
+	(utils.buildOrderToQuery as any).apply(this, [q, opts.order]);
+	(utils.buildMergeToQuery as any).apply(this, [q, opts.merge, conditions]);
+	(utils.buildExistsToQuery as any).apply(this, [q, alias, opts.exists]);
 
 	const results = this.execSimpleQuery(q.build());
 
@@ -200,9 +203,9 @@ Driver.prototype.count = function (
 		.from(from_tuple)
 		.count(null, 'c');
 
-	utils.buildBaseConditionsToQuery.apply(this, [q, pure_table, conditions]);
-	utils.buildMergeToQuery.apply(this, [q, opts.merge, conditions]);
-	utils.buildExistsToQuery.apply(this, [q, alias, opts.exists]);
+	(utils.buildBaseConditionsToQuery as any).apply(this, [q, pure_table, conditions]);
+	(utils.buildMergeToQuery as any).apply(this, [q, opts.merge, conditions]);
+	(utils.buildExistsToQuery as any).apply(this, [q, alias, opts.exists]);
 
 	return this.execSimpleQuery(q.build(), cb);
 };
@@ -226,7 +229,7 @@ Driver.prototype.insert = function (
 			} else {
 				for (let i = 0, prop: FxOrmProperty.NormalizedProperty; i < keyProperties.length; i++) {
 					prop = keyProperties[i];
-					ids[prop.name] = data[prop.mapsTo];
+					ids[prop.name] = data[prop.mapsTo!];
 				}
 			}
 		}
@@ -303,7 +306,7 @@ Driver.prototype.valueToProperty = function (
 		default:
 			customType = this.customTypes[property.type];
 			if (customType && 'valueToProperty' in customType) {
-				value = customType.valueToProperty(value, property);
+				value = customType.valueToProperty!(value, property);
 			}
 	}
 	return value;
@@ -333,7 +336,7 @@ Driver.prototype.propertyToValue = function (
 		default:
 			const customType = this.customTypes[property.type];
 			if (customType && 'propertyToValue' in customType) {
-				value = customType.propertyToValue(value);
+				value = customType.propertyToValue!(value);
 			}
 	}
 	return value;

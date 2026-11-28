@@ -1,14 +1,14 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 /// <reference lib="es5" />
 
-import util = require('util');
+const util = require('util');
 
-import _flatten = require('lodash.flatten')
-
-import Hook = require("../Hook");
-import Settings = require("../Settings");
-import Property = require("../Property");
+import * as Hook from '../Hook';
+import * as Settings from '../Settings';
+import * as Property from '../Property';
 import ORMError from "../Error";
-import Utilities = require("../Utilities");
+import * as Utilities from '../Utilities';
 import { ACCESSOR_KEYS, addAssociationInfoToModel, getMapsToFromPropertyHash } from './_utils';
 import { listFindByChainOrRunSync } from '../Model';
 import * as Helpers from '../Helpers';
@@ -61,13 +61,13 @@ export function prepare(
 	Model.hasMany = function () {
 		Utilities.disAllowOpForVModel(Model, 'model.hasMany');
 
-		let name: string,
-			makeKey: boolean,
-			mergeId: Record<string, FxOrmProperty.NormalizedProperty>,
-			mergeAssocId: Record<string, FxOrmProperty.NormalizedProperty>;
+		let name!: string,
+			makeKey!: boolean,
+			mergeId!: Record<string, FxOrmProperty.NormalizedProperty>,
+			mergeAssocId!: Record<string, FxOrmProperty.NormalizedProperty>;
 
 		let OtherModel: FxOrmModel.Model = Model;
-		let props: Record<string, FxOrmProperty.NormalizedProperty> | Record<string, FxOrmModel.ModelPropertyDefinition> = null;
+		let props: Record<string, FxOrmProperty.NormalizedProperty> = null as any;
 		let assoc_options: FxOrmAssociation.AssociationDefinitionOptions_HasMany = {};
 
 		for (let i = 0; i < arguments.length; i++) {
@@ -80,7 +80,7 @@ export function prepare(
 					break;
 				case 'object':
 					if (props === null) {
-						props = arguments[i];
+						props = arguments[i] as Record<string, FxOrmProperty.NormalizedProperty>;
 					} else {
 						assoc_options = arguments[i];
 					}
@@ -92,7 +92,7 @@ export function prepare(
 
 		for (let i = 0; i < db.plugins.length; i++) {
 			if (typeof db.plugins[i].beforeHasMany === "function") {
-				db.plugins[i].beforeHasMany(Model, {
+				(db.plugins[i].beforeHasMany as (...args: any[]) => any)(Model, {
 					association_name: name,
 					ext_model: OtherModel,
 					assoc_props: props,
@@ -116,28 +116,28 @@ export function prepare(
 		// restrain association.props[any].name not same with Model[any].name
 		throwErrorIfExtraPropertyNameRepeat(OtherModel, props);
 
-		makeKey = assoc_options.key || Settings.defaults().hasMany.key;
+		makeKey = !!(assoc_options.key || Settings.defaults().hasMany.key);
 
 		mergeId = Utilities.convertPropToJoinKeyProp(
 			Utilities.wrapFieldObject({
-				field: assoc_options.mergeId, model: Model, altName: Model.table
+				field: assoc_options.mergeId as any, model: Model, altName: Model.table
 			}) ||
-			Utilities.formatAssociatedField(Model, Model.table, true, assoc_options.reversed),
+			Utilities.formatAssociatedField(Model, Model.table, true, !!assoc_options.reversed),
 			{ makeKey: makeKey, required: true }
 		);
 
 		mergeAssocId = Utilities.convertPropToJoinKeyProp(
 			Utilities.wrapFieldObject({
-				field: assoc_options.mergeAssocId, model: OtherModel, altName: name
+				field: assoc_options.mergeAssocId as any, model: OtherModel, altName: name
 			}) ||
-			Utilities.formatAssociatedField(OtherModel, name, true, assoc_options.reversed),
+			Utilities.formatAssociatedField(OtherModel, name, true, !!assoc_options.reversed),
 			{ makeKey: makeKey, required: true }
 		)
 
 		const associationSemanticNameCore = assoc_options.name || Utilities.formatNameFor("assoc:hasMany", name);
 		
-		const fieldhash = Utilities.wrapFieldObject({ field: assoc_options.field, model: OtherModel, altName: Model.table }) || Utilities.formatAssociatedField(Model, name, true, assoc_options.reversed)
-		const association = <FxOrmAssociation.InstanceAssociationItem_HasMany>{
+		const fieldhash = Utilities.wrapFieldObject({ field: assoc_options.field as any, model: OtherModel, altName: Model.table }) || Utilities.formatAssociatedField(Model, name, true, !!assoc_options.reversed)
+		const association = {
 			name: name,
 			model: OtherModel,
 			props: props,
@@ -157,7 +157,7 @@ export function prepare(
 			modelFindByAccessor: assoc_options.modelFindByAccessor || (ACCESSOR_KEYS.modelFindBy + associationSemanticNameCore),
 
 			hooks: {...assoc_options.hooks},
-		};
+		} as FxOrmAssociation.InstanceAssociationItem_HasMany;
 		Utilities.fillSyncVersionAccessorForAssociation(association);
 		Utilities.addHookPatchHelperForAssociation(association);
 
@@ -179,9 +179,9 @@ export function prepare(
 
 		const findByAccessorChainOrRunSync = function (is_sync: boolean = false) {
 			return function () {
-				var cb: FxOrmModel.ModelMethodCallback__Find = null,
-					conditions: FxOrmModel.ModelQueryConditions__Find = null,
-					right_find_opts: FxOrmAssociation.ModelAssociationMethod__FindByOptions = null;
+				var cb: FxOrmModel.ModelMethodCallback__Find | null = null,
+					conditions: FxOrmModel.ModelQueryConditions__Find | null = null,
+					right_find_opts: FxOrmAssociation.ModelAssociationMethod__FindByOptions | null = null;
 
 				for (let i = 0; i < arguments.length; i++) {
 					switch (typeof arguments[i]) {
@@ -192,7 +192,7 @@ export function prepare(
 							if (conditions === null) {
 								conditions = { ...arguments[i] };
 							} else if (right_find_opts === null) {
-								right_find_opts = arguments[i];
+								right_find_opts = arguments[i] as FxOrmAssociation.ModelAssociationMethod__FindByOptions;
 							}
 							break;
 					}
@@ -204,7 +204,7 @@ export function prepare(
 
 				right_find_opts = right_find_opts || {};
 
-				const extraWhere = Utilities.extractHasManyExtraConditions(association, conditions)
+				const extraWhere = Utilities.extractHasManyExtraConditions(association, conditions) || {}
 				// only set exists conditions when extraWhere is not empty
 				if (Object.keys(extraWhere).length > 0) {
 					// always set it only 1 element
@@ -238,17 +238,17 @@ export function prepare(
 					[
 						{
 							association_name: association.name,
-							conditions: conditions
+							conditions: conditions!
 						},
 					],
 					right_find_opts,
-					{ callback: cb, is_sync }
+					{ callback: cb || undefined, is_sync }
 				);
 			}
 		}
 
-		Model[association.modelFindByAccessor] = findByAccessorChainOrRunSync();
-		Model[association.modelFindBySyncAccessor] = findByAccessorChainOrRunSync(true);
+		Model[association.modelFindByAccessor!] = findByAccessorChainOrRunSync();
+		Model[association.modelFindBySyncAccessor!] = findByAccessorChainOrRunSync(true);
 
 		addAssociationInfoToModel(Model, name, {
 			type: 'hasMany',
@@ -382,7 +382,7 @@ function extendInstance(
 		return sameContents;
 	});
 
-	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.hasAccessor, function (...Instances: FxOrmInstance.Instance[]) {
+	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.hasAccessor, function (this: any, ...Instances: FxOrmInstance.Instance[]) {
 		let cb: FxOrmCommon.GenericCallback<boolean>;
 		if (typeof util.last(Instances) === 'function')
 			cb = Instances.pop() as any;
@@ -398,8 +398,8 @@ function extendInstance(
 	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.getAccessor, function (
 		this: typeof Instance
 	): typeof Instance | FxOrmQuery.IChainFind {
-		let options = <FxOrmAssociation.ModelAssociationMethod__GetOptions>{};
-		let conditions = null as FxOrmModel.ModelOptions__Find;
+		let options = {} as FxOrmAssociation.ModelAssociationMethod__GetOptions;
+		let conditions: FxOrmModel.ModelOptions__Find | null = null;
 		let order = null;
 		let cb = null;
 
@@ -481,11 +481,11 @@ function extendInstance(
 	});
 
 	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.setSyncAccessor, function (this: typeof Instance) {
-		const $ref = <FxOrmAssociation.__AssocHooksCtx>{
+		const $ref = {
 			instance: Instance,
-			associations: _flatten(arguments),
+			associations: Utilities.flattenArray(arguments),
 			useChannel: Utilities.reusableChannelGenerator()
-		};
+		} as FxOrmAssociation.__AssocHooksCtx;
 
 		let results: FxOrmInstance.Instance[] = [];
 
@@ -493,24 +493,24 @@ function extendInstance(
 			Instance,
 			association.hooks[`beforeSet`],
 			Utilities.makeHandlerDecorator({ thisArg: Instance }, () => {
-				Instance.$emit(`before:set:${association.name}`, $ref.associations)
+				Instance.$emit(`before:set:${association.name}`, $ref.associations!)
 
 				Instance.$emit(`before-del-extension:${association.setAccessor}`)
 				Instance[association.delSyncAccessor]();
 				Instance.$emit(`after-del-extension:${association.setAccessor}`)
 
-				if (!$ref.associations.length)
+				if (!$ref.associations!.length)
 					return ;
 
-				Instance.$emit(`before-add-extension:${association.setAccessor}`, $ref.associations)
-				results = Instance[association.addSyncAccessor]($ref.associations);
-				Instance.$emit(`after-add-extension:${association.setAccessor}`, $ref.associations)
+				Instance.$emit(`before-add-extension:${association.setAccessor}`, $ref.associations!)
+				results = Instance[association.addSyncAccessor!]($ref.associations!);
+				Instance.$emit(`after-add-extension:${association.setAccessor}`, $ref.associations!)
 				
-				Instance.$emit(`after:set:${association.name}`, $ref.associations)
+				Instance.$emit(`after:set:${association.name}`, $ref.associations!)
 
 				if (Instance.__instRtd.keys.length === 1) {
 					const [key] = Instance.__instRtd.keys
-					$ref.association_ids = $ref.associations.map((x: FxOrmInstance.InstanceDataPayload) => x[key])
+					$ref.association_ids = $ref.associations!.map((x: FxOrmInstance.InstanceDataPayload) => x[key])
 				}
 			}),
 			Utilities.buildAssocHooksContext('beforeSet', { $ref })
@@ -523,7 +523,7 @@ function extendInstance(
 
 	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.setAccessor, function (this: typeof Instance) {
 		// TODO: shold allow passing `extra` as 2nd argument
-		const items = _flatten(arguments);
+		const items = Utilities.flattenArray(arguments);
 		const cb = typeof util.last(items) === 'function' ? items.pop() : noOperation;
 
 		process.nextTick(() => {
@@ -547,7 +547,7 @@ function extendInstance(
 		args = args.filter(x => x !== cb);
 
 		process.nextTick(() => {
-			const syncResponse = Utilities.catchBlocking<void>(Instance[association.delSyncAccessor], args);
+			const syncResponse = Utilities.catchBlocking<FxOrmInstance.Instance>(Instance[association.delSyncAccessor], args);
 			Utilities.takeAwayResult(syncResponse, { no_throw: true, callback: cb })
 		});
 
@@ -569,18 +569,18 @@ function extendInstance(
 			}
 		});
 
-		const conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+		const conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 
 		Utilities.populateModelIdKeysConditions(Model, Object.keys(association.mergeId), Instance, conditions);
 
 		if (!this.saved())
 			this.saveSync();
 
-		const $ref = <Record<string, any>>{
+		const $ref = {
 			instance: Instance,
 			associations: Associations,
 			removeConditions: conditions
-		};
+		} as Record<string, any>;
 		Hook.wait(
 			Instance,
 			association.hooks[`beforeRemove`],
@@ -645,23 +645,23 @@ function extendInstance(
 		return { Associations, add_opts }
 	}
 	
-	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.addSyncAccessor, function (this: typeof Instance) {
+	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.addSyncAccessor!, function (this: typeof Instance) {
 		let args: any[]= Array.prototype.slice.apply(arguments);
 
 		const { Associations, add_opts } = collectParamsForAdd(args);
 
 		const savedAssociations: FxOrmAssociation.InstanceAssociatedInstance[] = [];
 
-		const $ref = <Record<string, any>>{
+		const $ref = {
 			instance: Instance,
 			associations: Associations,
 			useChannel: Utilities.reusableChannelGenerator()
-		};
+		} as Record<string, any>;
 		Hook.wait(
 			Instance,
 			association.hooks[`beforeAdd`],
 			Utilities.makeHandlerDecorator({ thisArg: Instance }, () => {
-				Instance.$emit(`before:add:${association.name}`, $ref.associations);
+				Instance.$emit(`before:add:${association.name}`, $ref.associations!);
 				Utilities.parallelQueryIfPossible(
 					false,
 					$ref.associations,
@@ -686,11 +686,11 @@ function extendInstance(
 							Utilities.populateModelIdKeysConditions(Model, Object.keys(association.mergeId), Instance, data);
 							Utilities.populateModelIdKeysConditions(association.model, Object.keys(association.mergeAssocId), Association, data);
 
-							Driver.insert(association.mergeTable, data, null);
+							Driver.insert(association.mergeTable, data, null as any);
 							savedAssociations.push(Association);
 						};
 						
-						Instance.$emit(`before-association-save:${association.addAccessor}`, $ref.associations)
+						Instance.$emit(`before-association-save:${association.addAccessor}`, $ref.associations!)
 
 						if (isExtraNonEmpty()) {
 							Hook.wait(Association, association.hooks.beforeSave, saveAssociation, add_opts);
@@ -720,7 +720,7 @@ function extendInstance(
 		let args: any[] = Array.prototype.slice.apply(arguments);
 
 		const withExtraProps = isExtraNonEmpty();
-		let cb: FxOrmCommon.ExecutionCallback<any> = null;
+		let cb: FxOrmCommon.ExecutionCallback<any> | null = null;
 		Helpers.selectArgs(args, (arg_type, arg) => {
 			switch (arg_type) {
 				case "function":
@@ -734,10 +734,10 @@ function extendInstance(
 		const errWaitor = Utilities.getErrWaitor(!cb);
 
 		process.nextTick(() => {
-			const syncResponse = Utilities.catchBlocking<void>(Instance[association.addSyncAccessor], args);
-			Utilities.takeAwayResult(syncResponse, { no_throw: !withExtraProps, callback: cb });
+			const syncResponse = Utilities.catchBlocking<void>(Instance[association.addSyncAccessor!], args);
+			Utilities.takeAwayResult(syncResponse, { no_throw: !withExtraProps, callback: cb || undefined });
 
-			errWaitor.err = syncResponse.error;
+			errWaitor.err = syncResponse.error || null;
 			if (errWaitor.evt) errWaitor.evt.set();
 		});
 

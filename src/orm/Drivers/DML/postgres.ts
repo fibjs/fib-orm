@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 /// <reference lib="es2015" />
 
 import type { FxDbDriverNS, IDbDriver } from "../../../db-driver/index";
@@ -5,13 +7,14 @@ import type { FxOrmDMLDriver } from "../../Typo/DMLDriver";
 import type { FxOrmDb } from "../../Typo/Db";
 import type { FxOrmCommon } from "../../Typo/_common";
 
-import util = require("util");
+import * as Debug from '../../Debug';
+const util = require("util");
 
-import shared = require("./_shared");
-import DDL = require("./_ddl-sql");
-import Sync = require("../../../sql-ddl-sync/index");
-import { FxSqlQuery, Query }	from "../../../sql-query/Query";
-import utils = require("./_utils");
+import * as shared from './_shared';
+import * as DDL from './_ddl-sql';
+import * as Sync from '../../../sql-ddl-sync/index';
+import {type FxSqlQuery, Query}	from "../../../sql-query/Query";
+import * as utils from './_utils';
 import * as Utilities from "../../Utilities";
 import Database from "../DB/postgres";
 
@@ -66,7 +69,7 @@ export const Driver: FxOrmDMLDriver.DMLDriverConstructor = function (
 
 util.extend(Driver.prototype, shared, DDL);
 
-Driver.prototype.ping = function<T = any> (this: FxOrmDMLDriver.DMLDriver_PostgreSQL, cb: FxOrmCommon.SuccessCallback<T>) {
+Driver.prototype.ping = function<T = any> (this: FxOrmDMLDriver.DMLDriver_PostgreSQL, cb?: FxOrmCommon.VoidCallback) {
 	this.execSimpleQuery("SELECT * FROM pg_stat_activity LIMIT 1", function () {
 		return cb?.();
 	});
@@ -78,8 +81,8 @@ Driver.prototype.on = function (
 	this: FxOrmDMLDriver.DMLDriver_PostgreSQL, ev: string, cb?: FxOrmCommon.VoidCallback
 ) {
 	if (ev == "error") {
-		this.db.eventor.on("error", cb);
-		this.db.eventor.on("unhandledError", cb);
+		if (cb) this.db.eventor.on("error", cb);
+		if (cb) this.db.eventor.on("unhandledError", cb);
 	}
 	return this;
 };
@@ -114,7 +117,7 @@ Driver.prototype.reconnect = function (
 	return syncResponse.result;
 };
 
-Driver.prototype.close = function<T = any> (cb: FxOrmCommon.VoidCallback<T>) {
+Driver.prototype.close = function<T = any> (cb?: FxOrmCommon.VoidCallback<T>) {
 	const errResults = Utilities.catchBlocking(
 		() => this.db.close()
 	)
@@ -131,7 +134,7 @@ Driver.prototype.execSimpleQuery = function (
 	this: FxOrmDMLDriver.DMLDriver_PostgreSQL, query, cb
 ) {
 	if (this.opts.debug) {
-		require("../../Debug").sql('postgresql', query);
+		Debug.sql('postgresql', query);
 	}
 	return this.db.query(query, cb);
 };
@@ -148,7 +151,7 @@ Driver.prototype.find = function (
 		selectVirtualFields: opts.selectVirtualFields || []
 	};
 	let q = this.query.select();
-	q = typeof opts?.generateSqlSelect === 'function' ? opts?.generateSqlSelect.call(this, ctx, q) || q : Utilities.DEFAULT_GENERATE_SQL_QUERY_SELECT.call(this, ctx, q);
+	q = (((opts?.generateSqlSelect || Utilities.DEFAULT_GENERATE_SQL_QUERY_SELECT) as any).call(this, ctx, q) || q) as any;
 
 	if (opts.offset) {
 		q.offset(opts.offset);
@@ -162,10 +165,10 @@ Driver.prototype.find = function (
 		}
 	}
 	
-	utils.buildBaseConditionsToQuery.apply(this, [q, pure_table, conditions, opts.topConditions]);
-	utils.buildOrderToQuery.apply(this, [q, opts.order]);
-	utils.buildMergeToQuery.apply(this, [q, opts.merge, conditions]);
-	utils.buildExistsToQuery.apply(this, [q, alias, opts.exists]);
+	(utils.buildBaseConditionsToQuery as any).apply(this, [q, pure_table, conditions, opts.topConditions]);
+	(utils.buildOrderToQuery as any).apply(this, [q, opts.order]);
+	(utils.buildMergeToQuery as any).apply(this, [q, opts.merge, conditions]);
+	(utils.buildExistsToQuery as any).apply(this, [q, alias, opts.exists]);
 
 	return this.execSimpleQuery(q.build());
 };
@@ -180,9 +183,9 @@ Driver.prototype.count = function (
 	const { from_tuple, pure_table, alias } = Utilities.parseTableInputForSelect(table);
 	const q = this.query.select().from(from_tuple).count(null, 'c');
 
-	utils.buildBaseConditionsToQuery.apply(this, [q, pure_table, conditions]);
-	utils.buildMergeToQuery.apply(this, [q, opts.merge, conditions]);
-	utils.buildExistsToQuery.apply(this, [q, alias, opts.exists]);
+	(utils.buildBaseConditionsToQuery as any).apply(this, [q, pure_table, conditions]);
+	(utils.buildMergeToQuery as any).apply(this, [q, opts.merge, conditions]);
+	(utils.buildExistsToQuery as any).apply(this, [q, alias, opts.exists]);
 
 	return this.execSimpleQuery(q.build(), cb);
 };
@@ -201,7 +204,7 @@ Driver.prototype.insert = function (
 			for (let i = 0; i < keyProperties.length; i++) {
 				const prop = keyProperties[i];
 								// Zero is a valid value for an ID column
-				ids[prop.name] = results[0][prop.mapsTo] !== undefined ? results[0][prop.mapsTo] : null;
+				ids[prop.name] = results[0][prop.mapsTo!] !== undefined ? results[0][prop.mapsTo!] : null;
 			}
 		}
 		
@@ -315,7 +318,7 @@ Driver.prototype.valueToProperty = function (
 			customType = this.customTypes[property.type];
 
 			if (customType && 'valueToProperty' in customType) {
-				value = customType.valueToProperty(value, property);
+				value = customType.valueToProperty!(value, property);
 			}
 	}
 	return value;
@@ -355,7 +358,7 @@ Driver.prototype.propertyToValue = function (
 			customType = this.customTypes[property.type];
 
 			if (customType && 'propertyToValue' in customType) {
-				value = customType.propertyToValue(value);
+				value = customType.propertyToValue!(value);
 			}
 	}
 	return value;

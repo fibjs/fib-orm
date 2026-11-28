@@ -1,8 +1,10 @@
-import _cloneDeep = require('lodash.clonedeep');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import cloneDeep from './cloneDeep';
 import ORMError from "./Error";
-import { FxOrmModel } from './Typo/model';
-import { FxOrmNS } from './Typo/ORM';
-import { FxOrmProperty } from './Typo/property';
+import type { FxOrmModel } from './Typo/model';
+import type { FxOrmNS } from './Typo/ORM';
+import type { FxOrmProperty } from './Typo/property';
 
 const KNOWN_TYPES = [
 	"text", "number", "integer", "boolean", "date", "enum", "object",
@@ -23,32 +25,32 @@ export function normalize
 		const primitiveProp: FxOrmModel.ComplexModelPropertyDefinition = opts.prop 
 		switch (primitiveProp.name) {
 			case "String":
-				result_prop = <FxOrmProperty.NormalizedProperty>{ type: "text" };
+				result_prop = { type: "text" } as FxOrmProperty.NormalizedProperty;
 				break;
 			case "Number":
-				result_prop = <FxOrmProperty.NormalizedProperty>{ type: "number" };
+				result_prop = { type: "number" } as FxOrmProperty.NormalizedProperty;
 				break;
 			case "Boolean":
-				result_prop = <FxOrmProperty.NormalizedProperty>{ type: "boolean" };
+				result_prop = { type: "boolean" } as FxOrmProperty.NormalizedProperty;
 				break;
 			case "Date":
-				result_prop = <FxOrmProperty.NormalizedProperty>{ type: "date" };
+				result_prop = { type: "date" } as FxOrmProperty.NormalizedProperty;
 				break;
 			case "Object":
-				result_prop = <FxOrmProperty.NormalizedProperty>{ type: "object" };
+				result_prop = { type: "object" } as FxOrmProperty.NormalizedProperty;
 				break;
 			case "Buffer":
-				result_prop = <FxOrmProperty.NormalizedProperty>{ type: "binary" };
+				result_prop = { type: "binary" } as FxOrmProperty.NormalizedProperty;
 				break;
 		}
 	} else if (typeof opts.prop === "string") {
-		result_prop = <FxOrmProperty.NormalizedProperty>{
+		result_prop = {
 			type: opts.prop
-		};
+		} as FxOrmProperty.NormalizedProperty;
 	} else if (Array.isArray(opts.prop)) {
-		result_prop = <FxOrmProperty.NormalizedProperty>{ type: "enum", values: opts.prop };
+		result_prop = { type: "enum", values: opts.prop } as FxOrmProperty.NormalizedProperty;
 	} else {
-		result_prop = _cloneDeep<FxOrmProperty.NormalizedProperty>(orig_prop);
+		result_prop = cloneDeep<FxOrmProperty.NormalizedProperty>(orig_prop);
 	}
 
 	if (!KNOWN_TYPES.includes(result_prop.type as any) && !(result_prop.type in opts.customTypes)) {

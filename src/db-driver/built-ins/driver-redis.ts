@@ -1,15 +1,14 @@
-import db = require('db')
-import coroutine = require('coroutine')
-
-import { FxDbDriverNS } from '../Typo';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const db = require('db');
+const coroutine = require('coroutine');
+import type { FxDbDriverNS } from '../Typo';
 import { Driver } from "./base.class";
-import Utils = require('../utils')
-
+import * as Utils from '../utils';
 export default class RedisDriver extends Driver<Class_Redis> implements FxDbDriverNS.CommandDriver {
     constructor (conn: FxDbDriverNS.ConnectionInputArgs | string) {
         super(conn);
 
-        this.connection = null
     }
 
     open (): Class_Redis { return super.open() }

@@ -2,10 +2,10 @@
 // "name LIKE ? AND age > ?", ["John", 23]
 // into:
 
-import { FxSqlQueryDialect } from "./Typo/Dialect";
-import { FxSqlQuery } from "./Typo/Query";
-import { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
-import { FxSqlQuerySql } from "./Typo/Sql";
+import type { FxSqlQueryDialect } from "./Typo/Dialect";
+import type { FxSqlQuery } from "./Typo/Query";
+import type { FxSqlQueryChainBuilder } from "./Typo/Query-ChainBuilder";
+import type { FxSqlQuerySql } from "./Typo/Sql";
 
 // "name LIKE 'John' AND age > 23"
 export function escapeQuery (
@@ -15,7 +15,7 @@ export function escapeQuery (
 ): FxSqlQuerySql.SqlFragmentStr {
 	let pos = 0;
 
-	return query.replace(/\?{1,2}/g, function (match) {
+	return (query as any).replace(/\?{1,2}/g, function (match: string) {
 		if (match == '?') {
 			return Dialect.escapeVal(args[pos++]);
 		} else if (match == '??') {
@@ -77,9 +77,9 @@ function convertTimezone(tz: FxSqlQuery.FxSqlQueryTimezone): false | number {
 export function get_table_alias (
 	sql: FxSqlQuerySql.SqlQueryChainDescriptor, table: string | FxSqlQuerySql.SqlFromTableInput
 ): string {
-	for (let i = 0; i < sql.from.length; i++) {
-		if (sql.from[i].table == table) {
-			return pickAliasFromFromDescriptor(sql.from[i]);
+	for (let i = 0; i < sql.from!.length; i++) {
+		if (sql.from![i].table == table) {
+			return pickAliasFromFromDescriptor(sql.from![i])!;
 		}
 	}
 
@@ -93,6 +93,8 @@ function unwrapIdentifier (identifier: string = '', dialect: FxSqlQueryDialect.D
 			return identifier.replace(/^"|"$/g, '')
 		case 'dm':
 			return identifier.replace(/^"|"$/g, '')
+		case 'mssql':
+			return identifier.replace(/^"|"$/g, '').replace(/^\[|\]$/g, '')
 		case 'sqlite':
 		case 'mysql':			
 			return identifier.replace(/^`|`$/g, '')
@@ -147,7 +149,7 @@ export function pickColumnAsFromSelectFieldsDescriptor(sitem: FxSqlQuerySql.SqlS
 export function autoIncreatementTableIndex (
 	from: FxSqlQuerySql.SqlQueryChainDescriptor['from']
 ) {
-	return from.length + 1;
+	return from!.length + 1;
 }
 
 export function defaultTableAliasNameRule (idx: number) {
@@ -177,7 +179,7 @@ export function bufferToString (buffer: Class_Buffer | string, dialect: FxSqlQue
 		case 'dm':
 			return "HEXTORAW('" + buffer.toString('hex') + "')";
 		case 'mssql':
-			return "X'" + buffer.toString('hex') + "'";
+			return "0x" + buffer.toString('hex');
 		case 'mysql':
 			return "X'" + buffer.toString('hex')+ "'";
 		case 'sqlite':
@@ -202,7 +204,7 @@ export function escapeValForKnex (val: any, Dialect: FxSqlQueryDialect.Dialect, 
 	else if (_type === 'symbol')
 		return val = null;
 	else if (_type === 'boolean') {
-		if (Dialect.DataTypes.isSQLITE || Dialect.type === 'dm')
+		if (Dialect.DataTypes.isSQLITE || Dialect.type === 'dm' || Dialect.type === 'mssql')
 			return val ? 1 : 0;
 
 		return val;
@@ -213,7 +215,7 @@ export function escapeValForKnex (val: any, Dialect: FxSqlQueryDialect.Dialect, 
 		// TODO: how to suppor timezone?
 		return val;
 	else if (Buffer.isBuffer(val)) {
-		return (Dialect.type === 'postgresql' || Dialect.type === 'dm')
+		return (Dialect.type === 'postgresql' || Dialect.type === 'dm' || Dialect.type === 'mssql')
 			? Dialect.knex.raw(bufferToString(val, Dialect.type))
 			: val;
 	} else if (val instanceof Array)
@@ -275,10 +277,10 @@ export function convertSqlFromTable (
 }
 
 export class ChainBuilderBase implements FxSqlQueryChainBuilder.ChainBuilder {
-	// readonly Dialect: FxSqlQueryDialect.Dialect
-	readonly knex: FxSqlQuery.Class_Query['knex']
+	readonly Dialect!: FxSqlQueryDialect.Dialect
+	readonly knex!: FxSqlQuery.Class_Query['knex']
 
-	constructor (protected Dialect: FxSqlQueryDialect.Dialect) {
+	constructor (Dialect: FxSqlQueryDialect.Dialect) {
 		Object.defineProperty(this, 'Dialect', {
 			get () {
 				return Dialect;

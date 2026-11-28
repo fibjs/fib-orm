@@ -1,10 +1,10 @@
-/// <reference types="@fibjs/types" />
-
-import util    = require("util");
-import helpers = require("../Helpers");
-import { FxSqlQueryDialect } from "../Typo/Dialect";
-import { FxSqlQuery } from "../Typo/Query";
-import { FxSqlQuerySql } from "../Typo/Sql";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require("util");
+import * as helpers from '../Helpers';
+import type { FxSqlQueryDialect } from "../Typo/Dialect";
+import type { FxSqlQuery } from "../Typo/Query";
+import type { FxSqlQuerySql } from "../Typo/Sql";
 
 const DataTypes = {
 	id:    'INTEGER PRIMARY KEY AUTO_INCREMENT',
@@ -26,17 +26,17 @@ function escapeId (...els: (string | {str: string, escapes: string[]})[]): strin
 		if (typeof el == "object") {
 			return el.str.replace(/\?:(id|value)/g, function (m: string) {
 				if (m == "?:id") {
-					return escapeId(el.escapes.shift());
+					return escapeId(el.escapes.shift()!);
 				}
 
-				return escapeVal(el.escapes.shift());
+				return escapeVal(el.escapes.shift()!);
 			});
 		}
 		return "`" + el.replace(/`/g, '``') + "`";
 	}).join(".");
 };
 
-function escapeVal (val: any, timeZone?: FxSqlQuery.FxSqlQueryTimezone) {
+function escapeVal (this: any, val: any, timeZone?: FxSqlQuery.FxSqlQueryTimezone): any {
 	if (val === undefined || val === null || typeof val === "symbol") {
 		return 'NULL';
 	}
@@ -107,14 +107,14 @@ function arrayToList(array: any[], timeZone?: FxSqlQuery.FxSqlQueryTimezone): st
 	}).join(', ') + ")";
 }
 
-const Dialect: FxSqlQueryDialect.Dialect = {
+const Dialect: FxSqlQueryDialect.Dialect = ({
 	type: 'mysql' as const,
 	DataTypes,
 	escape,
 	escapeId,
 	escapeVal,
 	limitAsTop: false,
-	knex: null
-}
+	knex: null as any
+} as any);
 
-export = Dialect
+export default Dialect

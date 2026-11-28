@@ -1,4 +1,4 @@
-import { IProperty, ITransformCtx } from "./Property"
+import type { IProperty, ITransformCtx } from "./Property"
 
 export function filterPropertyDefaultValue (
     property: IProperty,
@@ -14,11 +14,13 @@ export function filterPropertyDefaultValue (
     return _dftValue
 }
 
-export const enum COLUMN_NUMER_TYPE_IDX {
-    SHORT = 2,
-    INTEGER = 4,
-    LONG = 8,
+export const COLUMN_NUMER_TYPE_IDX = {
+    SHORT: 2,
+    INTEGER: 4,
+    LONG: 8,
 
-    FLOAT = 4,
-    DOUBLE = 8,
-}
+    FLOAT: 4,
+    DOUBLE: 8,
+} as const;
+
+export type COLUMN_NUMER_TYPE_IDX = typeof COLUMN_NUMER_TYPE_IDX[keyof typeof COLUMN_NUMER_TYPE_IDX];

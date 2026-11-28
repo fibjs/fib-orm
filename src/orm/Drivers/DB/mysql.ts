@@ -1,6 +1,8 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import { Driver as FxDbDriver } from '../../../db-driver/index';
 
-import getEventEmitter = require('./base');
+import getEventEmitter from './base';
 
 import * as Utilities from '../../Utilities';
 

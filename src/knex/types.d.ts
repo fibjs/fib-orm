@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 // Originally based on contributions to DefinitelyTyped:
 // Definitions by: Qubo <https://github.com/tkQubo>
 //                 Pablo Rodríguez <https://github.com/MeLlamoPablo>
@@ -5,15 +7,12 @@
 //                 Satana Charuwichitratana <https://github.com/micksatana>
 //                 Shrey Jain <https://github.com/shreyjain1994>
 // TypeScript Version: 4.1
+import type { Pool as TarnPool } from './deps/tarn/Pool';
+const events = require('events');
+const stream = require('stream');
+const ResultTypes = require('./result');
 
-/// <reference types="@fibjs/types" />
-
-import tarn = require('./deps/tarn/dist/tarn');
-import events = require('events');
-import stream = require('stream');
-import ResultTypes = require('./result');
-
-import { Tables } from './tables';
+import type { Tables } from './tables';
 
 // # Generic type-level utilities
 
@@ -3215,7 +3214,7 @@ export declare namespace Knex {
     };
     getPoolSettings(poolConfig: any): any;
     initializePool(config?: {}): void;
-    pool: tarn.Pool<any> | undefined;
+    pool: TarnPool<any> | undefined;
     acquireConnection(): any;
     releaseConnection(connection: any): any;
     destroy(callback: any): any;

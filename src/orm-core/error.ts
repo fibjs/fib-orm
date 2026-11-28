@@ -1,4 +1,4 @@
-export namespace FxOrmCoreError {
+export declare namespace FxOrmCoreError {
     export interface ExtendedError extends Error {
         code?: number | string
 
@@ -21,21 +21,21 @@ import type { FxOrmCoreCallbackNS } from "./callback";
 import type { FxOrmCoreSyncNS } from "./sync";
 
 export function catchBlocking<T = any> (
-	executor: Function,
+	executor: (...args: any[]) => any,
 	args?: any[],
 	opts?: {
 		thisArg?: any,
 	}
 ): FxOrmCoreSyncNS.ExposedResult<T> {
-	let error: FxOrmCoreError.ExtendedError,
-		result: T
+	let error: FxOrmCoreError.ExtendedError | undefined,
+		result: T | undefined
 
 	const { thisArg = null } = opts || {};
 
 	try {
-		result = executor.apply(thisArg, args);
+		result = executor.apply(thisArg, args || []) as T | undefined;
 	} catch (ex) {
-		error = ex
+		error = ex as FxOrmCoreError.ExtendedError
 	}
 
 	return { error, result }
@@ -44,7 +44,7 @@ export function catchBlocking<T = any> (
 export function takeAwayResult <RESULT_T = any> (
 	input: FxOrmCoreSyncNS.ExposedResult<RESULT_T>,
 	opts?: {
-		callback?: FxOrmCoreCallbackNS.ExecutionCallback<any, RESULT_T>,
+		callback?: FxOrmCoreCallbackNS.GenericCallback<RESULT_T>,
 		use_tick?: boolean
 		no_throw?: boolean
 	}
@@ -64,8 +64,8 @@ export function takeAwayResult <RESULT_T = any> (
 	if (isFunc)
 		if (use_tick)
 			process.nextTick(() => {
-				callback(input.error, input.result);
+				callback(input.error || null, input.result);
 			});
 		else
-			callback(input.error, input.result);
+			callback(input.error || null, input.result);
 }

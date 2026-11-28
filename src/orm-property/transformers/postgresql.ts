@@ -1,4 +1,4 @@
-import { IPropTransformer, IProperty, __StringType } from "../Property";
+import type { IPropTransformer, IProperty, __StringType } from "../Property";
 import { COLUMN_NUMER_TYPE_IDX, filterPropertyDefaultValue } from "../Utils";
 
 type AllNinable<T extends object> = {
@@ -89,9 +89,9 @@ const columnSizes = {
 export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToProperty'] = function (
 	dCol, ctx
 ) {
-    let property = <IProperty>{};
+    let property = {} as IProperty;
 
-    if (dCol.is_nullable.toUpperCase() == "NO") {
+    if (dCol.is_nullable!.toUpperCase() == "NO") {
         property.required = true;
     }
     if (dCol.column_default !== null) {
@@ -103,7 +103,7 @@ export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToPropert
         }
     }
 
-    switch (dCol.data_type.toUpperCase()) {
+    switch (dCol.data_type!.toUpperCase()) {
         case "SMALLINT":
         case "INTEGER":
         case "BIGINT":
@@ -115,7 +115,7 @@ export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToPropert
                 property.type = "integer";
             }
             for (let k in columnSizes.integer) {
-                if ((columnSizes.integer as any)[k] == dCol.data_type.toUpperCase()) {
+                if ((columnSizes.integer as Record<string, string>)[k] == dCol.data_type!.toUpperCase()) {
                     property.size = k;
                     break;
                 }
@@ -126,7 +126,7 @@ export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToPropert
             property.type = "number";
             property.rational = true;
             for (let k in columnSizes.floating) {
-                if ((columnSizes.floating as any)[k] == dCol.data_type.toUpperCase()) {
+                if ((columnSizes.floating as Record<string, string>)[k] == dCol.data_type!.toUpperCase()) {
                     property.size = k;
                     break;
                 }
@@ -159,7 +159,7 @@ export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToPropert
             }
             break;
         case "USER-DEFINED":
-            if (dCol.udt_name.match(/_enum_/)) {
+            if (dCol.udt_name!.match(/_enum_/)) {
                 property.type = "enum";
                 property.values = ctx?.userOptions?.enumValues || [];
                 break;
@@ -168,10 +168,10 @@ export const rawToProperty: IPropTransformer<ColumnInfoPostgreSQL>['rawToPropert
             property.type = "point";
             break;
         default:
-            throw new Error("Unknown column type '" + dCol.data_type + "'");
+            throw new Error("Unknown column type '" + dCol.data_type! + "'");
     }
 
-    property.mapsTo = dCol.column_name;
+    property.mapsTo = dCol.column_name || undefined;
 
     return {
         raw: dCol,
@@ -205,10 +205,10 @@ export const toStorageType: IPropTransformer<ColumnInfoPostgreSQL>['toStorageTyp
             result.typeValue = "TEXT";
             break;
         case "integer":
-            result.typeValue = (columnSizes.integer as any)[property.size] || columnSizes.integer[COLUMN_NUMER_TYPE_IDX.INTEGER];
+            result.typeValue = (columnSizes.integer as Record<string, string>)[property.size!] || columnSizes.integer[COLUMN_NUMER_TYPE_IDX.INTEGER];
             break;
         case "number":
-            result.typeValue = (columnSizes.floating as any)[property.size] || columnSizes.floating[COLUMN_NUMER_TYPE_IDX.INTEGER];
+            result.typeValue = (columnSizes.floating as Record<string, string>)[property.size!] || columnSizes.floating[COLUMN_NUMER_TYPE_IDX.INTEGER];
             break;
         case "serial":
             property.serial = true;

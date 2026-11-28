@@ -1,11 +1,13 @@
-import Helpers = require('./Helpers');
-import ComparatorsHash = require('./Comparators');
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as Helpers from './Helpers';
+import ComparatorsHash from './Comparators';
 
-import { FxSqlQuerySubQuery } from './Typo/SubQuery';
-import { FxSqlQuerySql } from './Typo/Sql';
-import { FxSqlQueryDialect } from './Typo/Dialect';
-import { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
-import { FxSqlQueryComparator } from './Typo/Comparators';
+import type { FxSqlQuerySubQuery } from './Typo/SubQuery';
+import type { FxSqlQuerySql } from './Typo/Sql';
+import type { FxSqlQueryDialect } from './Typo/Dialect';
+import type { FxSqlQueryChainBuilder } from './Typo/Query-ChainBuilder';
+import type { FxSqlQueryComparator } from './Typo/Comparators';
 
 export function build (
 	knexQueryBuilder: import('../knex/types').Knex.QueryBuilder,
@@ -14,7 +16,7 @@ export function build (
 	opts: FxSqlQueryChainBuilder.ChainBuilderOptions
 ): void {
 	if (whereList.length === 0) {
-		return ;
+		return;
 	}
 
 	for (let i = 0; i < whereList.length; i++) {
@@ -76,12 +78,12 @@ function buildOrGroup(
 
 	if (where.exists) {
 		buildExistsSqlFragments(knexQueryBuilder, Dialect, where, opts);
-		return ;
+		return false;
 	}
 
 	let query: string[] = [],
-		op: FxSqlQueryComparator.QueryComparatorType,
-		transformed_result_op: string = op;
+		op: FxSqlQueryComparator.QueryComparatorType = 'eq',
+		transformed_result_op = '';
 
 	for (let k in where.wheres) {
 		let where_conditem_value = where.wheres[k];
@@ -115,28 +117,28 @@ function buildOrGroup(
 				wrapperConjuncWhereClosureOperator = selectWhereOperatorByCtx('not', innerSuffix, innerConjunction).nextOperator
 
 
-			const p_call = function (cb: Function) {
-				knexQueryBuilder[ parentConjuncWhereClosureOperator ].call(
+			const p_call = function (cb: (...args: any[]) => any) {
+				;(knexQueryBuilder as any)[ parentConjuncWhereClosureOperator ].call(
 					knexQueryBuilder,
 					cb
 				)
 			}
 
-			const loop_inner_call = function () {
-				const innerOperator = selectWhereOperatorByCtx(undefined, innerSuffix, innerConjunction).nextOperator
+			const loop_inner_call = function (this: any) {
+				const innerOperator = selectWhereOperatorByCtx(undefined as any, innerSuffix, innerConjunction).nextOperator
 
 				for (let j = 0; j < conjunction_where_list.length; j++) {
 					const conj_c = conjunction_where_list[j];
 
-					this[ wrapperConjuncWhereClosureOperator ].call(
+					;(this[ wrapperConjuncWhereClosureOperator ] as (...args: any[]) => any).call(
 						this,
-						function () {
+						function (this: any) {
 							buildOrGroup(
 								this,
 								Dialect,
 								{ table: where.table, wheres: conj_c },
 								opts,
-								null,
+								undefined,
 								{
 									innerOperator: j === 0 ? undefined : innerOperator
 								}
@@ -166,20 +168,20 @@ function buildOrGroup(
 			switch (op) {
 				case "between":
 					innerOperator = selectWhereOperatorByCtx(nextPrefixedOpWord, 'between').nextOperator
-					knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, [non_conj_where_conditem_value.from, non_conj_where_conditem_value.to])
+					;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, [non_conj_where_conditem_value.from, non_conj_where_conditem_value.to])
 					break;
 				case "not_between":
 
 					innerOperator = selectWhereOperatorByCtx(nextPrefixedOpWord, 'notBetween').nextOperator
-					knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, [non_conj_where_conditem_value.from, non_conj_where_conditem_value.to])
+					;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, [non_conj_where_conditem_value.from, non_conj_where_conditem_value.to])
 					break;
 				case "like":
 					innerOperator = innerOperator || selectWhereOperatorByCtx(nextPrefixedOpWord).nextOperator
-					knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, 'like', Helpers.escapeValForKnex(non_conj_where_conditem_value.expr, Dialect, opts))
+					;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, 'like', Helpers.escapeValForKnex(non_conj_where_conditem_value.expr, Dialect, opts || {}))
 					break;
 				case "not_like":
 					innerOperator = innerOperator || selectWhereOperatorByCtx(nextPrefixedOpWord).nextOperator
-					knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, 'not like', Helpers.escapeValForKnex(non_conj_where_conditem_value.expr, Dialect, opts))
+					;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, 'not like', Helpers.escapeValForKnex(non_conj_where_conditem_value.expr, Dialect, opts || {}))
 					break;
 				case "eq":
 				case "ne":
@@ -208,7 +210,7 @@ function buildOrGroup(
 						&& non_conj_where_conditem_value.asIdentifier) {
 						val = Dialect.knex.ref(val);
 					}
-					knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, transformed_result_op, Helpers.escapeValForKnex(val, Dialect, opts))
+					;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, transformed_result_op, Helpers.escapeValForKnex(val, Dialect, opts || {}))
 
 					break;
 			}
@@ -233,13 +235,13 @@ function buildOrGroup(
 			 */
 			if (Array.isArray(non_conj_where_conditem_value)) {
 				innerOperator = selectWhereOperatorByCtx(nextPrefixedOpWord, 'in').nextOperator
-				knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, Helpers.escapeValForKnex(non_conj_where_conditem_value, Dialect, opts))
+				;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, Helpers.escapeValForKnex(non_conj_where_conditem_value, Dialect, opts || {}))
 			} else { // finally, simplest where-equal
 				const simple_value = non_conj_where_conditem_value as any
 
 				innerOperator = innerOperator || selectWhereOperatorByCtx(nextPrefixedOpWord).nextOperator
 
-				knexQueryBuilder[innerOperator].call(knexQueryBuilder, normalizedKey, Helpers.escapeValForKnex(simple_value, Dialect, opts))
+				;(knexQueryBuilder[innerOperator] as (...args: any[]) => any).call(knexQueryBuilder, normalizedKey, Helpers.escapeValForKnex(simple_value, Dialect, opts))
 			}
 		}
 	}
@@ -255,7 +257,7 @@ type SelectedWhereSuffix = 'null' | 'between' | 'notBetween' | 'in' | 'notIn'
 type SelectedWherePrefix = 'or' | 'and'
 
 function selectWhereOperatorByCtx (
-	conjunctionWord: FxSqlQueryComparator.QueryConjunctionWord,
+	conjunctionWord?: FxSqlQueryComparator.QueryConjunctionWord,
 	suffix?: SelectedWhereSuffix,
 	prefix?: SelectedWherePrefix
 ): {
@@ -264,11 +266,11 @@ function selectWhereOperatorByCtx (
 	suffix?: SelectedWhereSuffix,
 	prefix?: SelectedWherePrefix
 } {
-	const result = {
+	const result: any = {
 		nextOperator: 'where' as SelectedWhereOperator,
 		conjunction: 'and' as FxSqlQueryComparator.SimpleQueryConjunctionWord_NonNegetive,
-		suffix: undefined as SelectedWhereSuffix,
-		prefix: undefined as SelectedWherePrefix,
+		suffix: undefined,
+		prefix: undefined,
 	};
 
 	switch (conjunctionWord) {
@@ -309,18 +311,21 @@ function buildExistsSqlFragments (
 	opts: FxSqlQueryChainBuilder.ChainBuilderOptions
 ) {
 	/* start of deal with case `whereExists` */
-	const link_table = where.exists.table_linked;
+	const exists = where.exists;
+	if (!exists) return;
+
+	const link_table = exists.table_linked;
 
 	knexQueryBuilder.whereExists(function () {
 		this.select('*')
-			.from(where.exists.table)
+			.from(exists.table)
 
 		/**
 		 * @example whereExists('table2', 'table1', [['fid1', 'fid2'], ['id1', 'id2']], { col1: 1, col2: 2 })
 		 */
-		if (Array.isArray(where.exists.link_info[0]) && Array.isArray(where.exists.link_info[1])) {
-			const col_tuple_for_aligning_from = where.exists.link_info[0];
-			const col_tuple_for_aligning_to = where.exists.link_info[1];
+		if (Array.isArray(exists.link_info[0]) && Array.isArray(exists.link_info[1])) {
+			const col_tuple_for_aligning_from = exists.link_info[0];
+			const col_tuple_for_aligning_to = exists.link_info[1];
 
 			for (let i = 0; i < col_tuple_for_aligning_from.length; i++) {
 				this.where(
@@ -330,20 +335,20 @@ function buildExistsSqlFragments (
 				)
 			}
 		} else {
-			const [table_from, table_to] = where.exists.link_info
+			const [table_from, table_to] = exists.link_info
 			/**
 			 * @example whereExists('table2', 'table1', ['fid', 'id'], { col1: 1, col2: 2 })
 			 */
 			if (table_from && table_to) {
 				this.where(
-					// `${where.exists.table}.${table_from}`,
+					// `${exists.table}.${table_from}`,
 					`${table_from}`,
 					Dialect.knex.ref(table_to).withSchema(link_table)
 				)
 			}
 		}
 
-		buildOrGroup(this, Dialect, { table: null, wheres: where.wheres }, opts)
+		buildOrGroup(this, Dialect, { table: null as any, wheres: where.wheres }, opts)
 	});
 }
 
@@ -358,7 +363,7 @@ function normalizeSqlConditions(Dialect: FxSqlQueryDialect.Dialect, queryArray: 
 	if (queryArray.length == 1) {
 		return queryArray[0];
 	}
-	return Helpers.escapeQuery(Dialect, queryArray[0], queryArray[1]);
+	return Helpers.escapeQuery(Dialect, queryArray[0], queryArray[1]!);
 }
 
 function isSqlComparatorPayload (
@@ -376,7 +381,7 @@ function transformSqlComparatorLiteralObject (
 	if (typeof non_special_kv !== 'object') return false;
 
 	const keys = Object.keys(non_special_kv) as [FxSqlQueryComparator.ComparatorNameType]
-	const op: FxSqlQueryComparator.ComparatorNameType = keys.find(k => k in ComparatorsHash);
+	const op: FxSqlQueryComparator.ComparatorNameType = keys.find(k => k in ComparatorsHash)!;
 
 	if (!op)
 		return false;
@@ -403,7 +408,7 @@ function transformSqlComparatorLiteralObject (
 	}
 
 	const apply_args = in_input_arr && !is_in_style ? input : [input];
-	const result = fn.apply(null, apply_args);
+	const result = (fn as any).apply(null, apply_args);
 
 	return result;
 }

@@ -1,12 +1,14 @@
-import fs = require('fs');
-import path = require('path');
-import { wrapSubcommand } from '@fibcli/make-cli';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const fs = require('fs');
+const path = require('path');
+import { wrapSubcommand } from '../wrapSubcommand';
 
-import ORM = require('../../orm/index');
+import * as ORM from '../../orm/index';
 import { Sync } from '../../sql-ddl-sync/index';
-import Diff = require('diff');
+const Diff = require('diff');
 
-import { getTableDDLs, IModelProperties, IRawColumns } from '../helpers/ddl';
+import {getTableDDLs, type IModelProperties, type IRawColumns} from '../helpers/ddl';
 
 type IModelFunc = (ORM: typeof import('../../orm/index')) => {
     orm: import('../../orm/index').FxOrmNS.ORM
@@ -15,8 +17,7 @@ type IModelFunc = (ORM: typeof import('../../orm/index')) => {
 function alphaBetKeySort<T extends object>(obj: T) {
     if (!obj) return obj;
     return Object.keys(obj).sort().reduce((acc, key) => {
-        // @ts-ignore
-        acc[key] = obj[key];
+        Object.assign(acc, { [key]: (obj as Record<string, unknown>)[key] });
         return acc;
     }, {} as T);
 }
@@ -119,7 +120,7 @@ export default wrapSubcommand({
                     });
 
                     return accu
-                }, [])
+                }, [] as any[])
 
                 const patch = Diff.createTwoFilesPatch(
                     `${tPatchBaseName}-from-database.json`,

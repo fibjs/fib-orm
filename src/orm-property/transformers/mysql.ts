@@ -1,4 +1,4 @@
-import { IPropTransformer, IProperty, PropertyType, __StringType } from "../Property"
+import type { IPropTransformer, IProperty, PropertyType, __StringType } from "../Property"
 import { COLUMN_NUMER_TYPE_IDX, filterPropertyDefaultValue } from "../Utils"
 
 export type ColumnType_MySQL = PropertyType
@@ -134,9 +134,9 @@ const columnSizes = {
 };
 
 function colInfoToProperty(colInfo: ColumnInfoMySQL) {
-    const property = <IProperty>{};
+    const property = {} as IProperty;
     colInfo = { ...colInfo };
-    filterRawColumns(colInfo);
+    filterRawColumns!(colInfo);
 
     let Type = colInfo.Type + ''
     const spaceIdx = Type.indexOf(" ");
@@ -177,7 +177,7 @@ function colInfoToProperty(colInfo: ColumnInfoMySQL) {
             property.size = 4; // INT
             if (colInfo.SubType?.includes('unsigned')) property.unsigned = true;
             for (let k in columnSizes.integer) {
-                if ((columnSizes.integer as any)[k] == narrowType) {
+                if ((columnSizes.integer as Record<string, string>)[k] == narrowType) {
                     property.size = k;
                     break;
                 }
@@ -189,7 +189,7 @@ function colInfoToProperty(colInfo: ColumnInfoMySQL) {
             property.rational = true;
             if (colInfo.SubType?.includes('unsigned')) property.unsigned = true;
             for (let k in columnSizes.floating) {
-                if ((columnSizes.floating as any)[k] == narrowType) {
+                if ((columnSizes.floating as Record<string, string>)[k] == narrowType) {
                     property.size = k;
                     break;
                 }
@@ -283,11 +283,11 @@ export const toStorageType: IPropTransformer<ColumnInfoMySQL>['toStorageType'] =
 			if (property.big) {
 				result.typeValue = "LONGTEXT";
 			} else {
-				result.typeValue = "VARCHAR(" + Math.min(Math.max(parseInt(property.size as any, 10) || 255, 1), 65535) + ")";
+				result.typeValue = "VARCHAR(" + Math.min(Math.max(parseInt(String(property.size), 10) || 255, 1), 65535) + ")";
 			}
 			break;
 		case "integer":
-			result.typeValue = (columnSizes.integer as any)[property.size] || columnSizes.integer[COLUMN_NUMER_TYPE_IDX.INTEGER];
+			result.typeValue = (columnSizes.integer as Record<string, string>)[property.size!] || columnSizes.integer[COLUMN_NUMER_TYPE_IDX.INTEGER];
             if (property.unsigned) { result.typeValue += " UNSIGNED"; }
 			break;
         /**
@@ -296,7 +296,7 @@ export const toStorageType: IPropTransformer<ColumnInfoMySQL>['toStorageType'] =
          * @see https://dev.mysql.com/doc/refman/8.0/en/numeric-type-syntax.html
          */
 		case "number":
-			result.typeValue = (columnSizes.floating as any)[property.size] || columnSizes.floating[COLUMN_NUMER_TYPE_IDX.INTEGER];
+			result.typeValue = (columnSizes.floating as Record<string, string>)[property.size!] || columnSizes.floating[COLUMN_NUMER_TYPE_IDX.INTEGER];
             if (property.unsigned) { result.typeValue += " UNSIGNED"; }
 			break;
 		case "serial":
@@ -327,7 +327,7 @@ export const toStorageType: IPropTransformer<ColumnInfoMySQL>['toStorageType'] =
 			}
 			break;
 		case "enum":
-			result.typeValue = "ENUM (" + property.values.map((val: any) => ctx.escapeVal(val)) + ")";
+			result.typeValue = "ENUM (" + property.values!.map((val: any) => ctx.escapeVal(val)) + ")";
 			break;
 		case "point":
 			result.typeValue = "POINT";

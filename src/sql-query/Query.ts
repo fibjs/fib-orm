@@ -1,20 +1,25 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 /// <reference lib="es2017" />
 
-import util = require('util');
+const util = require('util');
 
 import { DialectTypes } from "./Helpers";
 
+import FKnex from '../knex/knex';
 import { CreateQuery } from "./Create";
 import { SelectQuery } from "./Select";
 import { InsertQuery } from "./Insert";
 import { UpdateQuery } from "./Update";
 import { RemoveQuery } from "./Remove";
 
-import ComparatorsHash 	= require("./Comparators");
-export import Helpers     		= require('./Helpers');
-export import Dialects 		= require('./Dialects')
-import { FxSqlQuery } from './Typo/Query';
-import { FxSqlQueryDialect } from './Typo/Dialect';
+import ComparatorsHash from './Comparators';
+import * as Helpers from './Helpers';
+export { Helpers };
+import * as Dialects from './Dialects';
+export { Dialects };
+import type { FxSqlQuery } from './Typo/Query';
+import type { FxSqlQueryDialect } from './Typo/Dialect';
 
 export const comparators = ComparatorsHash;
 export const Text: FxSqlQuery.TypedQueryObjectWrapper<"text"> = buildQueryType<"text">("text");
@@ -23,7 +28,6 @@ function mountDialect (
 	this: Query,
 	Dialect: Query['Dialect']
 ) {
-	const FKnex = require('../knex/knex');
 	const knexClientMap: Record<string, string> = {
 		dm: 'pg'
 	};
@@ -49,10 +53,10 @@ function mountDialect (
 	})
 }
 export class Query implements FxSqlQuery.Class_Query {
-	readonly Dialect: FxSqlQueryDialect.Dialect
+	readonly Dialect!: FxSqlQueryDialect.Dialect
 	
 	/* @internal */
-	readonly knex: FxSqlQuery.Class_Query['knex'];
+	readonly knex!: FxSqlQuery.Class_Query['knex'];
 
 	private opts: FxSqlQuery.QueryOptions
 	private _fns: any = {}
@@ -75,7 +79,7 @@ export class Query implements FxSqlQuery.Class_Query {
 	}
 
 	constructor (_opts?: string | FxSqlQuery.QueryOptions) {
-		let opts: FxSqlQuery.QueryOptions = null
+		let opts: FxSqlQuery.QueryOptions = null as any
 		if (typeof _opts === "string") {
 			if (!DialectTypes.includes(_opts as FxSqlQueryDialect.DialectType))
 				throw `invalid dialect type ${_opts}`
@@ -99,7 +103,7 @@ export class Query implements FxSqlQuery.Class_Query {
 	escapeId: FxSqlQueryDialect.Dialect['escapeId']
 	escapeVal: FxSqlQueryDialect.Dialect['escapeVal']
 
-	create()　{
+	create() {
 		return new CreateQuery(this.Dialect);
 	}
 	select () {

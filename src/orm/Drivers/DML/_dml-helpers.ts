@@ -1,7 +1,7 @@
-import { FxSqlQueryColumns } from "../../../sql-query/Query";
-import { FxOrmDMLDriver } from "../../Typo/DMLDriver";
-import { FxOrmInstance } from "../../Typo/instance";
-import { FxOrmProperty } from "../../Typo/property";
+import type { FxSqlQueryColumns } from "../../../sql-query/Query";
+import type { FxOrmDMLDriver } from "../../Typo/DMLDriver";
+import type { FxOrmInstance } from "../../Typo/instance";
+import type { FxOrmProperty } from "../../Typo/property";
 
 export function safeParseJson<T extends object>(input: string | T, fallbackValue: any = {}): T {
 	if (typeof input !== 'string') {
@@ -36,7 +36,7 @@ export function pickPointTypeFields(
 
 	return Object.values(modelProperties)
 		.filter(p => p.type === 'point')
-		.map(p => p.mapsTo);
+		.map(p => p.mapsTo!);
 }
 
 export function filterFieldsOnFind(ctx: {

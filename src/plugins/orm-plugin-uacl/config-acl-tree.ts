@@ -1,9 +1,12 @@
-import coroutine = require('coroutine')
-import util = require('util')
-import assert = require('assert')
-import uuid = require('uuid')
-
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const coroutine = require('coroutine');
+const util = require('util');
+const assert = require('assert');
+const uuid = require('uuid');
 import * as UTILS from './_utils'
+import type { FxOrmNS } from '../../orm/Typo/ORM';
+import type { FxOrmInstance } from '../../orm/Typo/instance';
 
 function defineORMTypes (targetORM: FxOrmNS.ORM) {
     targetORM.defineType('tuacl:uaci', {
@@ -50,7 +53,7 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
                 id = target.id
             } catch (error) {}
 
-            if (!['user', 'role'].includes(type))
+            if (!['user', 'role'].includes(type as string))
                 type = 'user'
 
             id = id || 0
@@ -111,7 +114,7 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
             let val = null
             val = JSON.stringify(value)
 
-            if (!util.isString(val) && !util.isBoolean(val))
+            if (!util.isString(val!) && !util.isBoolean(val!))
                 val = false
 
             return val
@@ -119,7 +122,6 @@ function defineORMTypes (targetORM: FxOrmNS.ORM) {
     })
 }
 export function configUACLOrm (targetORM: FxOrmNS.ORM) {
-    // enable connection pool for UACL's orm
 
     defineORMTypes(targetORM)
     targetORM.define('uacl', {
@@ -187,7 +189,7 @@ export function configUACLOrm (targetORM: FxOrmNS.ORM) {
             primary: false,
             defaultValue: []
         }
-    }, {
+    } as any, {
         id: ['uacl_id'],
         hooks: {
             beforeCreate () {
@@ -429,9 +431,9 @@ export const getConfigStorageServiceRouting = ({
         switch (verb) {
             case 'GRANT': {
                 exec(() => {
-                    const items = []
+                    const items: any[] = ([] as any[])
                     .concat(
-                        uids.map(uid => ({
+                        uids!.map((uid: string) => ({
                             uaci,
                             target: UTILS.encodeGrantTareget('user', uid),
                             read: oacl.read,
@@ -440,7 +442,7 @@ export const getConfigStorageServiceRouting = ({
                         }))
                     )
                     .concat(
-                        roles.map(role => ({
+                        roles!.map((role: string) => ({
                             uaci,
                             target: UTILS.encodeGrantTareget('role', role),
                             read: oacl.read,
@@ -449,7 +451,7 @@ export const getConfigStorageServiceRouting = ({
                         }))
                     )
                     
-                    let err;
+                    let err: any;
                     let uaclItems = []
 
                     try {
@@ -496,16 +498,16 @@ export const getConfigStorageServiceRouting = ({
 
             case 'QUERY': {
                 exec(() => {
-                    let err;
+                    let err: any;
                     let uaclItems = [] as any[]
                     
                     try {
                         uaclItems = orm.models.uacl.findSync({
                             uaci: uacis,
                             target: {
-                                in: []
-                                .concat(uids.map(uid => UTILS.encodeGrantTareget('user', uid)))
-                                .concat(roles.map(role => UTILS.encodeGrantTareget('role', role)))
+                                in: ([] as any[])
+                                .concat(uids!.map((uid: string) => UTILS.encodeGrantTareget('user', uid)))
+                                .concat(roles!.map((role: string) => UTILS.encodeGrantTareget('role', role)))
                             }
                         })
                     } catch (error) {
@@ -530,14 +532,14 @@ export const getConfigStorageServiceRouting = ({
 
             case 'REVOKE_BY_UACI': {
                 exec(() => {
-                    let err = null, uaclItems = null
+                    let err: any = null, uaclItems: any = null
                     try {
                         orm.models.uacl.where({
                             uaci: uacis,
                             target: {
-                                in: []
-                                .concat(uids.map(uid => UTILS.encodeGrantTareget('user', uid)))
-                                .concat(roles.map(role => UTILS.encodeGrantTareget('role', role)))
+                                in: ([] as any[])
+                                .concat(uids!.map((uid: string) => UTILS.encodeGrantTareget('user', uid)))
+                                .concat(roles!.map((role: string) => UTILS.encodeGrantTareget('role', role)))
                             }
                         })
                         .removeSync()
@@ -585,6 +587,6 @@ export const getConfigStorageServiceRouting = ({
     }
 }
 
-function exec(fn: Function) {
+function exec(fn: (...args: any[]) => any) {
     fn()
 }

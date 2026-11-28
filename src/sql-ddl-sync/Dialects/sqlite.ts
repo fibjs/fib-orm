@@ -1,10 +1,12 @@
-import FxORMCore = require("../../orm-core/index");
-import { ExtractColumnInfo, transformer } from "../../orm-property/index";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as FxORMCore from '../../orm-core/index';
+import {type ExtractColumnInfo, transformer} from "../../orm-property/index";
 import type { PropertySQLite } from '../../orm-property/transformers/sqlite';
 
-import SQL = require("../SQL");
-import { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
-import { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
+import * as SQL from '../SQL';
+import type { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
+import type { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
 
 import { getSqlQueryDialect, arraify, filterPropertyDefaultValue } from '../Utils';
 
@@ -141,7 +143,7 @@ export const getCollectionPropertiesSync: IDialect['getCollectionPropertiesSync'
 ) {
 	const cols = getCollectionColumnsSync(dbdriver, name)
 
-	let columns = <{ [col: string]: PropertySQLite }>{};
+	let columns = {} as { [col: string]: PropertySQLite };
 
 	for (let i = 0; i < cols.length; i++) {
 		const dCol = cols[i];
@@ -171,7 +173,7 @@ export const createCollectionSync: IDialect['createCollectionSync'] = function (
 			name: name,
 			columns: columns,
 			keys: keys,
-			comment: opts.comment
+			comment: opts?.comment
 		}, 'sqlite')
 	)
 };
@@ -422,11 +424,11 @@ export const toRawType: IDialect['toRawType'] = function (property, ctx) {
 function convertIndexRows(
 	rows: FxOrmSqlDDLSync__Driver.DbIndexInfo_SQLite[]
 ): {[k: string]: FxOrmSqlDDLSync__Driver.DbIndexInfo_SQLite} {
-	const indexes = <{[k: string]: FxOrmSqlDDLSync__Driver.DbIndexInfo_SQLite}>{};
+	const indexes = {} as {[k: string]: FxOrmSqlDDLSync__Driver.DbIndexInfo_SQLite};
 
 	for (let i = 0; i < rows.length; i++) {
-		if (!indexes.hasOwnProperty(rows[i].name)) {
-			indexes[rows[i].name] = {
+		if (!indexes.hasOwnProperty(rows[i].name!)) {
+			indexes[rows[i].name!] = {
 				columns: [],
 				unique: rows[i].unique
 			};

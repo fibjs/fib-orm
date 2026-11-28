@@ -1,5 +1,6 @@
-import util = require('util')
-
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
 import type {
 	FxSqlQuerySql
 } from '../../../sql-query/Query';
@@ -12,13 +13,13 @@ import type { FxOrmCommon } from '../../Typo/_common';
 export function execQuery <T = any>(
 	this: FxOrmDMLDriver.DMLDriver,
 ) {
-	var query: string, cb: FxOrmCommon.GenericCallback<T>;
+	var query: string, cb: FxOrmCommon.GenericCallback<T> = null as any;
 	const args = Array.prototype.slice.apply(arguments);
 
 	if (typeof util.last(args) === 'function')
 		cb = args.pop();
 
-	query = this.query.escape.apply(this.query, args);
+	query = (this.query.escape as any).apply(this.query, args);
 	return this.execSimpleQuery(query, cb);
 }
 
@@ -32,7 +33,7 @@ export function eagerQuery<T = any> (
 	var desiredKey = Object.keys(association.field);
 	var assocKey = Object.keys(association.mergeAssocId);
 
-	var where = <{[k: string]: string[]}>{};
+	var where = {} as {[k: string]: string[]};
 	// TODO: what if $p has composite association keys?
 	where[desiredKey[0]] = keys;
 
@@ -47,11 +48,6 @@ export function eagerQuery<T = any> (
 	return this.execSimpleQuery(query, cb);
 }
 
-export const poolQuery: FxOrmDMLDriver.DMLDriver['poolQuery'] = function (
-	this: FxOrmDMLDriver.DMLDriver, query: string, cb?: FxOrmCommon.GenericCallback<any>
-) {
-	return this.db.query(query, cb);
-};
 
 export function execQuerySync(
     this: FxOrmDMLDriver.DMLDriver,

@@ -1,10 +1,12 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 // import fs = require('fs');
 // import path = require('path');
 // import coroutine = require('coroutine');
-import chalk = require('@fibjs/chalk');
-import { wrapSubcommand } from '@fibcli/make-cli';
+const chalk = require('chalk');
+import { wrapSubcommand } from '../wrapSubcommand';
 
-import { Query, FxSqlQueryDialect } from '../../sql-query/Query';
+import {Query, type FxSqlQueryDialect} from '../../sql-query/Query';
 
 const VALID_DIALECTS = ['mysql', 'sqlite', 'postgresql', 'mssql', 'dm'] as const;
 const VALID_TYPES = ['sql', 'val', 'id'] as const;

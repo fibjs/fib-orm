@@ -1,12 +1,14 @@
-import coroutine = require('coroutine');
-import FxORMCore = require("../../orm-core/index");
-import { ExtractColumnInfo, transformer } from "../../orm-property/index";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const coroutine = require('coroutine');
+import * as FxORMCore from '../../orm-core/index';
+import {type ExtractColumnInfo, transformer} from "../../orm-property/index";
 
-import SQL = require("../SQL");
-import { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
-import { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
+import * as SQL from '../SQL';
+import type { FxOrmSqlDDLSync__Dialect } from "../Typo/Dialect";
+import type { FxOrmSqlDDLSync__Driver } from "../Typo/Driver";
 import { getSqlQueryDialect, arraify, filterPropertyDefaultValue } from '../Utils';
-import { FxOrmSqlDDLSync__DbIndex } from '../Typo/DbIndex';
+import type { FxOrmSqlDDLSync__DbIndex } from '../Typo/DbIndex';
 
 const Transformer = transformer('postgresql')
 
@@ -37,7 +39,7 @@ export const getCollectionPropertiesSync: IDialect['getCollectionPropertiesSync'
 	const cols: ExtractColumnInfo<typeof Transformer>[] = getCollectionColumnsSync(dbdriver, collection);
 
 	type IProperty = ReturnType<typeof Transformer.rawToProperty>['property'];
-	const columns = <Record<string, IProperty>>{};
+	const columns = {} as Record<string, IProperty>;
 
 	type Result = {
 		table_schema: string
@@ -87,9 +89,9 @@ FROM pg_catalog.pg_type t JOIN pg_catalog.pg_enum e ON t.oid = e.enumtypid WHERE
 			}
 		}
 
-		property.comment = columnsComment[col.column_name]?.description || '';
+		property.comment = columnsComment[col.column_name!]?.description || '';
 
-		columns[col.column_name] = property;
+		columns[col.column_name!] = property;
 	})
 
 	return columns;
@@ -109,7 +111,7 @@ export const createCollectionSync: IDialect['createCollectionSync'] = function (
 		name    : name,
 		columns : columns,
 		keys    : keys,
-		comment : opts.comment
+		comment : opts?.comment
 	}, 'psql'));
 };
 
@@ -333,7 +335,7 @@ export const modifyCollectionColumnSync: IDialect['modifyCollectionColumnSync'] 
 			);
 		}
 
-		let m: any[];
+		let m: any[] | null;
 		if (m = column.match(/DEFAULT (.+)$/)) {
 			res = dbdriver.execute(
 				getSqlQueryDialect('psql').escape(

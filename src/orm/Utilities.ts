@@ -1,32 +1,26 @@
-import util = require('util')
-import uuid = require('uuid')
-import coroutine = require('coroutine')
-import events         = require("events");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const util = require('util');
+const uuid = require('uuid');
+const coroutine = require('coroutine');
+const events = require("events");
 
-import _cloneDeep = require('lodash.clonedeep')
-
-import FxORMCore = require('../orm-core/index');
-import {
-	Helpers as QueryHelpers,
-	FxSqlQuery,
-	FxSqlQuerySubQuery,
-	FxSqlQueryComparator,
-	FxSqlQuerySql,
-	FxSqlQueryDialect,
-} from '../sql-query/Query';
+import cloneDeep from './cloneDeep';
+import * as FxORMCore from '../orm-core/index';
+import {Helpers as QueryHelpers, type FxSqlQuery, type FxSqlQuerySubQuery, type FxSqlQueryComparator, type FxSqlQuerySql, type FxSqlQueryDialect} from '../sql-query/Query';
 import { selectArgs } from './Helpers';
 
 import type { FxOrmInstance } from './Typo/instance';
 import type { FxOrmModel } from './Typo/model';
 import type { FxOrmQuery } from './Typo/query';
 import type { FxOrmAssociation } from './Typo/assoc';
-import { FxOrmProperty } from './Typo/property';
-import { FxOrmCommon } from './Typo/_common';
-import { FxOrmNS } from './Typo/ORM';
-import { FxOrmError } from './Typo/Error';
-import { FxOrmHook } from './Typo/hook';
+import type { FxOrmProperty } from './Typo/property';
+import type { FxOrmCommon } from './Typo/_common';
+import type { FxOrmNS } from './Typo/ORM';
+import type { FxOrmError } from './Typo/Error';
+import type { FxOrmHook } from './Typo/hook';
 import { filterDate } from './Where/filterDate';
-import { FxOrmDMLDriver } from './Typo/DMLDriver';
+import type { FxOrmDMLDriver } from './Typo/DMLDriver';
 import ORMError from './Error';
 
 /**
@@ -76,8 +70,8 @@ export function standardizeOrder (
 	const new_order: FxOrmQuery.OrderNormalizedTupleWithoutTable[] = [];
 	let minus: boolean;
 
-	for (let i = 0, item: typeof order[any]; i < order.length; i++) {
-		item = order[i];
+	for (let i = 0, item: any; i < order!.length; i++) {
+		item = order![i];
 
 		// deprecate all non-string item
 		if (typeof item !== 'string') continue ;
@@ -87,9 +81,9 @@ export function standardizeOrder (
 		 */
 		minus = (item[0] === "-");
 
-		const next_one = order[i + 1]
+		const next_one = order![i + 1]
 		const maybe_Z = typeof next_one === 'string' ? next_one.toUpperCase() as FxSqlQuery.OrderNormalizedTuple[1] : 'Z'
-		if (i < order.length - 1 && ZIS.indexOf(maybe_Z) >= 0) {
+		if (i < order!.length - 1 && ZIS.indexOf(maybe_Z) >= 0) {
 			new_order.push([
 				(minus ? item.substr(1) : item),
 				maybe_Z
@@ -110,7 +104,7 @@ export function addTableToStandardedOrder (
 	table_alias: string | FxSqlQuerySql.SqlFromTableInput
 ): FxOrmQuery.ChainFindOptions['order'] {
 	const new_order: FxOrmQuery.ChainFindOptions['order'] = []
-	for (let i = 0, item: typeof order[any]; i < order.length; i++) {
+	for (let i = 0, item: any; i < order!.length; i++) {
 		item = order[i]
 		// strange here, we support item[0] here as `FxOrmQuery.OrderNormalizedTuple` :)
 		if (Array.isArray(item[0])) {
@@ -135,7 +129,7 @@ export function checkConditions (
 	one_associations: ( FxOrmAssociation.InstanceAssociatedInstance | FxOrmAssociation.InstanceAssociationItem_HasOne )[]
 ): FxSqlQuerySubQuery.SubQueryConditions {
 	// A) Build an index of associations, with their name as the key
-	var associations = <{[k: string]: FxOrmAssociation.InstanceAssociatedInstance | FxOrmAssociation.InstanceAssociationItem_HasOne}>{};
+	var associations = {} as {[k: string]: FxOrmAssociation.InstanceAssociatedInstance | FxOrmAssociation.InstanceAssociationItem_HasOne};
 	for (let i = 0; i < one_associations.length; i++) {
 		associations[one_associations[i].name] = one_associations[i];
 	}
@@ -171,7 +165,7 @@ export function checkConditions (
 						conditions[cond_k] = [conditions[cond_k], instance[model.id[0]]];
 					}
 				} else {
-					var _conds = <FxSqlQueryComparator.SubQueryInput>{};
+					var _conds = {} as FxSqlQueryComparator.SubQueryInput;
 					for (let j = 0; j < association_fields.length; i++) {
 						_conds[association_fields[j]] = instance[model.id[j]];
 					}
@@ -272,7 +266,7 @@ export function getConditions (
 	fields: string[],
 	from: FxSqlQuerySubQuery.SubQueryConditions
 ): FxSqlQuerySubQuery.SubQueryConditions {
-	var conditions = <FxSqlQuerySubQuery.SubQueryConditions>{};
+	var conditions = {} as FxSqlQuerySubQuery.SubQueryConditions;
 
 	populateModelIdKeysConditions(model, fields, from, conditions);
 
@@ -322,9 +316,9 @@ export function wrapFieldObject (
 
 	propPreDefined = params.model.properties[field_str];
 	propFromKey    = params.model.properties[params.model.id[0]];
-	newProp        = <FxOrmProperty.NormalizedProperty>{ type: 'integer' };
+	newProp        = { type: 'integer' } as FxOrmProperty.NormalizedProperty;
 
-	var prop: FxOrmProperty.NormalizedProperty = _cloneDeep(propPreDefined || propFromKey || newProp);
+var prop: FxOrmProperty.NormalizedProperty = cloneDeep(propPreDefined || propFromKey || newProp);
 
 	if (!propPreDefined) {
 		util.extend(prop, {
@@ -351,7 +345,7 @@ export function formatAssociatedField (
 	required: boolean,
 	reversed: boolean
 ): Record<string, FxOrmProperty.NormalizedProperty> {
-	let fields = <Record<string, FxOrmProperty.NormalizedProperty>>{},
+	let fields = {} as Record<string, FxOrmProperty.NormalizedProperty>,
 		field_opts: FxOrmProperty.NormalizedProperty,
 		field_name: string;
 
@@ -371,7 +365,7 @@ export function formatAssociatedField (
 		if (model.properties.hasOwnProperty(keys[i])) {
 			var p = model.properties[keys[i]];
 
-			field_opts = <FxOrmProperty.NormalizedProperty>{
+			field_opts = {
 				type     : p.type || "integer",
 				// TODO: make 32 when p.type === 'text'
 				size     : p.size || 4,
@@ -382,16 +376,16 @@ export function formatAssociatedField (
 				required : required,
 				name     : field_name,
 				mapsTo   : field_name
-			};
+			} as FxOrmProperty.NormalizedProperty;
 		} else {
-			field_opts = <FxOrmProperty.NormalizedProperty>{
+			field_opts = {
 				type     : "integer",
 				unsigned : true,
 				size     : 4,
 				required : required,
 				name     : field_name,
 				mapsTo   : field_name
-			};
+			} as FxOrmProperty.NormalizedProperty;
 		}
 
 		fields[field_name] = field_opts;
@@ -407,11 +401,11 @@ export function extractHasManyExtraConditions (
 	extra_where?: FxOrmModel.ModelFindByDescriptorItem['conditions'],
 ) {
 	// extract extra info on conditions
-	extra_where = { ...extra_where } as typeof extra_where;
+	extra_where = { ...(extra_where || {}) } as typeof extra_where;
 	// populate out conditions in extra, not belonging to either one model of associations
 	for (let k in conditions) {
 		if (association.props[k]) {
-			extra_where[k] = conditions[k];
+			(extra_where as any)[k] = conditions[k];
 			delete conditions[k];
 		}
 	}
@@ -464,7 +458,7 @@ export function getRealPath (path_str: string, stack_index?: number) {
 	const path = require("path"); // for now, load here (only when needed)
 	let cwd = process.cwd();
 	const err = new Error();
-	let tmp = err.stack.split(/\r?\n/)[typeof stack_index !== "undefined" ? stack_index : 3], m;
+	let tmp = (err.stack || '').split(/\r?\n/)[typeof stack_index !== "undefined" ? stack_index : 3], m;
 
 	if ((m = tmp.match(/^\s*at\s+(.+):\d+:\d+$/)) !== null) {
 		cwd = path.dirname(m[1]);
@@ -507,7 +501,7 @@ export function transformPropertyNames (
 	for (let k in dataIn) {
 		prop = properties[k];
 		if (prop) {
-			dataOut[prop.mapsTo] = dataIn[k];
+			dataOut[prop.mapsTo!] = dataIn[k];
 		} else {
 			dataOut[k] = dataIn[k];
 		}
@@ -534,12 +528,12 @@ export function transformOrderPropertyNames (
 			// [ ['table or alias Name', 'propName'], 'Z']
 			let maybePropertyName = item[0][1], orderFlag: IOrderFlag = 'A';
 			[maybePropertyName, orderFlag] = standardizeOrder(maybePropertyName)[0] as FxOrmQuery.OrderNormalizedTupleWithoutTable;
-			if (!item[1]) { item[1] = orderFlag; }
-			item[0][1] = properties[maybePropertyName].mapsTo;
+			if (!item[1]) { item[1] = orderFlag as any; }
+			item[0][1] = properties[maybePropertyName as string].mapsTo!;
 		} else {
 			const [maybePropertyName] = standardizeOrder(item[0])[0] as FxOrmQuery.OrderNormalizedTupleWithoutTable;
 			// normal order
-			item[0] = properties[maybePropertyName].mapsTo;
+			item[0] = properties[maybePropertyName as string].mapsTo!;
 		}
 	}
 	return newOrder;
@@ -700,7 +694,7 @@ export function doWhenErrIs (
 		message?: string,
 		literalCode?: string
 	},
-	callback: Function,
+	callback: (...args: any[]) => any,
 	err?: FxOrmError.ExtendedError,
 ) {
 	if (!err || util.isEmpty(compare)) return ;
@@ -717,7 +711,7 @@ export function doWhenErrIs (
 export function getErrWaitor (shouldWait: boolean = false): FxOrmError.ErrorWaitor {
 	return {
 		evt: shouldWait ? new coroutine.Event : null,
-		err: null as FxOrmError.ExtendedError,
+		err: null,
 	}
 }
 
@@ -797,7 +791,7 @@ export function addHiddenReadonlyProperty (
 export function addHiddenUnwritableMethodToInstance (
 	instance: FxOrmInstance.Instance,
 	method_name: 'save' | 'saveSync' | string,
-	fn: Function,
+	fn: (...args: any[]) => any,
 	propertyConfiguration: PropertyDescriptor = {}
 ) {
 	Object.defineProperty(
@@ -917,7 +911,7 @@ export function makeIdForDriverTable (driver_uid: string, table: string) {
 	return `${driver_uid}/${table}`
 }
 
-export function bindInstance (instance: FxOrmInstance.Instance, fn: Function) {
+export function bindInstance (instance: FxOrmInstance.Instance, fn: (...args: any[]) => any) {
 	return fn.bind(instance)
 }
 
@@ -947,8 +941,8 @@ export function buildAssocHooksContext(
 	if (!$ref || typeof $ref !== 'object')
 		throw `[buildAssocHooksContext]$ref must be valid Object`
 
-	const ctx = $ref;
-	if (!ctx.hasOwnProperty('$ref') || Object.getOwnPropertyDescriptor(ctx, '$ref').configurable)
+	const ctx: any = $ref;
+	if (!ctx.hasOwnProperty('$ref') || Object.getOwnPropertyDescriptor(ctx, '$ref')!.configurable)
 		Object.defineProperty(ctx, '$ref', { get () { return ctx }, configurable: false, enumerable: true})
 
 	ctx.association = association
@@ -1009,7 +1003,7 @@ function getChannelInfo () {
 	return {
 		id: uuid.snowflake().hex(),
 		executed: false,
-		fn: null as Function
+		fn: null as ((...args: any[]) => any) | null
 	}
 }
 
@@ -1020,7 +1014,7 @@ export function reusableChannelGenerator () {
 	}
 
 	return function useChannel () {
-		let name: string, _channel: Function
+		let name = '', _channel: ((...args: any[]) => any) | undefined
 
 		selectArgs(Array.prototype.slice.apply(arguments), (arg_type, arg) => {
 			switch (arg_type) {
@@ -1057,9 +1051,9 @@ export function reusableChannelGenerator () {
 				if (typeof channelInfo.fn !== 'function')
 					throw `[reusableChannelGenerator/useChannel] channel with name ${name} haven't been set 'fn'!`
 
-				channelInfo.fn.apply(null, args)
+				channelInfo.fn!.apply(null, args)
 			},
-			function (fn: Function) {
+			function (fn: (...args: any[]) => any) {
 				if (typeof fn !== 'function')
 					throw `[reusableChannelGenerator/useChannel::setChannel] new channel must be function!`
 
@@ -1071,7 +1065,7 @@ export function reusableChannelGenerator () {
 			return results[0].apply(null, args)
 		}
 		results.set = (fn, ...args: any[]) => {
-			return results[1].apply(null, [fn].concat(args))
+			return (results as any)[1].apply(null, [fn].concat(args))
 		}
 
 		return results
@@ -1083,7 +1077,7 @@ export const createHookHelper = function (
 	hook: keyof FxOrmModel.Hooks | keyof FxOrmAssociation.InstanceAssociationItem['hooks'],
 	{ initialHooks = [] }: Record<string, any> = {}
 ) {
-	return function (
+	return function (this: any,
 		cb: FxOrmHook.HookActionCallback | FxOrmHook.HookResultCallback,
 		opts?: FxOrmModel.ModelHookPatchOptions
 	) {
@@ -1129,7 +1123,7 @@ export function attachOnceTypedHookRefToInstance (
 ) {
 	// ensure instance.$hookRef existed
 	if (!instance.hasOwnProperty('$hookRef')) {
-		const hookRef = <FxOrmInstance.Instance['$hookRef']>{}
+		const hookRef = {} as FxOrmInstance.Instance['$hookRef']
 		addHiddenReadonlyPropertyToInstance(
 			instance,
 			'$hookRef',
@@ -1151,8 +1145,12 @@ export function arraify<T = any> (item: T | T[]): T[] {
 	return Array.isArray(item) ? item : [item]
 }
 
+export function flattenArray<T = any> (input: ArrayLike<T | T[]>): T[] {
+   return Array.prototype.concat.apply([], input as any) as T[]
+}
+
 export function firstEl<T = any> (item: T | T[]): T {
-	return Array.isArray(item) ? item[0] : item
+   return Array.isArray(item) ? item[0] : item
 }
 
 export function isKeyProperty(prop: FxOrmProperty.NormalizedProperty) {
@@ -1163,7 +1161,10 @@ export function isKeyPrimaryProperty(prop: FxOrmProperty.NormalizedProperty) {
 	return prop.key && prop.klass === 'primary';
 }
 
-export function coercePositiveInt<T extends number | undefined | null = undefined>(value: any, fallbackValue: T = undefined): number | T {
+export function coercePositiveInt(value: any): number | undefined;
+export function coercePositiveInt(value: any, fallbackValue: undefined): number | undefined;
+export function coercePositiveInt<T extends number>(value: any, fallbackValue: T): number | T;
+export function coercePositiveInt<T extends number>(value: any, fallbackValue?: T): number | T | undefined {
 	const num = parseInt(value, 10);
 	
 	if (Number.isNaN(num)) return fallbackValue;
@@ -1300,7 +1301,7 @@ export function __wrapTableSourceAsGneratingSqlSelect(
 				...tfq.select
 			])]
 
-			if (select.length) qSelect.select(select);
+			if (select.length) qSelect.select(select as any);
 
 			if (tfq.wheres) {
 				qSelect.where(tfq.wheres)

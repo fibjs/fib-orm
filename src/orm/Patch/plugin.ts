@@ -1,5 +1,5 @@
-import { FxOrmModel } from "../Typo/model";
-import { FxOrmNS } from "../Typo/ORM";
+import type { FxOrmModel } from "../Typo/model";
+import type { FxOrmNS } from "../Typo/ORM";
 
 export default function (
     orm: FxOrmNS.ORM,
@@ -21,5 +21,5 @@ export default function (
     return {
         beforeDefine,
         define
-    }
+    } as any
 }

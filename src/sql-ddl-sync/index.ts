@@ -1,10 +1,12 @@
-import FxORMCore = require("../orm-core/index");
-import util  = require('util')
-import { FxOrmSqlDDLSync__Collection } from "./Typo/Collection";
-import { FxOrmSqlDDLSync__DbIndex } from "./Typo/DbIndex";
-import { FxOrmSqlDDLSync__Dialect } from "./Typo/Dialect";
-import { FxOrmSqlDDLSync__Driver } from "./Typo/Driver";
-import { FxOrmSqlDDLSync } from "./Typo/_common";
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import * as FxORMCore from '../orm-core/index';
+const util = require('util');
+import type { FxOrmSqlDDLSync__Collection } from "./Typo/Collection";
+import type { FxOrmSqlDDLSync__DbIndex } from "./Typo/DbIndex";
+import type { FxOrmSqlDDLSync__Dialect } from "./Typo/Dialect";
+import type { FxOrmSqlDDLSync__Driver } from "./Typo/Driver";
+import type { FxOrmSqlDDLSync } from "./Typo/_common";
 import {
 	getSqlQueryDialect,
 	logJson,
@@ -16,18 +18,17 @@ import {
 	extractCollectionIndexes,
 	normalizeDefinedProperty,
 } from './Utils';
-import { FxOrmCoreCallbackNS } from '../orm-core/index';
+import type { FxOrmCoreCallbackNS } from '../orm-core/index';
 
 import "./Dialects";
-import { IProperty, transformer }  from '../orm-property/index';
-import { IDbDriver } from "../db-driver/index";
+import {type IProperty, transformer}  from '../orm-property/index';
+import type { IDbDriver } from "../db-driver/index";
 import { ALTER_TABLE_COMMENT } from "./SQL";
+import * as Dialects from './Dialects';
 
 const noOp = () => {};
 
 export function dialect (name: FxOrmSqlDDLSync__Dialect.DialectType | 'psql') {
-	const Dialects = require('./Dialects') as typeof import('./Dialects');
-
 	switch (name) {
 		case 'psql':
 		case 'postgresql':
@@ -56,12 +57,12 @@ function alterCollectionComment<T extends IDbDriver.ISQLConn = IDbDriver.ISQLCon
 	);
 }
 
-function updateColumnsComment<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn>(
+function updateColumnsComment<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn>(this: any,
 	collection: FxOrmSqlDDLSync__Collection.Collection,
 	dbdriver: IDbDriver.ITypedDriver<T>,
 	remote_properties: FxOrmSqlDDLSync__Collection.Collection['properties'],
 ) {
-	if (dbdriver.type !== 'psql' && dbdriver.type !== 'dm') return ;
+	if (dbdriver.type !== 'psql' && dbdriver.type !== 'dm' && dbdriver.type !== 'mssql') return ;
 
 	// TODO: support mysql also
 	const dialect = getSqlQueryDialect(dbdriver.type);
@@ -78,6 +79,25 @@ function updateColumnsComment<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn>
 		}
 
 		if (remote_prop.comment === prop.comment) continue ;
+
+		if (dbdriver.type === 'mssql') {
+			const nv = (value: string) => `N'${String(value).replace(/'/g, "''")}'`;
+			const args = [
+				`@name=N'MS_Description'`,
+				`@value=${nv(prop.comment)}`,
+				`@level0type=N'SCHEMA'`,
+				`@level0name=@schema`,
+				`@level1type=N'TABLE'`,
+				`@level1name=${nv(collection.name)}`,
+				`@level2type=N'COLUMN'`,
+				`@level2name=${nv(mapsTo)}`
+			].join(', ');
+
+			dbdriver.execute(
+				`DECLARE @schema sysname = SCHEMA_NAME(); BEGIN TRY EXEC sp_updateextendedproperty ${args} END TRY BEGIN CATCH EXEC sp_addextendedproperty ${args} END CATCH`
+			);
+			continue ;
+		}
 
 		dbdriver.execute(
 			dialect.escape(
@@ -153,7 +173,7 @@ function getColumnTypeRaw (
 
 		const dbtype = syncInstance.dbdriver.type;
 		type = transformer(dbtype as any).toStorageType(prop, {
-			collection: collection_name,
+			collection: collection_name!,
 			customTypes: syncInstance.dbdriver?.customTypes,
 			escapeVal: getSqlQueryDialect(dbtype).escapeVal,
 			userOptions: {
@@ -186,19 +206,19 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 	 * @description total changes count in this time `Sync`
 	 * @deprecated
 	 */
-	total_changes: number
+	total_changes!: number
 	
-	readonly collections: FxOrmSqlDDLSync__Collection.Collection[]
+	readonly collections!: FxOrmSqlDDLSync__Collection.Collection[]
 
-	readonly dbdriver: IDbDriver.ITypedDriver<T>
-	readonly Dialect: FxOrmSqlDDLSync__Dialect.Dialect<T>
+	readonly dbdriver!: IDbDriver.ITypedDriver<T>
+	readonly Dialect!: FxOrmSqlDDLSync__Dialect.Dialect<T>
 	/**
 	 * @description customTypes
 	 */
-	readonly types: Record<string, FxOrmSqlDDLSync__Driver.CustomPropertyType<T>>
+	readonly types!: Record<string, FxOrmSqlDDLSync__Driver.CustomPropertyType<T>>
 
 	private suppressColumnDrop: boolean
-	private debug: Exclude<FxOrmSqlDDLSync.SyncOptions['debug'], false>
+	private debug!: (msg: string) => any
 
 	constructor (options: FxOrmSqlDDLSync.SyncOptions<T>) {
 		const dbdriver = options.dbdriver
@@ -206,7 +226,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 		this.suppressColumnDrop = filterSuppressColumnDrop(options.suppressColumnDrop !== false, dbdriver.type)
 		this.strategy = filterSyncStrategy(options.syncStrategy)
 			
-		this.debug = typeof options.debug === 'function' ? options.debug : noOp
+		this.debug = (typeof options.debug === 'function' ? options.debug : noOp) as any
 
 		Object.defineProperty(this, 'types', { value: {}, writable: false })
 		Object.defineProperty(this, 'collections', { value: [], writable: false })
@@ -246,14 +266,14 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 			name: collection_name,
 			properties,
 			index_defs,
-			comment: options?.comment,
+			comment: options?.comment as any,
 		});
 			
 		return this;
 	}
 
 	findCollection (collection_name: string): FxOrmSqlDDLSync__Collection.Collection {
-		return this.collections.find(collection => collection.name === collection_name) || null
+		return (this.collections.find(collection => collection.name === collection_name) || null) as any
 	}
 
 	defineType (type: string, proto: FxOrmSqlDDLSync__Driver.CustomPropertyType<T>): this {
@@ -276,14 +296,14 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 			let property: IProperty = collection.properties[k],
 				col: false | FxOrmSqlDDLSync__Dialect.DialectResult;
 
-			col = getColumnTypeRaw(this, collection.name, property, { for: 'create_table' });
+			col = getColumnTypeRaw(this as any, collection.name, property, { for: 'create_table' });
 
 			if (col === false) {
 				logJson('createCollection', property);
 				throw new Error(`Invalid type definition for property '${k}'.`);
 			}
 
-			if (property.key) keys.push(property.mapsTo);
+			if (property.key) keys.push(property.mapsTo!);
 			columns.push(col.value);
 		}
 
@@ -291,7 +311,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 
 		// ? TODO: what it means?
 		if (typeof this.Dialect.processKeys === "function")
-			keys = this.Dialect.processKeys(keys);
+			keys = (this.Dialect.processKeys as (...args: any[]) => any)(keys);
 
 		this.total_changes += 1;
 
@@ -343,7 +363,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 
 		strategy = filterSyncStrategy(strategy)
 		
-		let last_k: string  = null;
+		let last_k: string  = null as any;
 
 		this.debug("Synchronizing " + collection.name);
 		
@@ -353,7 +373,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 				if (!columns.hasOwnProperty(k)) {
 					prop.mapsTo = prop.mapsTo || k;
 
-					const col = getColumnTypeRaw(this, collection.name, prop, { for: 'add_column' });
+					const col = getColumnTypeRaw(this as any, collection.name, prop, { for: 'add_column' });
 
 					if (col === false) {
 						logJson('syncCollection', prop);
@@ -363,7 +383,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 					this.debug("Adding column " + collection.name + "." + k + ": " + col.value);
 
 					// check existence again
-					if (!this.Dialect.hasCollectionColumnsSync(this.dbdriver, collection.name, prop.mapsTo)) {
+					if (!this.Dialect.hasCollectionColumnsSync(this.dbdriver, collection.name, prop.mapsTo!)) {
 						this.Dialect.addCollectionColumnSync(
 							this.dbdriver,
 							collection.name,
@@ -381,7 +401,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 					this.dbdriver.type !== 'sqlite'
 					&& this.needDefinitionToColumn(prop, columns[k], { collection: collection.name })
 				) {
-					const col = getColumnTypeRaw(this, collection.name, prop, { for: 'alter_column' });
+					const col = getColumnTypeRaw(this as any, collection.name, prop, { for: 'alter_column' });
 
 					if (col === false) {
 						logJson('syncCollection', prop);
@@ -391,7 +411,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 					this.debug("Modifying column " + collection.name + "." + k + ": " + col.value);
 					
 					// check existence again
-					if (this.Dialect.hasCollectionColumnsSync(this.dbdriver, collection.name, prop.mapsTo)) {
+					if (this.Dialect.hasCollectionColumnsSync(this.dbdriver, collection.name, prop.mapsTo!)) {
 						this.Dialect.modifyCollectionColumnSync(
 							this.dbdriver,
 							collection.name,
@@ -474,7 +494,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 		const exposedErrResults = FxORMCore.Utils.exposeErrAndResultFromSyncMethod<FxOrmSqlDDLSync.SyncResult>(
 			() => {
 				this.total_changes = 0;
-				this.collections.forEach(collection => processCollection(this, collection, { strategy: this.strategy }))
+				this.collections.forEach(collection => processCollection(this as any, collection, { strategy: this.strategy }))
 
 				return {
 					changes: this.total_changes
@@ -499,7 +519,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 		const exposedErrResults = FxORMCore.Utils.exposeErrAndResultFromSyncMethod<FxOrmSqlDDLSync.SyncResult>(
 			() => {
 				this.total_changes = 0;
-				this.collections.forEach(collection => processCollection(this, collection, { strategy: 'hard' }))
+				this.collections.forEach(collection => processCollection(this as any, collection, { strategy: 'hard' }))
 
 				return {
 					changes: this.total_changes
@@ -550,7 +570,7 @@ export class Sync<T extends IDbDriver.ISQLConn = IDbDriver.ISQLConn> {
 		if (
 			property.hasOwnProperty('defaultValue')
 			&& filterPropertyDefaultValue(property, {
-				collection: collection_name,
+				collection: collection_name!,
 				property,
 				driver: this.dbdriver
 			}) != column.defaultValue

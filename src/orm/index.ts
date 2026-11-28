@@ -1,13 +1,15 @@
-import events = require("events");
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const events = require("events");
 
-import { FxDbDriverNS, IDbDriver } from "../db-driver/index";
-import SqlQuery = require("../sql-query/Query");
-import Enforces = require("@fibjs/enforce");
+import type { FxDbDriverNS, IDbDriver } from "../db-driver/index";
+import * as SqlQuery from '../sql-query/Query';
+const Enforces = require("@fibjs/enforce");
 
-import { FxOrmCoreCallbackNS } from "../orm-core/index";
-import { FxOrmDb } from "./Typo/Db";
-import { FxOrmNS } from "./Typo/ORM";
-import { FxOrmError } from "./Typo/Error";
+import type { FxOrmCoreCallbackNS } from "../orm-core/index";
+import type { FxOrmDb } from "./Typo/Db";
+import type { FxOrmNS } from "./Typo/ORM";
+import type { FxOrmError } from "./Typo/Error";
 
 import * as Utilities from "./Utilities";
 import * as Settings from "./Settings";
@@ -18,7 +20,8 @@ import * as Helpers from "./Helpers";
 import * as singleton from "./Singleton";
 import { ORM } from './ORM';
 
-export * as Property from "./Property";
+import * as Property from "./Property";
+export { Property };
 
 import './Patch/fib-cache';
 
@@ -35,7 +38,7 @@ export function connectSync(opts?: string | FxDbDriverNS.DBConnectionConfig): OR
 		}
 	});
 
-	const dbdriver = Helpers.buildDbDriver(opts);
+	const dbdriver = Helpers.buildDbDriver(opts!);
 
 	/**
 	 * @pointless
@@ -44,23 +47,23 @@ export function connectSync(opts?: string | FxDbDriverNS.DBConnectionConfig): OR
 		const errWaitor = Utilities.getErrWaitor(true);
 		dbdriver.on('connect', (err: FxOrmError.ExtendedError) => {
 			errWaitor.err = err;
-			errWaitor.evt.set();
+			errWaitor.evt!.set();
 		});
-		errWaitor.evt.wait();
+		errWaitor.evt!.wait();
 
 		if (errWaitor.err)
 			throw errWaitor.err;
 
-		return dbdriver as ORM;
+		return dbdriver as unknown as ORM;
 	}
 
-	let adapterName = dbdriver.config.protocol.replace(/:$/, '');
-	let orm: ORM;
+	let adapterName = dbdriver.config.protocol!.replace(/:$/, '');
+	let orm: ORM | undefined;
 
 	const syncResult = Utilities.catchBlocking(() => {
 		const DMLDriver = getAdapter(adapterName);
 		const settings = Settings.Container(Settings.defaultSettingsInstance.get('*'));
-		const driver = new DMLDriver(dbdriver.uri as any, null, {
+		const driver = new DMLDriver(dbdriver.uri as any, null as any, {
 			debug: dbdriver.extend_config.debug ? dbdriver.extend_config.debug : settings.get("connection.debug"),
 			settings: settings
 		});
@@ -78,12 +81,12 @@ export function connectSync(opts?: string | FxDbDriverNS.DBConnectionConfig): OR
 
 	Utilities.takeAwayResult(syncResult, { no_throw: false });
 
-	return orm;
+	return orm!;
 }
 
 export function connect<T extends IDbDriver.ISQLConn = any>(
 	uri?: string | FxDbDriverNS.DBConnectionConfig,
-	cb?: FxOrmCoreCallbackNS.ExecutionCallback<IDbDriver<T>>
+	cb?: FxOrmCoreCallbackNS.ExecutionCallback<ORM>
 ): ORM {
 	let args = Array.prototype.slice.apply(arguments);
 	Helpers.selectArgs(args, function (type, arg) {
@@ -97,11 +100,11 @@ export function connect<T extends IDbDriver.ISQLConn = any>(
 
 	const syncResponse = Utilities.catchBlocking<ORM>(connectSync, args);
 
-	let orm: ORM = null;
+	let orm: ORM | undefined;
 	if (syncResponse.error)
 		orm = Utilities.ORM_Error(syncResponse.error, cb) as ORM;
 	else
-		orm = syncResponse.result;
+		orm = syncResponse.result as ORM;
 
 	Utilities.takeAwayResult(syncResponse, {
 		// no throw it, it could be processed with event handler
@@ -129,24 +132,24 @@ export function use(
 	connection: FxOrmDb.Database,
 	proto: string,
 	opts: FxOrmNS.IUseOptions,
-	cb: (err: Error, db?: FxOrmNS.ORM) => void
+	cb: (err: Error | null, db?: FxOrmNS.ORM) => void
 ): any {
 	if (typeof opts === "function") {
 		cb = opts;
-		opts = <FxOrmNS.IUseOptions>{};
+		opts = {} as FxOrmNS.IUseOptions;
 	}
 
 	try {
 		const DMLDriver = getAdapter(proto);
 		const settings = Settings.Container(Settings.defaultSettingsInstance.get('*'));
-		const driver = new DMLDriver(null, connection, {
+		const driver = new DMLDriver(null as any, connection, {
 			debug: (opts.query && opts.query.debug === 'true'),
 			settings: settings
 		});
 
-		return cb(null, new ORM(proto, driver, settings));
+		return cb(null, new ORM(proto, driver, settings) as any);
 	} catch (err) {
-		return cb(err);
+		return cb(err as Error);
 	}
 };
 
@@ -199,29 +202,30 @@ export type { FxOrmHook } from './Typo/hook';
  */
 export type ORMInstance = FxOrmNS.ORM
 
-/** @deprecated use require('../sql-query/Query').Text instead */
+/** @deprecated use _Query.Text instead */
 export const Text = SqlQuery.Text;
-/** @deprecated use require('../sql-query/Query').comparators.between instead */
+/** @deprecated use SqlQuery.comparators.between instead */
 export const between = SqlQuery.comparators.between;
-/** @deprecated use require('../sql-query/Query').comparators.not_between instead */
+/** @deprecated use SqlQuery.comparators.not_between instead */
 export const not_between = SqlQuery.comparators.not_between;
-/** @deprecated use require('../sql-query/Query').comparators.like instead */
+/** @deprecated use SqlQuery.comparators.like instead */
 export const like = SqlQuery.comparators.like;
-/** @deprecated use require('../sql-query/Query').comparators.not_like instead */
+/** @deprecated use SqlQuery.comparators.not_like instead */
 export const not_like = SqlQuery.comparators.not_like;
-/** @deprecated use require('../sql-query/Query').comparators.eq instead */
+/** @deprecated use SqlQuery.comparators.eq instead */
 export const eq = SqlQuery.comparators.eq;
-/** @deprecated use require('../sql-query/Query').comparators.ne instead */
+/** @deprecated use SqlQuery.comparators.ne instead */
 export const ne = SqlQuery.comparators.ne;
-/** @deprecated use require('../sql-query/Query').comparators.gt instead */
+/** @deprecated use SqlQuery.comparators.gt instead */
 export const gt = SqlQuery.comparators.gt;
-/** @deprecated use require('../sql-query/Query').comparators.gte instead */
+/** @deprecated use SqlQuery.comparators.gte instead */
 export const gte = SqlQuery.comparators.gte;
-/** @deprecated use require('../sql-query/Query').comparators.lt instead */
+/** @deprecated use SqlQuery.comparators.lt instead */
 export const lt = SqlQuery.comparators.lt;
-/** @deprecated use require('../sql-query/Query').comparators.lte instead */
+/** @deprecated use SqlQuery.comparators.lte instead */
 export const lte = SqlQuery.comparators.lte;
-/** @deprecated use require('../sql-query/Query').comparators.in instead */
-module.exports.in = SqlQuery.comparators.in;
-/** @deprecated use require('../sql-query/Query').comparators.not_in instead */
+/** @deprecated use SqlQuery.comparators.in instead */
+const _in = SqlQuery.comparators.in;
+export { _in as in };
+/** @deprecated use SqlQuery.comparators.not_in instead */
 export const not_in = SqlQuery.comparators.not_in;
