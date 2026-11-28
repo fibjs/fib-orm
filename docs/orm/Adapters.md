@@ -47,7 +47,6 @@ The adapter object constructor should have three parameters:
         * strdates - Boolean indicating whether strings should be used for dates 
 * connection - optionally passed if reusing an existing connection
 * opts - optional options configuring the adapter's behavior. It contains the following properties:
-    * pool - A boolean indicating whether the adapter should use connection pooling
     * debug - If true, whether the adapter should operate in debug mode
     * settings - A key/value object store. Use `get(key)` and `set(key, value)` methods to manipulate the settings. The
       following settings are defined:

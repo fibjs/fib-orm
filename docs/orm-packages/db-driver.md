@@ -16,7 +16,6 @@ db-driver 提供了统一的接口 `Driver`, 用于操作数据库.
 | PostgreSQL | `postgresql` | `PostgreSQLDriver` |
 | SQLite | `sqlite` | `SQLiteDriver` |
 | Redis | `redis` | `RedisDriver` |
-| MongoDB | `mongodb` | `MongoDBDriver` |
 
 ## 快速开始
 
@@ -100,7 +99,7 @@ Driver.formatURL({
 
 ### `Driver.getDriver(type: string): DriverConstructor` <Badge type="info">static</Badge>
 
-根据传入 `type` 获取对应的 driver. `type` 可以是准确的驱动类型 `'mysql' | 'sqlite' | 'psql' | 'mssql' | 'redis' | 'mongodb'`
+根据传入 `type` 获取对应的 driver. `type` 可以是准确的驱动类型 `'mysql' | 'sqlite' | 'psql' | 'mssql' | 'redis'`
 
 ```js
 // return mysql driver
@@ -142,17 +141,11 @@ Driver 实例创建时, 生成的唯一 id. 不可更改, 一般用于开发者�
 
 目前, 在创建实例 `new Driver(options)` 时, 会读取 `options.query[ext_conf_key]` 来获取一些 key-value 作为扩展配置.
 
-- `pool`: 是否使用连接池, 默认为 `false`
 - `debug`: 是否使用 debug 模式. 根据 query value 进行 coerce, `'0' | 'false' | 'no' | 'n' | '' `表示 `false`, `'1' | 'true'  | 'y'` 或其它非空值表示 `true`.
 
 举例说明: 
 
 ```js
-// those db.extend_config.pool // => true
-var db = Driver.create('mysql://root:@localhost:3306/mydb?pool=1');
-var db = Driver.create('mysql://root:@localhost:3306/mydb?pool=aaa');
-var db = Driver.create('mysql://root:@localhost:3306/mydb?pool=true');
-
 // those db.extend_config.debug // => true
 var db = Driver.create('mysql://root:@localhost:3306/mydb?debug=1');
 var db = Driver.create('mysql://root:@localhost:3306/mydb?debug=true');
@@ -172,24 +165,15 @@ var db = Driver.create('mysql://root:@localhost:3306/mydb?debug=false');
 | `mysql` | `Class_MySQL` | Y |
 | `sqlite` | `Class_SQLite` | Y |
 | `postgresql` | `Class_DbConnection` | Y |
-| `mongodb` | `Class_MongoDB` | Y |
 | `redis` | `Class_Redis` | Y |
-
-### `Driver::isPool` <Badge type="warning">readonly</Badge>
-
-当前 driver 是否使用连接池. 其值取决于 `Driver.extend_config.pool` 的值.
 
 ### `Driver::isSql` <Badge type="warning">readonly</Badge>
 
 当前 driver 是否属于 SQL 数据库的客户端, 如 `sqlite`, `mysql`, `postgresql`.
 
-### `Driver::isNoSql` <Badge type="warning">readonly</Badge>
-
-当前 driver 是否属于 NoSQL 数据库的客户端, 如 `mongodb`.
-
 ### `Driver::isCommand` <Badge type="warning">readonly</Badge>
 
-当前 driver 是否属于通过 command 方式和 server 交互的客户端, 如 `mongodb`, `redis`.
+当前 driver 是否属于通过 command 方式和 server 交互的客户端, 如 `redis`.
 
 ### `Driver::open(): void`
 
@@ -210,12 +194,6 @@ var db = Driver.create('mysql://root:@localhost:3306/mydb?debug=false');
 获取一个 driver 驱动类型的连接对象, 
 
 **注意** 该方法的含义并不是「返回 driver 的 connection 对象」, 相对地, 该方法被调用往往是为了给 connection 对象赋值.
-
-### `Driver::connectionPool(callback: (connection: CONN_TYPE) => any): any`
-
-当 `this.isPool` 为真, 会从连接池中获取一个 `connection` 对象, 作为传输传入 `callback` 回调执行;
-
-否则, 则会调用 `this.getConnection()` 获取一个 `connection` 对象, 作为传输传入 `callback` 回调执行.
 
 ### `Driver::useTrans(callback: (conn_for_trans: CONN_TYPE) => any)`
 
@@ -273,26 +251,6 @@ cmds 结构:
 
 ```ts
 interface IRedisCmds {
-    [cmd: string]: /* arg */any
-}
-```
-
-## `MongoDriver`
-
-**派生关系** `class MongoDriver extends Driver`
-
-### `MongoDriver::command(cmd: string, arg: any)` <Badge type="warning">blocking</Badge>
-
-执行一个 mongodb cmd(cmd 参数为 arg), 并返回执行结果.
-
-### `MongoDriver::commands(cmds: object, opts: object)` <Badge type="warning">blocking</Badge>
-
-执行一组 mongodb cmds, 并返回执行结果.
-
-cmds 结构:
-
-```ts
-interface IMongoDBCmds {
     [cmd: string]: /* arg */any
 }
 ```

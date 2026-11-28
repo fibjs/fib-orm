@@ -71,15 +71,5 @@ services:
       redis-server /usr/local/etc/redis/redis.conf
     ports:
       - '6379:6379'
-  # mongodb:
-  #   image: mongo:5.0
-  #   ports:
-  #     - "27017:27017"
-  #     - "27050:27017"
-  #   volumes:
-  #     - ./dbdata_mongo5.0:/data/db
-  #   environment:
-  #     - MONGO_INITDB_ROOT_USERNAME=
-  #     - MONGO_INITDB_ROOT_PASSWORD=
 volumes:
   db_data: null
