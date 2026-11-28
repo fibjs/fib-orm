@@ -2,11 +2,11 @@
 	"name": "fib-orm",
 	"version": "2.1.0",
 	"description": "ORM for fibjs - unified package",
-	"main": "lib/orm/index.js",
-	"types": "lib/orm/index.d.ts",
+	"main": "src/orm/index.ts",
+	"types": "src/orm/index.ts",
 	"exports": {
-		".": "./lib/orm/index.js",
-		"./cli": "./lib/cli/index.js"
+		".": "./src/orm/index.ts",
+		"./cli": "./src/cli/index.ts"
 	},
 	"repository": {
 		"type": "git",
@@ -22,50 +22,44 @@
 		"mysql",
 		"sqlite",
 		"postgres",
+		"kingbase",
+		"mssql",
+		"dm",
 		"redis"
 	],
 	"scripts": {
-		"build": "rm -rf ./lib && tsc && cp src/codepoints-map.json lib/codepoints-map.json && cp -r src/knex/deps lib/knex/deps",
 		"test": "fibjs test",
 		"ci": "npm run ci-sqlite",
-		"ci-mysql": "npm run build && cross-env ORM_PROTOCOL=mysql npm run test",
-		"ci-sqlite": "npm run build && cross-env ORM_PROTOCOL=sqlite npm run test",
-		"ci-postgres": "npm run build && cross-env ORM_PROTOCOL=postgres npm run test"
+		"ci-mysql": "cross-env ORM_PROTOCOL=mysql npm test",
+		"ci-sqlite": "cross-env ORM_PROTOCOL=sqlite npm test",
+		"ci-postgres": "cross-env ORM_PROTOCOL=psql npm test",
+		"ci-kingbase": "cross-env ORM_PROTOCOL=kingbase npm test",
+		"ci-mssql": "cross-env ORM_PROTOCOL=mssql npm test",
+		"ci-dm": "cross-env ORM_PROTOCOL=dm npm test",
+		"check": "fibjs --check",
+		"test:smoke": "fibjs test/integration/db-smoke.js",
+		"check:strict": "fibjs --check --project tsconfig.strict.json"
 	},
 	"dependencies": {
-		"@fibcli/make-cli": "^0.1.6",
-		"@fibcli/ora": "^0.1.0",
-		"@fibjs/chalk": "^1.0.0",
 		"@fibjs/enforce": "^0.1.1",
-		"@types/diff": "^5.0.2",
-		"@types/knex": "^0.16.1",
-		"@types/semver": "^7.3.10",
+		"cac": "^6.7.14",
+		"chalk": "^4.1.2",
+		"cli-spinners": "^2.9.2",
 		"diff": "^5.1.0",
 		"fib-cache": "^1.1.0",
-		"fib-kv": "^1.3.1",
 		"knex": "^2.5.1",
-		"lodash.clonedeep": "^4.5.0",
-		"lodash.flatten": "^4.4.0",
-		"lodash.merge": "^4.6.1",
-		"parse-querystring-dotkey": "^1.0.3",
-		"rxjs": "^6.5.2",
-		"semver": "^7.3.7"
+		"log-update": "^4.0.0",
+		"ora": "^5.4.1"
 	},
 	"devDependencies": {
-		"@fibjs/types": "^0.35.0",
-		"@types/lodash.clonedeep": "^4.5.6",
-		"@types/lodash.flatten": "^4.4.6",
-		"@types/lodash.merge": "^4.6.6",
-		"cross-env": "^5.2.0",
-		"esbuild": "^0.27.5",
-		"fib-typify": "^0.11.3",
-		"rimraf": "^3.0.2",
-		"ts-expect": "^1.3.0",
-		"typescript": "^5.9.3"
+		"cross-env": "^5.2.0"
+	},
+	"engines": {
+		"fibjs": ">= 0.33.0"
 	},
 	"private": false,
 	"files": [
-		"lib"
+		"src"
 	],
 	"publishConfig": {
 		"access": "public"
