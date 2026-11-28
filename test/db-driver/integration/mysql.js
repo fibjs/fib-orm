@@ -1,7 +1,7 @@
 const { describe, it, before, after, beforeEach } = require('test');
 const assert = require('assert');
 var common  = require("../common");
-var Driver = require("../..").Driver.getDriver('mysql');
+var Driver = require("../../../src/db-driver").Driver.getDriver('mysql');
 
 describe("MySQL", function () {
 	var driver

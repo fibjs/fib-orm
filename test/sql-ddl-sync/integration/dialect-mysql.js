@@ -1,7 +1,7 @@
 const { describe, it } = require('test');
 require("should");
 const common  = require("../common");
-const Dialect = require("../../").dialect('mysql');
+const Dialect = require("../../../src/sql-ddl-sync").dialect('mysql');
 
 const ctx = {
 	customTypes: common.customTypes,

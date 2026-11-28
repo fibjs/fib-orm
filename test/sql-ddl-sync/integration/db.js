@@ -2,8 +2,8 @@ const { describe, it, before, after } = require('test');
 const assert = require('assert');
 require("should");
 var common  = require("../common");
-var Dialect = require('../../').dialect(common.dbdriver.type);
-var Sync = require('../../').Sync;
+var Dialect = require('../../../src/sql-ddl-sync').dialect(common.dbdriver.type);
+var Sync = require('../../../src/sql-ddl-sync').Sync;
 
 var sync    = new Sync({
 	dbdriver: common.dbdriver,

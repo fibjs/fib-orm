@@ -1,6 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var Core   = require("../..");
+var Core   = require("../../../src/orm-core");
 
 describe("Utils", function () {
   describe("exposeErrAndResultFromSyncMethod", function () {

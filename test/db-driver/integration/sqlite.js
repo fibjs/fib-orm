@@ -1,7 +1,7 @@
 const { describe, it, before, beforeEach } = require('test');
 const assert = require('assert');
 var common  = require("../common");
-var Driver = require("../..").Driver.getDriver('sqlite');
+var Driver = require("../../../src/db-driver").Driver.getDriver('sqlite');
 
 describe("SQLite", function () {
 	var driver;

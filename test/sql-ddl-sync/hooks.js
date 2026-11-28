@@ -1,9 +1,9 @@
 
-const DBDriver  = require("../../lib/sql-ddl-sync/db-driver").Driver;
-const { getAllSqlQueryDialects } = require('../../lib/sql-ddl-sync/Utils');
+const DBDriver  = require("../../src/db-driver").Driver;
+const { getAllSqlQueryDialects } = require('../../src/sql-ddl-sync/Utils');
 
 const TABLE_NAME = 'sql-ddl-sync-fixture__table';
-const { Sync, dialect: getDialect } = require('..')
+const { Sync, dialect: getDialect } = require('../../src/sql-ddl-sync')
 
 const Dialects = getAllSqlQueryDialects();
 /**

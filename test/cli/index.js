@@ -1,9 +1,9 @@
-const { describe, it, before, after } = require('test');
+const { describe, it } = require('test');
 const assert = require('assert');
-const Mod = require('../')
+const { wrapSubcommand } = require('../../src/cli/wrapSubcommand');
 
 describe("fib-orm cli", () => {
-    it("basic", () => {
-        assert.ok(Mod.default !== null)
+    it("exposes the command wrapper", () => {
+        assert.isFunction(wrapSubcommand);
     });
 });

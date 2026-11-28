@@ -1,6 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var DBDriver   = require("../..").Driver;
+var DBDriver   = require("../../../src/db-driver").Driver;
 
 describe("DBDriver", function () {
   describe("helpers", function () {

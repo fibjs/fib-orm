@@ -24,7 +24,7 @@ function unknownProtocol() {
 }
 
 exports.getKnexInstance = (driver, opts) => {
-	var FibKnex  = require("../../lib/db-driver/knex/knex");
+var FibKnex  = require("../../src/knex/knex").default;
 
 	var type = driver.type;
 	switch (type) {

@@ -1,7 +1,7 @@
 const { describe, it, before, beforeEach } = require('test');
 const assert = require('assert');
 var common  = require("../common");
-var Driver = require("../..").Driver.getDriver('redis');
+var Driver = require("../../../src/db-driver").Driver.getDriver('redis');
 
 describe("Redis", function () {
 	var driver;

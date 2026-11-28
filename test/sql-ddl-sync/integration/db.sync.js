@@ -1,7 +1,7 @@
 const { describe, it, before, after, xdescribe } = require('test');
 const assert = require('assert');
 var common  = require("../common");
-var Sync = require('../../').Sync;
+var Sync = require('../../../src/sql-ddl-sync').Sync;
 
 const testDefinitions = [
 	[

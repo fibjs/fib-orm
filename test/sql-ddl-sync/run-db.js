@@ -1,6 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var DBDriver  = require("../../lib/sql-ddl-sync/db-driver").Driver;
+var DBDriver  = require("../../src/db-driver").Driver;
 var common  = require("./common");
 var url     = require("url");
 

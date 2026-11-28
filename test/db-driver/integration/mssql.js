@@ -1,7 +1,7 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
 
-const Driver = require('../..').Driver.getDriver('mssql');
+const Driver = require('../../../src/db-driver').Driver.getDriver('mssql');
 const common = require('../../common');
 
 // The live test only runs when the suite is explicitly pointed at MSSQL.

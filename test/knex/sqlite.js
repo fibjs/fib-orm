@@ -1,7 +1,7 @@
 const { describe, it } = require('test');
 const assert = require('assert')
 
-const FibKnex = require('../')
+const FibKnex = require('../../src/knex/knex').default
 
 const knex = FibKnex({
     client: 'sqlite',

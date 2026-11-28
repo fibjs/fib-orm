@@ -1,7 +1,7 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
 
-const Driver = require('../..').Driver.getDriver('kingbase');
+const Driver = require('../../../src/db-driver').Driver.getDriver('kingbase');
 const common = require('../../common');
 
 // The live test only runs when the suite is explicitly pointed at KingbaseES.

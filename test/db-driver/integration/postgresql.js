@@ -1,7 +1,7 @@
 const { describe, it, before, after, beforeEach } = require('test');
 const assert = require('assert');
 var common  = require("../common");
-var Driver = require("../..").Driver.getDriver('psql');
+var Driver = require("../../../src/db-driver").Driver.getDriver('psql');
 
 var querystring = require('querystring');
 

@@ -1,6 +1,6 @@
 const { describe, it, before, after } = require('test');
 const assert = require('assert');
-var ORM     = require("../../lib/db-driver/orm");
+var ORM     = require("../../src/orm");
 var common  = require("./common");
 var url     = require("url");
 
