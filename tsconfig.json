@@ -1,32 +1,25 @@
 {
 	"compilerOptions": {
-		"target": "es6",
-		"module": "commonjs",
+		"target": "es2022",
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"verbatimModuleSyntax": true,
+		"noEmit": true,
 		"noImplicitAny": true,
-		"inlineSourceMap": false,
-		"allowJs": true,
+		"allowJs": false,
 		"lib": [
-			"es6",
-			"es2015",
-			"es2016"
-		],
-		"rootDir": "src",
-		"declaration": true,
-		"declarationDir": "lib",
-		"outDir": "lib",
-		"types": [
-			"@fibjs/types"
+			"es2022"
 		],
 		"skipLibCheck": true,
-		"noEmitOnError": false
+		"strict": false,
+		"strictNullChecks": false,
+		"strictPropertyInitialization": false
 	},
 	"include": [
 		"src/**/*"
 	],
 	"exclude": [
 		"lib.ts",
-		"src/**/*.js",
-		"src/plugins/**/*",
 		"test/**/*"
 	]
 }
