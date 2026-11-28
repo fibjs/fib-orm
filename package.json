@@ -8,13 +8,17 @@
 		".": "./src/orm/index.ts",
 		"./cli": "./src/cli/index.ts"
 	},
+	"bin": {
+		"orm-cli": "src/cli/index.ts",
+		"orm": "src/cli/index.ts"
+	},
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/fibjs/fib-orm.git"
 	},
 	"author": "fibjs",
 	"homepage": "https://github.com/fibjs/fib-orm",
-	"license": "ISC",
+	"license": "MIT",
 	"keywords": [
 		"orm",
 		"database",

@@ -15,8 +15,8 @@ body:
       label: Version
       description: What version of our software are you running?
       options:
-        - 2.0.x(Latest)
-        - 1.12.x
+        - 2.1.x(Latest)
+        - 2.0.x
     validations:
       required: true
   - type: dropdown

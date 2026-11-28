@@ -1,6 +1,7 @@
 node_modules
 *test.db*
 *.db
+*.db-*
 package-lock.json
 lib
 

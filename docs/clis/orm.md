@@ -1,7 +1,7 @@
 
 # ORM CLI <Badge type="warning">WIP</Badge>
 
-`orm-cli` 命令是用于帮助 orm 开发者进行测试开发的 CLI 工具.
+`orm-cli` / `orm` 命令是用于帮助 orm 开发者进行测试开发的 CLI 工具.
 
 ## 前置要求
 
@@ -12,10 +12,10 @@
 ## 快速开始
 
 ```bash
-npm i -g @fxjs/orm-cli
+npm i -g fib-orm
 ```
 
-使得 `orm` 命令在全局生效, 然后使用 `orm --help` 查看可用的命令:
+使得 `orm-cli` / `orm` 命令在全局生效, 然后使用 `orm-cli --help` 查看可用的命令:
 
 
 ```bash
@@ -55,8 +55,8 @@ const modelConfig = {
 
 /**
  * 
- * @param {import('@fxjs/orm/typings/ORM').ORMInstance} db
- * @param {import('@fxjs/orm')} ORM
+ * @param {import('fib-orm').FxOrmNS.ORM} db
+ * @param {import('fib-orm')} ORM
  */
 module.exports = (ORM) => {
     const db = ORM.connect(modelConfig.connection)

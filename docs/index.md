@@ -10,26 +10,26 @@ features:
   - title: 快速开始
     details: 学习成本低, 简单易上手
   - title: TypeScript Powered
-    details: 所有模块均采用 TypeScript 开发, 提供类型文件
-  - title: Monorepo
-    details: 基于 monorepo 风格组织模块包和业务, 代码可重用
+    details: 所有模块均采用 TypeScript 开发, 由 fibjs 直接执行
+  - title: Unified Package
+    details: ORM、驱动、SQL 工具与 CLI 统一在 fib-orm 包中
 editLink: true
-footer: ISC Licensed | Copyright © 2018-present FxJS
+footer: MIT Licensed | Copyright © 2018-present FxJS
 ---
 
 ## 快速开始
 
-安装 `@fxjs/orm`:
+安装 `fib-orm`:
 
 ```sh
-npm install @fxjs/orm
+npm install fib-orm
 ```
 
 在你的 fibjs 项目中引入:
 
 
 ```js
-var orm = require("@fxjs/orm");
+var orm = require("fib-orm");
 
 var db = orm.connectSync("mysql://username:password@host/database");
 var Person = db.define("person", {

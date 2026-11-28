@@ -4,8 +4,8 @@ import { defineConfig } from 'vitepress';
 var isDev = process.env.NODE_ENV !== 'production';
 
 export default defineConfig({
-    title: 'FxJS ORM',
-    description: '最好用的 FibJS ORM 框架',
+    title: 'fib-orm',
+    description: '好用的 FibJS ORM 框架',
     lang: 'zh-CN',
     base: isDev ? '/' : '/orm/',
 
@@ -26,7 +26,7 @@ export default defineConfig({
     },
 
     themeConfig: {
-        repo: 'fxjs-modules/orm',
+        repo: 'fibjs/fib-orm',
         docsDir: 'docs',
         docsBranch: 'master',
         editLinks: true,
