@@ -29,8 +29,6 @@ export function getPackgageNpmInfo({
     registry?: string,
     pkgName?: string
 } = {}) {
-    const pkgInfo = parsePkgInfo();
-
     return http.get(`${registry}/${pkgName}`, {
     })
 }

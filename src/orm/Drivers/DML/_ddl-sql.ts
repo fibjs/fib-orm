@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import { Sync } from "../../../sql-ddl-sync/index";
 import * as Utilities from '../../Utilities';
 

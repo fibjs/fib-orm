@@ -103,7 +103,7 @@ const AggregateFunctions = function (
 
 			return this;
 		},
-		getSync: function <T>() {
+		getSync: function () {
 			if (aggregates[aggregates.length - 1].length === 0) {
 				aggregates.length -= 1;
 			}

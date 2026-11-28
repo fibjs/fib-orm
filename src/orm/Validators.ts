@@ -18,7 +18,6 @@ export const password       : FibjsEnforce.enforcementValidation = Enforce.secur
 
 export const patterns       : FibjsEnforce.enforcementsContainer = Enforce.patterns
 
-import type { FxOrmModel } from './Typo/model';
 import type { FxOrmQuery } from "./Typo/query";
 import type { FxOrmValidators } from "./Typo/Validators";
 import type { FxOrmCommon } from "./Typo/_common";

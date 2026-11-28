@@ -231,7 +231,7 @@ export class SQLDriver<CONN_TYPE extends Driver.IConnTypeEnum> extends Driver<CO
 	/**
 	 * @override
 	 */
-     dbExists(dbname: string): boolean { return false };
+     dbExists(_dbname: string): boolean { return false };
 
 	/**
 	 * @override
@@ -246,7 +246,7 @@ export class SQLDriver<CONN_TYPE extends Driver.IConnTypeEnum> extends Driver<CO
 	/**
 	 * @override
 	 */
-	trans <T> (cb: FxOrmCoreCallbackNS.ExecutionCallback<T>): boolean { return true; }
+	trans <T> (_cb: FxOrmCoreCallbackNS.ExecutionCallback<T>): boolean { return true; }
 
 	/**
 	 * @override
@@ -256,5 +256,5 @@ export class SQLDriver<CONN_TYPE extends Driver.IConnTypeEnum> extends Driver<CO
 	/**
 	 * @override
 	 */
-	execute<T> (sql: string): T { return undefined as unknown as T }
+	execute<T> (_sql: string): T { return undefined as unknown as T }
 }

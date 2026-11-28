@@ -1,7 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
-const util = require('util');
-
 import type {
 	FxSqlQueryChainBuilder,
 	FxSqlQuerySubQuery
@@ -100,13 +96,4 @@ export function getKnexInstance (
 		},
 		configurable: false,
 	});
-}
-
-export function buildMergeToKnex (
-	this: FxOrmDMLDriver.DMLDriver,
-	knex: import ("../../../knex/types").Knex,
-	merges: FxOrmDMLDriver.DMLDriver_FindOptions['merge'],
-	conditions: FxSqlQuerySubQuery.SubQueryConditions
-) {
-	
 }

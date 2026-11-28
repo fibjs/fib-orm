@@ -14,7 +14,7 @@ export default function ChainInstance(chain: FxOrmQuery.IChainFind, chain_cb: Fx
 	const load = function () {
 		loading = true;
 		
-		chain.run(function (err: FxOrmError.ExtendedError, items: FxOrmInstance.Instance[]) {
+		chain.run(function (_err: FxOrmError.ExtendedError, items: FxOrmInstance.Instance[]) {
 			instances = items;
 
 			return next();

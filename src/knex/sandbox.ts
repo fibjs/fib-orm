@@ -1,13 +1,8 @@
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { Pool as TarnPool, TimeoutError as TarnTimeoutError } from './deps/tarn/tarn';
 const require = createRequire(import.meta.url);
 const vm = require('vm');
-const path = require('path');
 const uuid = require('uuid');
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const __root = path.resolve(__dirname, '../')
 
 function patchMods (
     this: Box

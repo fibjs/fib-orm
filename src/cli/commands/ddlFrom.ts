@@ -2,7 +2,6 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const fs = require('fs');
 const path = require('path');
-const coroutine = require('coroutine');
 import { wrapSubcommand } from '../wrapSubcommand';
 
 import { Driver } from '../../db-driver/index';

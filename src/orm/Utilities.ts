@@ -553,7 +553,7 @@ export function renameDatastoreFieldsToPropertyNames (
 }
 
 export function camelCaseHasMany(text: string) {
-	return ucfirst(text[0]) + text.substr(1).replace(/_([a-z])/, function (m, l) {
+	return ucfirst(text[0]) + text.substr(1).replace(/_([a-z])/, function (_m, l) {
 		return l.toUpperCase();
 	});
 }

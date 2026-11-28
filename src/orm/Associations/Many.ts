@@ -27,7 +27,7 @@ import type {
 	FxSqlQuerySubQuery
 } from '../../sql-query/Query';
 
-function noOperation (...args: any[]) {};
+function noOperation () {};
 
 function throwErrorIfExtraPropertyNameRepeat(
 	hostModel: FxOrmModel.Model,
@@ -316,7 +316,7 @@ function extendInstance(
 	Instance: FxOrmInstance.Instance,
 	Driver: FxOrmDMLDriver.DMLDriver,
 	association: FxOrmAssociation.InstanceAssociationItem_HasMany,
-	cfg: {
+	_cfg: {
 		assoc_opts: FxOrmAssociation.AssociationDefinitionOptions_HasMany
 	}
 ) {
@@ -537,7 +537,7 @@ function extendInstance(
 	Utilities.addHiddenUnwritableMethodToInstance(Instance, association.delAccessor, function (this: typeof Instance, ...args: any[]) {
 		var cb: FxOrmCommon.ExecutionCallback<typeof this>;
 
-		Helpers.selectArgs(args, (arg_type, arg, idx) => {
+		Helpers.selectArgs(args, (arg_type, arg) => {
 			switch (arg_type) {
 				case "function":
 					cb = arg;

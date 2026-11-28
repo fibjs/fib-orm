@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import type { FxOrmNS } from "./Typo/ORM";
 import type { FxOrmModel } from "./Typo/model";
 

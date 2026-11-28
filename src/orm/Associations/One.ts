@@ -15,8 +15,6 @@ import type { FxOrmDMLDriver } from '../Typo/DMLDriver';
 import type { FxOrmQuery } from '../Typo/query';
 import type { FxOrmCommon } from '../Typo/_common';
 
-function noOperation (...args: any[]) {};
-
 export function prepare (
 	Model: FxOrmModel.Model,
 	assocs: {
@@ -214,10 +212,10 @@ export function autoFetch (
 function extendInstance(
 	Model: FxOrmModel.Model,
 	Instance: FxOrmInstance.Instance,
-	Driver: FxOrmDMLDriver.DMLDriver,
+	_Driver: FxOrmDMLDriver.DMLDriver,
 	// extend target
 	association: FxOrmAssociation.InstanceAssociationItem_HasOne,
-	cfg: {
+	_cfg: {
 		assoc_opts: FxOrmAssociation.AssociationDefinitionOptions_HasOne,
 	}
 ) {

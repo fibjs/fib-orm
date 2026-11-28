@@ -137,7 +137,7 @@ export const Instance = function (
 		return instance;
 	};
 
-	const throwErrorIfExistsOnSave = function (errors: FxOrmError.ExtendedError | FxOrmError.ExtendedError[], forceList = false) {
+	const throwErrorIfExistsOnSave = function (errors: FxOrmError.ExtendedError | FxOrmError.ExtendedError[]) {
 		const origErrorIsList = Array.isArray(errors);
 		
 		const validationId = Utilities.getUUID();
@@ -179,7 +179,7 @@ export const Instance = function (
 
 		instance_saving = true;
 
-		throwErrorIfExistsOnSave(handleValidationsSync(), returnAllErrors);
+		throwErrorIfExistsOnSave(handleValidationsSync());
 		
 		if (instRtd.isNew) {
 			Utilities.attachOnceTypedHookRefToInstance(instance, 'create', {});

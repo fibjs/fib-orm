@@ -69,7 +69,7 @@ export const Driver: FxOrmDMLDriver.DMLDriverConstructor = function (
 
 util.extend(Driver.prototype, shared, DDL);
 
-Driver.prototype.ping = function<T = any> (this: FxOrmDMLDriver.DMLDriver_PostgreSQL, cb?: FxOrmCommon.VoidCallback) {
+Driver.prototype.ping = function (this: FxOrmDMLDriver.DMLDriver_PostgreSQL, cb?: FxOrmCommon.VoidCallback) {
 	this.execSimpleQuery("SELECT * FROM pg_stat_activity LIMIT 1", function () {
 		return cb?.();
 	});

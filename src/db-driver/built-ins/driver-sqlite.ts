@@ -25,7 +25,7 @@ export default class SQLiteDriver extends SQLDriver<Class_SQLite> implements FxD
 
     getConnection (): Class_SQLite { return db.openSQLite(this.uri) }
 
-    dbExists(dbname: string): boolean {
+    dbExists(_dbname: string): boolean {
         // return this.execute(`SELECT name FROM sqlite_master WHERE type='table' AND name='${dbname}'`).length > 0;
         return true;
     }

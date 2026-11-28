@@ -4,7 +4,7 @@ const child_process = require('child_process');
 const chalk = require('chalk');
 const ora = require('ora');
 import { wrapSubcommand } from '../wrapSubcommand';
-import { checkUpgrade, parsePkgInfo } from '../helpers/package';
+import { checkUpgrade } from '../helpers/package';
 
 const LOGPREFIX = `[upgrade]`;
 
@@ -27,11 +27,8 @@ export default wrapSubcommand({
     ,
 
     onAction: ([]) => {
-        const pkgInfo = parsePkgInfo();
-
         const checkResult = checkUpgrade({
             pkgCurrentVersion: '1.3.0', // leave here to debug
-            // pkgCurrentVersion: pkgInfo.version,
         });
 
         if (checkResult.errCode) {

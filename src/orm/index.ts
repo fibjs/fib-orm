@@ -84,8 +84,8 @@ export function connectSync(opts?: string | FxDbDriverNS.DBConnectionConfig): OR
 	return orm!;
 }
 
-export function connect<T extends IDbDriver.ISQLConn = any>(
-	uri?: string | FxDbDriverNS.DBConnectionConfig,
+export function connect(
+	_uri?: string | FxDbDriverNS.DBConnectionConfig,
 	cb?: FxOrmCoreCallbackNS.ExecutionCallback<ORM>
 ): ORM {
 	let args = Array.prototype.slice.apply(arguments);

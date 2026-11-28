@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import * as Utilities from './Utilities';
 
 import type { FxOrmInstance } from "./Typo/instance";

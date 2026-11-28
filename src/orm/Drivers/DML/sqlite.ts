@@ -10,7 +10,6 @@ import * as utils from './_utils';
 import * as Utilities from '../../Utilities';
 
 import { Query } from "../../../sql-query/Query";
-import type { FxSqlQuery } from "../../../sql-query/Query";
 import type { FxOrmDMLDriver } from '../../Typo/DMLDriver';
 import type { FxDbDriverNS, IDbDriver } from '../../../db-driver/index';
 import type { FxOrmDb } from '../../Typo/Db';
@@ -349,13 +348,3 @@ Driver.prototype.propertyToValue = function (
 Object.defineProperty(Driver.prototype, "isSql", {
 	value: true
 });
-
-function convertTimezone(tz: FxSqlQuery.FxSqlQueryTimezone) {
-	if (tz == "Z") return 0;
-
-	var m = tz.match(/([\+\-\s])(\d\d):?(\d\d)?/);
-	if (m) {
-		return (m[1] == '-' ? -1 : 1) * (parseInt(m[2], 10) + ((m[3] ? parseInt(m[3], 10) : 0) / 60)) * 60;
-	}
-	return false;
-}

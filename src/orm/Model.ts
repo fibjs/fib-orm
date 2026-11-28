@@ -85,8 +85,7 @@ export const Model = function (
 	
 	const createInstanceSync = function (
 		_data: FxOrmInstance.InstanceDataPayload,
-		inst_opts: FxOrmInstance.CreateOptions,
-		cb?: FxOrmCommon.GenericCallback<FxOrmInstance.Instance>
+		inst_opts: FxOrmInstance.CreateOptions
 	): FxOrmInstance.Instance {
 		if (!inst_opts) {
 			inst_opts = {};
@@ -299,7 +298,7 @@ export const Model = function (
 		});
 	}
 
-	model.sync = function <T>(
+	model.sync = function (
 		this:FxOrmModel.Model,
 		cb?: FxOrmCommon.GenericCallback<FxOrmSqlDDLSync.SyncResult>
 	) {
@@ -357,8 +356,7 @@ export const Model = function (
 			options.cascadeRemove = m_opts.cascadeRemove;
 		}
 
-		let founditems: FxOrmDMLDriver.QueryDataPayload[],
-			err: FxOrmError.ExtendedError
+		let founditems: FxOrmDMLDriver.QueryDataPayload[]
 
 		function deferGet () {
 			const vFields = Object.entries(model.virtualProperties).map(([k, p]) => p.mapsTo || k);;
@@ -810,7 +808,7 @@ export const Model = function (
 
 	model.create = function (...args: any[]) {
 		const doneHolder: { value: FxOrmCommon.ExecutionCallback<FxOrmInstance.Instance | FxOrmInstance.Instance[]> | null } = { value: null };
-		Helpers.selectArgs(arguments, (arg_type, arg, idx) => {
+		Helpers.selectArgs(arguments, (arg_type, arg) => {
 			switch (arg_type) {
 				case "function":
 					doneHolder.value = arg;
@@ -834,7 +832,6 @@ export const Model = function (
 		Utilities.disAllowOpForVModel(model, 'model.create');
 
 		let create_single: boolean      = false;
-		let opts: FxOrmModel.ModelOptions__Create = {};
 		let itemsParams: FxOrmInstance.InstanceDataPayload[] = []
 
 		Helpers.selectArgs(arguments, (arg_type, arg, idx) => {
@@ -845,8 +842,6 @@ export const Model = function (
 					} else if (idx === 0) {
 						create_single = true;
 						itemsParams.push(arg);
-					} else {
-						opts = { parallel: false };
 					}
 					break;
 			}
@@ -1068,7 +1063,7 @@ export const Model = function (
 	return model;
 } as any as (new (opts: FxOrmModel.ModelDefineOptions) => FxOrmModel.Model);
 
-function soloFindByChainOrRunSync <T = any>(
+function soloFindByChainOrRunSync (
 	model: FxOrmModel.Model,
 	association_name: FxOrmModel.ModelFindByDescriptorItem['association_name'],
 	conditions: FxOrmModel.ModelFindByDescriptorItem['conditions'],

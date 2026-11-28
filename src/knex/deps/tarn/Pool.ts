@@ -241,7 +241,7 @@ export class Pool<T> {
         return reflect(Promise.all(this.pendingCreates.map(create => reflect(create.promise)))
             .then(() => {
                 // eslint-disable-next-line
-                return new Promise<void>((resolve, reject) => {
+                return new Promise<void>((resolve) => {
                     // poll every 100ms and wait that all validations are ready
                     if (this.numPendingValidations() === 0) {
                         resolve();
@@ -350,7 +350,7 @@ export class Pool<T> {
             const abortAbleValidation = new PendingOperation<boolean>(this.acquireTimeoutMillis);
 
             // eslint-disable-next-line
-            pendingAcquire.promise.catch(err => {
+            pendingAcquire.promise.catch(() => {
                 abortAbleValidation.abort();
             });
 

@@ -21,8 +21,6 @@ import type { FxOrmDMLDriver } from '../Typo/DMLDriver';
 import type { FxOrmCommon } from '../Typo/_common';
 import type { FxOrmQuery } from '../Typo/query';
 
-function noOperation (...args: any[]) {};
-
 /**
  * 
  * @param db orm instance
@@ -211,9 +209,9 @@ export function autoFetch (
 function extendInstance(
 	Model: FxOrmModel.Model,
 	Instance: FxOrmInstance.Instance,
-	Driver: FxOrmDMLDriver.DMLDriver,
+	_Driver: FxOrmDMLDriver.DMLDriver,
 	association: FxOrmAssociation.InstanceAssociationItem_ExtendTos,
-	cfg: {
+	_cfg: {
 		assoc_opts: FxOrmAssociation.AssociationDefinitionOptions_HasOne
 	}
 ) {

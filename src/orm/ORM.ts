@@ -193,7 +193,7 @@ export class ORM extends EventEmitter implements FxOrmNS.ORM {
 	};
 	load () {
 		var args  = Array.prototype.slice.apply(arguments);
-		var cb    = function (err?: Error | null) {};
+		var cb    = function (_err?: Error | null) {};
 	
 		if (typeof args[args.length - 1] == "function") {
 			cb = args.pop();

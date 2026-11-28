@@ -2,20 +2,20 @@ import type { FxOrmModel } from "../Typo/model";
 import type { FxOrmNS } from "../Typo/ORM";
 
 export default function (
-    orm: FxOrmNS.ORM,
-    plugin_opts: {
+    _orm: FxOrmNS.ORM,
+    _plugin_opts: {
         enable: boolean
     }
 ): FxOrmNS.Plugin {
 	function beforeDefine (
-        name: string,
-        properties: Record<string, FxOrmModel.ModelPropertyDefinition>,
+        _name: string,
+        _properties: Record<string, FxOrmModel.ModelPropertyDefinition>,
         opts: FxOrmModel.ModelDefineOptions
     ) {
         opts.hooks = opts.hooks || {};
     }
 
-    function define (m: FxOrmModel.Model) {
+    function define (_m: FxOrmModel.Model) {
     }
 
     return {

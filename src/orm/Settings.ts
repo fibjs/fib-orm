@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import cloneDeep from './cloneDeep';
 import type { FxOrmSettings } from './Typo/settings';
 

@@ -198,19 +198,18 @@ Driver.prototype.insert = function (
         .build();
 
     const syncResponse = Utilities.catchBlocking(() => {
-        let info;
         const singleKeyProp = keyProperties && keyProperties.length === 1 ? keyProperties[0] : null;
         const isIdentityKey = !!(singleKeyProp && (singleKeyProp.serial || singleKeyProp.type === 'serial'));
         const explicitIdentity = !!(isIdentityKey && data[singleKeyProp.mapsTo!] !== undefined && data[singleKeyProp.mapsTo!] !== null);
         if (explicitIdentity) {
             this.execSimpleQuery(`SET IDENTITY_INSERT ${this.query.escapeId(table)} ON`);
             try {
-                info = this.execSimpleQuery(q);
+                this.execSimpleQuery(q);
             } finally {
                 this.execSimpleQuery(`SET IDENTITY_INSERT ${this.query.escapeId(table)} OFF`);
             }
         } else {
-            info = this.execSimpleQuery(q);
+            this.execSimpleQuery(q);
         }
 
         const ids: FxOrmQuery.InsertResult = {};

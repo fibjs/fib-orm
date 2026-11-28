@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import { Driver as DbDriver, type FxDbDriverNS, type IDbDriver } from "../db-driver/index";
 import * as Hook from './Hook';
 import * as Utilities from './Utilities';
